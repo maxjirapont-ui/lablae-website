@@ -218,7 +218,7 @@ export default function Navbar({
                     hidden={!isOpen}
                     className={`${isOpen ? "hidden xl:block" : "hidden"} absolute right-0 top-full mt-3 w-64 rounded-xl bg-[#261810] border border-accent/30 p-2 shadow-xl`}
                   >
-                    {previewNavigation && navLinks.filter(({href}) => ["/lablae", "/travel", "/visit"].includes(href)).map(link => (
+                    {previewNavigation && navLinks.filter(({href}) => ["/blog", "/lablae", "/travel", "/visit"].includes(href)).map(link => (
                       <Link key={link.href} href={link.href} onClick={() => closeMenu(true)}
                         className="book-more-link hidden px-3 py-3 text-accent hover:bg-accent/10">
                         {link.name}

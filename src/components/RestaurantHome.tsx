@@ -204,6 +204,9 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
   const highlights = table ? Object.keys(menuPhotos).map(name => all.find(item=>item.name===name))
     .filter((item):item is MenuItem=>!!item?.image_url)
     .map(item=>home || book ? item : {...item,image_url:menuPhotos[item.name]}) : [];
+  const menuIndex = table && showFeatured && sections.includes("featured") && highlights.length > 0
+    ? <TableMenu key="featured" items={[...highlights, ...featured.filter(d => d.image_url && !menuPhotos[d.name])].slice(0,5)} menuHref={heroBtn1Link}/>
+    : null;
   const mainPhoto = house?.image_url || heroImage;
   // The preview and live galleries can have different orders. Only use photos
   // still present in the restaurant’s public album, with their original framing.
@@ -244,7 +247,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
   return (
     <div className={book ? "restaurant-home table-edition book-edition" : home ? "restaurant-home table-edition homeplace" : table ? "restaurant-home table-edition" : "restaurant-home"}>
     {!home && !book && options}
-    {book && <FamilyBook cover={aboutImage} stories={customStoriesData} portrait={portrait} cook={cook}
+    {book && <FamilyBook menu={menuIndex} cover={aboutImage} stories={customStoriesData} portrait={portrait} cook={cook}
       house={mealImage ? house : undefined} intro={showIntro && sections.includes("intro")}
       hours={hours} phone={phone} menuHref={heroBtn1Link} aboutHref={heroBtn2Link}/>}
     {home && <HouseEntrance hours={hours} phone={phone} menuHref={heroBtn1Link} bookingHref={bookingHref} mealImage={mealImage}/>}
@@ -296,10 +299,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
       {showSocial && <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer">อ่านรีวิวบน Google Maps<ArrowUpRight size={17}/></a>}
     </section>}
     {orderedSections.map(key=>{
-      if (table && key === "featured" && showFeatured && highlights.length) {
-        const extras = featured.filter(d=>d.image_url && !menuPhotos[d.name]);
-        return <TableMenu key={key} items={[...highlights,...extras].slice(0,5)} menuHref={heroBtn1Link}/>;
-      }
+      if (key === "featured" && menuIndex) return book ? null : menuIndex;
       const isSeasonal = key==="seasonal";
       if ((key==="featured" && showFeatured && featured.length) || (isSeasonal && showSeasonal && seasonal.length)) {
         return <section key={key} className="chapter dishes">

@@ -5,6 +5,8 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "ดูของในชุด":["See what’s included","查看套餐内容"], "ดูเมนูและราคา":["Menu & prices","菜单和价格"],
+ "ดูรูปป้าทั้งสองคน":["View both portraits","查看两位阿姨的照片"],
  "ดูขันโตก":["See the khantoke","查看双人套餐"], "๑":["1","1"], "๒":["2","2"], "๓":["3","3"], "๔":["4","4"],
  "สารคดี":["Photo essay","影像故事"], "บันทึกจากบ้าน 100 ปี":["Notes from the 100-Year House","百年木屋手记"],
  "บ้านของตาเงิน":["Grandpa Ngern","外公外婆"], "กับยายจัน":[" and Grandma Chan’s House","的家"],
