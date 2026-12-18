@@ -200,8 +200,8 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
     "ลาบหมูคั่วสุก":"/images/menu/larb_moo.jpg"
   };
   const highlights = table ? Object.keys(menuPhotos).map(name => all.find(item=>item.name===name))
-    .filter((item):item is MenuItem=>!!item)
-    .map(item=>({...item,image_url:menuPhotos[item.name]})) : [];
+    .filter((item):item is MenuItem=>!!item?.image_url)
+    .map(item=>home ? item : {...item,image_url:menuPhotos[item.name]}) : [];
   const mainPhoto = house?.image_url || heroImage;
   // The preview and live galleries can have different orders. Only use photos
   // still present in the restaurant’s public album, with their original framing.
@@ -234,15 +234,15 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
       {([["meal","ขันโตก"],["house","บ้านไม้"],["kitchen","ครัวป้า"],["table","ใต้ถุนบ้าน"],["home","หน้าบ้าน"]] as const).map(([id,title]) =>
         <Link key={id} prefetch={false} href={"/?view="+id} aria-current={id===preview ? "page" : undefined}>{title}</Link>)}
     </nav>;
-  const hasMeal = !!house && showFeatured && sections.includes("featured");
+  const mealImage = showFeatured && sections.includes("featured") ? house?.image_url : undefined;
   const sequence = ["intro","featured","seasonal","contact","booking","book","social"];
   const orderedSections = home ? sequence.filter(key=>sections.includes(key)) : sections;
   return (
     <div className={home ? "restaurant-home table-edition homeplace" : table ? "restaurant-home table-edition" : "restaurant-home"}>
     {!home && options}
-    {home && <HouseEntrance hours={hours} phone={phone} menuHref={heroBtn1Link} bookingHref={bookingHref} showMeal={hasMeal}/>}
-    {home && house && hasMeal && <section id="khantoke" className="chapter shared-meal">
-      <Link prefetch={false} href="/visit/khantoke-for-two"><HousePhoto scene="meal" alt="ขันโตกบ้าน 100 ปี"/></Link>
+    {home && <HouseEntrance hours={hours} phone={phone} menuHref={heroBtn1Link} bookingHref={bookingHref} mealImage={mealImage}/>}
+    {home && house && mealImage && <section id="khantoke" className="chapter shared-meal">
+      <Link prefetch={false} href="/visit/khantoke-for-two"><HousePhoto scene="meal" mealImage={mealImage} alt={house.name}/></Link>
       <div>
         <p className="rubric">สำรับของบ้าน</p>
         <h2>ขันโตกบ้าน 100 ปี</h2>

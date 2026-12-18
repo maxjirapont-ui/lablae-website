@@ -49,16 +49,18 @@
 .veranda::before{content:"";z-index:-1;background:
   linear-gradient(0deg,#0e0d07a6,transparent 30%,transparent 80%,#15100845),
   linear-gradient(90deg,#1510089c,transparent 61%)}
-.veranda[data-scene="meal"]>picture img{object-fit:contain;object-position:right center}
-.veranda[data-scene="meal"]::before{background:linear-gradient(90deg,#282219 0%,#282219f2 22%,#282219c4 34%,transparent 57%),linear-gradient(0deg,#160e07ae,transparent 23%)}
+/* The shop's menu photograph already has a deliberate portrait frame. */
+.veranda[data-scene="meal"]>picture{left:43%;background:#282219}
+.veranda[data-scene="meal"]>picture img{object-fit:contain;object-position:center}
+.veranda[data-scene="meal"]::before{background:linear-gradient(0deg,#160e07df,transparent 18%)}
 @media(max-aspect-ratio: 5/4){
- .veranda[data-scene="meal"]>picture img{object-position:center 24%}
- .veranda[data-scene="meal"]::before{background:linear-gradient(0deg,#211911 20%,#211911d1 39%,transparent 60%)}
+ .veranda[data-scene="meal"]>picture{left:0;top:var(--head-size);bottom:32%}
+ .veranda[data-scene="meal"]::before{background:linear-gradient(0deg,#211911 25%,#211911dc 32%,transparent 56%)}
 }
 @media(max-width:760px) and (orientation:portrait){
- .homeplace .veranda[data-scene="meal"]{align-items:flex-start}
- .veranda[data-scene="meal"]>picture img{object-fit:cover;object-position:center bottom}
- .veranda[data-scene="meal"]::before{background:linear-gradient(180deg,#140f09aa 0%,#140f099e 35%,transparent 60%,transparent 82%,#140f09bb)}
+ .veranda[data-scene="meal"]>picture{bottom:0}
+ .veranda[data-scene="meal"]>picture img{object-position:center top}
+ .veranda[data-scene="meal"]::before{background:linear-gradient(0deg,#211911 24%,#211911df 36%,transparent 60%)}
 }
 .veranda-title{text-shadow:0 2px 16px #161008a8}
 .veranda-title p:first-child{font-size:17px;letter-spacing:.12em}
@@ -81,8 +83,8 @@ html:not(:lang(th)) .homeplace .set-price span{display:none}
 .visiting a:hover{color:var(--spice)}
 .visiting svg{width:18px;stroke-width:1.5}
 .homeplace .shared-meal{display:grid;grid-template-columns:55% 1fr;align-items:center;gap:7%;padding-block:clamp(60px,7.5vw,128px)}
-.shared-meal picture{display:block;aspect-ratio:1.30}
-.shared-meal picture img{object-position:75% center}
+.shared-meal picture{display:block;aspect-ratio:2033/2125;max-width:520px;margin:auto}
+.shared-meal picture img{object-fit:contain;object-position:center}
 .shared-meal h2{margin:13px 0 16px}
 .set-price{gap:18px;margin-bottom:18px;font-size:18px}
 .set-price b{font-weight:500;color:var(--spice);font-size:21px}
