@@ -209,10 +209,11 @@ export const DEFAULT_STORIES: StoryData[] = [
 ];
 
 interface QuickFactsStoryModalProps {
+  compact?: boolean;
   customStoriesData?: Partial<Record<"house" | "wood" | "family" | "kitchen", Partial<StoryData>>>;
 }
 
-export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsStoryModalProps) {
+export default function QuickFactsStoryModal({ customStoriesData, compact = false }: QuickFactsStoryModalProps) {
   const [activeStoryId, setActiveStoryId] = useState<"house" | "wood" | "family" | "kitchen" | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -277,7 +278,14 @@ export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsSt
 
   return (
     <>
-      {/* 4 Interactive Quick Fact Cards on the page */}
+      {compact ? <div className="story-index">
+        {stories.map(story => (
+          <button type="button" key={story.id} aria-haspopup="dialog" onClick={() => setActiveStoryId(story.id)}>
+            <span>{{house:"บ้านไม้ร้อยปี",wood:"เข้าเดือยไม้",family:"ครอบครัวเรา",kitchen:"พริกแกงของป้า"}[story.id]}</span>
+            <ChevronRight size={17} aria-hidden/>
+          </button>
+        ))}
+      </div> :
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2">
         {stories.map((story) => (
           <button
@@ -315,7 +323,7 @@ export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsSt
             </div>
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* Story Details Modal Dialog */}
       {currentStory && (

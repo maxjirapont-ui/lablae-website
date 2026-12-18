@@ -344,7 +344,7 @@ body {
 .site-brand{font-size:21px;min-width:0}
 .site-brand span+span{font-size:14px}
 .site-actions>div:nth-child(2){order:-1;gap:9px;margin-right:18px}
-.site-actions a[href="/#booking"]{border-radius:3px;margin-left:12px}
+.site-actions a[href$="#booking"]{border-radius:3px;margin-left:12px}
 .site-actions button[aria-controls]{border:none;background:none;box-shadow:none}
 .language-switch{font-size:15px;gap:2px;width:fit-content;flex-shrink:0}
 .language-switch button{height:44px;min-width:36px;padding:0 5px;cursor:pointer}

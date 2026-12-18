@@ -5,6 +5,10 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "บ้านไม้ร้อยปี":["The century-old house","百年木屋"], "เข้าเดือยไม้":["Timber joinery","木榫结构"],
+ "ครอบครัวเรา":["Our family","我们的家人"], "พริกแกงของป้า":["Our aunts’ curry paste","姨妈的咖喱酱"],
+ "ใต้ถุนบ้าน":["At the table","木屋下"],"ป้าชุมกับป้าชิด":["Aunt Chum and Aunt Chid","琼姨和吉姨"],
+ "โต๊ะอาหารใต้ถุนบ้าน":["Dining beneath the house","木屋楼下的餐桌"],
  "บ้านไม้":["House","木屋"], "ครัวป้า":["Kitchen","厨房"], "ขันโตก":["Khantoke","圆盘餐"],
  "ตัวอย่างหน้าแรก":["Homepage previews","首页预览"],
  "ครัวลำลำลับแล":["The Lum Lum Laplae kitchen","拉普莱的家常厨房"],

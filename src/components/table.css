@@ -1,0 +1,186 @@
+/* Under the house — preview only. */
+.table-edition {
+  --paper:#faf6ed;
+  --ink:#36271e;
+  --spice:#a7421e;
+  --line:#d6cbb6;
+  --title:var(--font-display),Georgia,serif;
+  --spread:min(90%,1420px);
+  background:var(--paper);
+}
+.restaurant-site:has(.table-edition) .site-head {
+  background:#faf6ed;color:#38291d;
+  border-bottom:1px solid #dbd0bc;
+}
+.restaurant-site:has(.table-edition) .site-navigation-inner {
+  min-height:82px;
+}
+.restaurant-site:has(.table-edition) .site-navigation>div {
+  max-width:1420px;width:90%;padding-inline:0
+}
+.restaurant-site:has(.table-edition) .site-brand span:first-child {
+  font-family:var(--font-display),Georgia,serif;font-weight:600
+}
+.restaurant-site:has(.table-edition) .site-navigation :is(.site-brand span+span, .site-actions>div:nth-child(2)>a,.site-actions button) {
+  color:#3f2c20
+}
+.restaurant-site:has(.table-edition) .site-navigation .site-actions>div:nth-child(2)>a:is([aria-current],:hover),
+.restaurant-site:has(.table-edition) .site-navigation .language-switch button[aria-pressed=true] {
+  border-color:#ae431c;color:#a53912
+}
+.restaurant-site:has(.table-edition) .site-navigation .site-actions>div:nth-child(2)>a[href$="#booking"] {
+  background:#973c1c;border-radius:2px;color:#fff8f0;border:0
+}
+.table-edition .design-options{background:#efe8db;border-bottom:0;gap:24px;font-size:13px}
+.table-edition .design-options a{padding-block:6px}
+.table-cover {
+  width:var(--spread);margin:auto;display:grid;align-content:center;
+  grid-template-columns:38% minmax(0,1fr);grid-template-rows:1fr 1fr;
+  column-gap:4.3%;padding:clamp(32px,3vw,56px) 0 clamp(42px,4.5vw,90px);
+}
+.table-gallery{grid-column:2;grid-row:1/3;align-self:center;min-width:0}
+.table-shot{position:relative;aspect-ratio:1.5;touch-action:pan-y pinch-zoom;background:#30251c}
+.table-shot>img{object-fit:cover;opacity:1;transition:opacity .32s}
+.table-shot>img[aria-hidden=true]{opacity:0;pointer-events:none}
+.table-shot>img.full-portrait{object-fit:contain}
+.table-shot>img.table-house{object-position:50% 55%}
+.table-gallery figcaption,.turn-photo,.turn-photo button,.table-gallery figcaption a,
+.today-info,.today-info>*,.table-actions,.table-actions a,.table-arrow{display:flex;align-items:center}
+.table-gallery figcaption{justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:13px 0}
+.table-gallery figcaption a{gap:4px 15px;flex-wrap:wrap;line-height:1.5}
+.table-gallery figcaption a:hover strong{text-decoration:underline;text-underline-offset:5px}
+.table-gallery figcaption strong{font-size:19px;font-family:var(--title)}
+.table-gallery figcaption a span{color:#665241;font-size:16px}
+.turn-photo{gap:4px;flex:none}
+.turn-photo span{font:italic 16px Georgia,serif;color:#775741;margin-right:12px;word-spacing:3px}
+.turn-photo button{width:42px;height:42px;justify-content:center;border:1px solid #b4a28b;border-radius:50%;cursor:pointer}
+.turn-photo svg{width:19px}
+.turn-photo button:hover{color:var(--paper);background:var(--ink)}
+.invitation{align-self:end;}
+.house-drawing{width:clamp(116px,10vw,166px);color:#99512f;margin:0 0 14px -4px;display:block}
+.invite-title>p,.table-kicker{font-weight:600;color:#90431f;letter-spacing:.04em;font-size:16px}
+.invite-title h1{margin:15px 0 0;line-height:1.17;font-size:clamp(50px,5.6vw,90px);letter-spacing:-.035em}
+.invite-title h1 span{display:block;color:var(--spice)}
+.invite-info{align-self:start;padding-top:20px}
+.invite-info>p{font-size:clamp(17px,1.36vw,21px);color:#554231;line-height:1.7;max-width:21em;text-wrap:balance}
+.table-actions{gap:clamp(18px,2vw,36px);margin:25px 0 29px;flex-wrap:wrap}
+.table-actions a,.table-arrow{font-size:17px;font-weight:600;gap:12px;min-height:48px;justify-content:center}
+.table-actions a:first-child{padding:12px 24px;color:#fffaf1;background:var(--spice);border-radius:2px}
+.table-actions a:first-child:hover{background:#803012}
+.table-actions a+a:hover,.today-info a:hover,.table-arrow:hover{color:var(--spice);text-decoration:underline;text-underline-offset:5px}
+.today-info{gap:8px 20px;flex-wrap:wrap;font-size:15px;color:#594835}
+.today-info>*{gap:7px}
+.today-info svg{color:var(--spice);flex:none}
+.table-edition .chapter{width:var(--spread)}
+.table-menu{display:grid;grid-template-columns:minmax(0,1fr) 50%;gap:8%;border-top:1px solid var(--ink)}
+.table-menu-index h2{margin:9px 0 28px}
+.table-menu-index button{display:grid;grid-template-columns:1fr auto auto;align-items:center;text-align:left;gap:16px;border-top:1px solid var(--line);width:100%;font-size:20px;padding:16px 0;cursor:pointer}
+.table-menu-index button b{font-size:17px;font-weight:500}
+.table-menu-index button[aria-expanded=true],.table-menu-index button:hover{color:var(--spice)}
+.table-menu-index button[aria-expanded=true] span{font-weight:700}
+.table-menu-index button svg{opacity:.32}
+.table-menu-index button[aria-expanded=true] svg{opacity:1}
+.table-menu-index>div{border-bottom:1px solid var(--line)}
+.table-menu-index .table-arrow{margin-top:14px;width:fit-content;text-decoration:none;color:var(--spice)}
+.table-menu figure{align-self:center}
+.table-menu figure div,.book-tray,.book-table{position:relative;aspect-ratio:1.5}
+.table-menu figure img,.book-tray img,.book-table img{object-fit:cover}
+.table-menu figcaption{padding-top:18px;font-size:17px;color:#574332}
+.table-menu figcaption strong{font:600 23px/1.5 var(--title);color:var(--ink)}
+.table-menu figcaption p{margin-top:5px}
+.table-edition .house-story{background:#2c211b}
+.table-edition .house-pair{align-items:center;gap:6%}
+.table-edition .house-story .house-pair{grid-template-columns:58% minmax(0,1fr)}
+.table-edition .house-story .rubric{margin:0 0 14px}
+.table-edition .portraits{gap:12px}
+.table-edition .house-copy p{font-size:18px}
+.table-edition .house-copy summary{font-size:15px;font-weight:400}
+.table-edition .facts{padding-top:0}
+.table-edition .story-index{display:grid;grid-template-columns:repeat(4,1fr);column-gap:4%}
+.story-index button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;border-top:1px solid #79624c;color:#f5d6ad;font-size:17px;cursor:pointer;text-align:left}
+.story-index button:hover{color:white;border-color:currentColor}
+.story-index button svg{flex:none}
+.invite-info>p span{white-space:nowrap}
+.table-edition #contact{grid-template-columns:1.1fr .9fr;max-width:1130px}
+.table-edition .house-photo{aspect-ratio:1.23}
+.table-edition .house-photo img{object-position:50% 47%}
+.table-edition .reserve{background:#39271b}
+.table-edition .book-table{margin-bottom:28px}
+.table-edition .wood-card{box-shadow:none;border-radius:0;background:none;border:0;padding:0}
+.table-edition .wood-card:hover{transform:none}
+.table-edition .wood-card :is(input,select,textarea,button){border-radius:3px}
+.table-edition .wood-card button[type=submit]{background:#f3d7ab}
+.table-edition .journal{display:grid;grid-template-columns:45% 1fr;gap:7%;align-items:center}
+.table-edition .networks{border-top:1px solid var(--line);padding:28px 0}
+.table-edition>section[aria-labelledby="visit-questions"]{background:#2c211b}
+.table-edition>section[aria-labelledby="visit-questions"]>div{border:none;border-radius:0;padding:0}
+@media(min-width:761px){
+ .table-cover{grid-template-rows:auto auto}
+ .table-cover .invitation,.table-cover .invite-info{padding-left:min(1.5vw,28px)}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .table-cover{width:92%;column-gap:3%;grid-template-columns:39% minmax(0,1fr)}
+ .table-shot{aspect-ratio:1.5}
+ .table-gallery figcaption a{display:block}
+ .table-gallery figcaption strong,.table-gallery figcaption a span{display:block}
+ .turn-photo span{display:none}
+ .table-actions a{font-size:16px;gap:8px}
+ .table-actions a:first-child{padding-inline:14px}
+ .today-info{font-size:14px;gap:4px 10px}
+ .invite-title h1{font-size:4.9vw}
+ .house-drawing{width:102px}
+ .invite-info{padding-top:12px}
+ .table-actions{margin:18px 0}
+ .table-menu{gap:5%}
+}
+@media(max-width:760px){
+ .table-edition{--spread:90%}
+ .restaurant-site:has(.table-edition) .site-navigation-inner{min-height:62px;padding:0}
+ .table-edition .design-options{gap:12px;font-size:12px}
+ .table-cover{display:flex;flex-direction:column;padding:22px 0 30px}
+ .invitation{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+ .house-drawing{order:2;width:28%;margin:0;color:#9b512f}
+ .invite-title>p{font-size:13px;margin-bottom:5px}
+ .invite-title h1{font-size:clamp(26px,7.5vw,46px);margin:0;line-height:1.3;letter-spacing:-.025em}
+ .invite-title h1 span{display:inline}
+ html:lang(th) .invite-title h1 span{display:block}
+ .table-gallery{width:100%}
+ .table-gallery figcaption{padding:11px 0;gap:3px}
+ .table-gallery figcaption a{display:block}
+ .table-gallery figcaption strong{display:block;font-size:18px}
+ .table-gallery figcaption a span{font-size:15px}
+ .turn-photo button{width:40px;height:40px}
+ .turn-photo span{font-size:13px;word-spacing:0;margin-right:3px}
+ .invite-info{order:3;padding-top:15px}
+ .invite-info>p{font-size:17px;line-height:1.58;max-width:26em}
+ .table-actions{margin:16px 0 18px;gap:20px}
+ .table-actions a{font-size:16px;gap:10px}
+ .table-actions a:first-child{padding:9px 18px}
+ .today-info{font-size:14px;gap:6px 12px}
+ .today-info svg{width:15px}
+ .table-menu,.table-edition .journal{display:block}
+ .table-menu-index h2{margin:4px 0 16px}
+ .table-menu-index button{font-size:17px;gap:10px;padding:11px 0}
+ .table-menu-index button b{font-size:16px}
+ .table-menu-index .table-arrow{margin:5px 0 15px}
+ .table-menu figcaption p{font-size:16px}
+ .table-edition .house-pair{display:flex;flex-direction:column;align-items:stretch;gap:28px}
+ .table-edition .portraits{margin-bottom:0;gap:5px}
+ .table-edition .house-photo{margin:0}
+ .table-edition .book-tray{margin-bottom:23px}
+ .table-edition .story-index{grid-template-columns:repeat(2,1fr);column-gap:6%}
+ .story-index button{font-size:15px;min-height:48px}
+ .table-edition .wood-card{padding:0}
+}
+@media(max-width:380px){
+ .turn-photo span{display:none}
+ .invite-title h1{font-size:7.2vw}
+ .house-drawing{width:25%}
+ .table-actions{gap:12px}
+ html:lang(en) .table-actions a{font-size:15px;gap:6px}
+ .table-actions a:first-child{padding:8px 12px}
+ .table-gallery figcaption strong{font-size:16px}
+ .table-gallery figcaption a span{font-size:14px}
+ .today-info{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.table-shot>img{transition:none}}

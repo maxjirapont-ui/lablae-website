@@ -23,6 +23,7 @@ export default function Navbar({
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const bookingHref = pathname === "/" ? "#booking" : "/#booking";
   const header = useRef<HTMLElement>(null);
   const headerTop = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -182,7 +183,7 @@ export default function Navbar({
                     </Link>
                   ))}
                   <Link
-                    href="/#booking"
+                    href={bookingHref}
                     onClick={() => closeMenu()}
                     className="inline-flex items-center px-4 py-2 border border-accent/70 text-sm font-semibold rounded-full text-accent hover:bg-accent hover:text-[#1c120c] transition-all duration-300 shadow-md hover:scale-102"
                   >
@@ -257,7 +258,7 @@ export default function Navbar({
             </Link>
           ))}
           <Link
-            href="/#booking"
+            href={bookingHref}
             onClick={() => closeMenu(true)}
             className="flex items-center justify-center w-full px-4 py-3 mt-4 text-center text-accent border border-accent/50 bg-accent/10 hover:bg-accent hover:text-[#1c120c] rounded-full font-thai font-bold transition-all shadow-md focus-visible:outline-2 focus-visible:outline-accent"
           >
