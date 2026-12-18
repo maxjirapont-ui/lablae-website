@@ -85,6 +85,8 @@ const labels:Record<string,string[]> = {
  "รายละเอียดไส้อั่ว":["Sai ua details","泰北香肠详情"],
  "ประกาศสำคัญ":["Notice","公告"],
  "กับข้าวของตาเงินยายจัน ใต้ถุนเรือนไม้ไร้ตะปู":["Grandpa Ngern and Grandma Chan’s cooking, served beneath a wooden house built without nails","在不用铁钉搭建的木屋下，品尝外公外婆传下来的家常菜"],
+ "กับข้าวของตาเงินยายจัน":["Grandpa Ngern and Grandma Chan’s cooking,","外公外婆的家常菜，"],
+ "ใต้ถุนเรือนไม้ไร้ตะปู":["served beneath a wooden house built without nails","就在不用铁钉搭建的木屋下。"],
  "อาหารพื้นเมืองลับแลดั้งเดิม ล้านนาผสมสุโขทัย พริกแกงทำเองผักสมุนไพรปลูกเองโดยลูกหลานและคนในชุมชน":["Laplae cooking brings together Lanna and Sukhothai flavours. We make our curry pastes by hand and grow vegetables and herbs with our neighbours.","拉普莱家常菜融合兰纳与素可泰风味。我们自制咖喱酱，和邻里一起种植蔬菜与香草。"],
  "ดูเมนูอาหารทั้งหมด":["See the full menu","查看完整菜单"],"รู้จักบ้านและเรื่องเล่าลับแล":["Our house and Laplae stories","老屋与拉普莱的故事"],
  "บ้าน 100 ปี ลำลำลับแลอยู่ในอำเภอลับแล จังหวัดอุตรดิตถ์ เสิร์ฟอาหารล้านนาผสมสุโขทัย ทั้งสำรับขันโตกและกับข้าวของครอบครัว ใต้ถุนบ้านไม้ที่เรายังดูแลกันอยู่":["At Lum Lum Laplae in Uttaradit, we serve khantoke sharing sets and family dishes beneath our century-old wooden house.","我们在程逸府拉普莱县的百年木屋下供应泰北圆盘套餐和家常菜。"],

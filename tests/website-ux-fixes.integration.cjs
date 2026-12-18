@@ -111,6 +111,12 @@ async function main() {
   assert.equal(home.querySelectorAll('.cover-house').length,1);
   assert(decodeURIComponent(cover.getAttribute('src')).includes(selectedHouse.value));
   assert.equal(cover.getAttribute('loading'),'eager');
+  assert.equal(cover.getAttribute('fetchpriority'),'high');
+  assert.equal(home.querySelector('.title-page h1').text,(await db.get("SELECT value FROM settings WHERE key='hero_title'")).value);
+  assert.equal(home.querySelector('.title-page .imprint').text,(await db.get("SELECT value FROM settings WHERE key='hero_subtitle'")).value);
+  assert(home.querySelector('.cover-links a[href="#khantoke"]'));
+  assert(home.querySelector('.cover-links a[href="#booking"]'));
+  assert(home.querySelector('#booking'));
   const set = home.querySelector('.title-page + #khantoke');
   assert.equal(set.querySelector('img').getAttribute('alt'),tray.name);
   assert(decodeURIComponent(set.querySelector('img').getAttribute('src')).includes(tray.image_url));
@@ -134,6 +140,8 @@ async function main() {
     await db.run('UPDATE menus SET is_visible=0 WHERE id=?',tray.id);
     const fallback = await getHome();
     assert(!fallback.querySelector('#khantoke'));
+    assert(!fallback.querySelector('.cover-links a[href="#khantoke"]'));
+    assert(fallback.querySelector('.cover-links a[href="/menu"]'));
     assert(fallback.querySelector('.title-page + .book-memory'));
     assert.equal(fallback.querySelector('.title-page .cover-house img').getAttribute('loading'),'eager');
     assert.equal(fallback.querySelectorAll('.cover-house').length,1);

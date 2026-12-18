@@ -249,7 +249,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
     {!home && !book && options}
     {book && <FamilyBook reviewsUrl={showSocial ? googleReviewsUrl : undefined} menu={menuIndex} cover={aboutImage} stories={customStoriesData} portrait={portrait} cook={cook}
       house={mealImage ? house : undefined} intro={showIntro && sections.includes("intro")}
-      hours={hours} phone={phone} menuHref={heroBtn1Link} aboutHref={heroBtn2Link}/>}
+      hours={hours} title={heroTitle} subtitle={heroSubtitle} menuHref={heroBtn1Link} aboutHref={heroBtn2Link}/>}
     {home && <HouseEntrance hours={hours} phone={phone} menuHref={heroBtn1Link} bookingHref={bookingHref} mealImage={mealImage}/>}
     {home && house && mealImage && <section id="khantoke" className="chapter shared-meal">
       <Link prefetch={false} href="/visit/khantoke-for-two"><HousePhoto scene="meal" mealImage={mealImage} alt={house.name}/></Link>

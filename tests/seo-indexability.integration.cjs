@@ -35,7 +35,8 @@ async function check(enabled, port) {
     const home = await homeResponse.text();
     assert(home.includes('ร้านอาหารลับแล อุตรดิตถ์ | บ้าน 100 ปี ลำลำลับแล'));
     for (const lang of ['en','zh']) {
-      assert(home.includes('lang="' + lang + '"'));
+      const tag = lang === 'zh' ? 'zh-Hans' : lang;
+      assert(home.includes('<option value="' + lang + '" lang="' + tag + '"'));
       const translated = await (await request('/' + lang)).text();
       assert(translated.includes('id="booking"'));
       assert(translated.includes('href="https://www.lablae.net/' + lang + '"'));

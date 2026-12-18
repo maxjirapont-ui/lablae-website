@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import BookPortraits from "./BookPortraits";
-import HouseDrawing from "./HouseDrawing";
 import { menuDescription, menuPrice } from "@/lib/menu-display";
 import type { MenuItem } from "@/lib/data";
 import "./family-book.css";
@@ -18,7 +17,8 @@ type BookProps = {
   house?: MenuItem;
   intro: boolean;
   hours: string;
-  phone: string;
+  title: string;
+  subtitle: string;
   menuHref: string;
   aboutHref: string;
 };
@@ -49,37 +49,31 @@ function Print({src, alt, sizes, shape="wide"}: {
     unoptimized={!src.startsWith("/") || src.startsWith("//")} loading="lazy" fetchPriority="low"/>;
 }
 
-export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, cook, house, intro, hours, phone, menuHref, aboutHref}: BookProps) {
+export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, cook, house, intro, hours, title, subtitle, menuHref, aboutHref}: BookProps) {
   const room = albumPhoto(stories?.wood, "1788591739608_i63q00.jpg");
   const price = house && (house.available ? menuPrice(house.price) : "หมดชั่วคราว");
-  const phoneLink = "tel:" + phone.replace(/[^0-9+]/g, "");
   const cooks = <><span>ป้าชุมกับป้าชิด ลูกสาวของตากับยาย</span> <span>ทำกับข้าวที่นี่ พริกแกงก็ตำเองทุกวัน</span></>;
 
   return <article className="family-book">
     <header className="title-page">
-      <div className="cover-type">
-        <HouseDrawing/>
-        <h1><span>บ้านของตาเงิน</span><span>กับยายจัน</span></h1>
-        <p className="imprint"><span>อาหารล้านนาผสมสุโขทัย</span> <span>ใต้ถุนบ้านไม้ร้อยปี</span></p>
-        {intro && <p className="cover-intro">{cooks}</p>}
-        <Link className="cover-menu" prefetch={false} href={menuHref}>ดูเมนูและราคา <ArrowRight size={17} aria-hidden/></Link>
-        <div className="book-visit">
-          <div>
-            <span id="home-opening-hours">{hours}</span>
-            <span className="cover-address">หลังวัดป่ายาง ลับแล อุตรดิตถ์</span>
-            <span className="cover-town">ลับแล อุตรดิตถ์</span>
-          </div>
-          <a href={phoneLink}>{phone}</a>
-          <Link href="/directions" prefetch={false}>แผนที่และที่จอดรถ</Link>
-        </div>
-      </div>
-
       <figure className="cover-house">
         <Image src={cover} alt="บ้าน 100 ปี ลำลำลับแล" width={1600} height={1067}
-          sizes="(max-width: 510px) 90vw, (max-width: 800px) 460px, (max-width: 1460px) 49vw, 710px"
+          sizes="(max-aspect-ratio: 3/4) 140svh, 100vw"
           unoptimized={!cover.startsWith("/") || cover.startsWith("//")}
           loading="eager" fetchPriority="high"/>
       </figure>
+      <div className="cover-type">
+        <p className="cover-visit"><span>ลับแล อุตรดิตถ์</span><span id="home-opening-hours">{hours}</span></p>
+        <h1>{title}</h1>
+        <p className="imprint">{subtitle === "กับข้าวของตาเงินยายจัน ใต้ถุนเรือนไม้ไร้ตะปู"
+          ? <><span>กับข้าวของตาเงินยายจัน</span> <span>ใต้ถุนเรือนไม้ไร้ตะปู</span></>
+          : subtitle}</p>
+        <div className="cover-links">
+          {house?.image_url && <a href="#khantoke">ดูขันโตก <ArrowDown size={17} aria-hidden/></a>}
+          <Link className="cover-menu" prefetch={false} href={menuHref}>ดูเมนูและราคา <ArrowRight size={17} aria-hidden/></Link>
+          <a className="cover-book" href="#booking">จองโต๊ะ <ArrowRight size={16} aria-hidden/></a>
+        </div>
+      </div>
     </header>
 
     {house?.image_url && <section id="khantoke" className="book-set" aria-labelledby="set-title">
