@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import BookPortraits from "./BookPortraits";
 import HouseDrawing from "./HouseDrawing";
 import { menuDescription, menuPrice } from "@/lib/menu-display";
@@ -28,6 +28,19 @@ function albumPhoto(story: Story | undefined, filename: string) {
   return story?.photos?.find(p => p.url?.endsWith("/" + filename))?.url;
 }
 
+function SetContents({description}: {description: string}) {
+  const text = menuDescription(description).trim();
+  // The menu also accepts free-form notes. Only lay out a comma-separated dish list.
+  const dishes = text
+    .replace(/^กับข้าวบ้านครบในสำรับเดียว แบบที่บ้านเรากินกันมา:\s*/, "")
+    .replace(/\s*· มาสองคน ชุดนี้ชุดเดียวพอ$/, "")
+    .split(",").map(name => name.trim());
+  if (dishes.length < 3 || dishes.some(name => !name || name.length > 30 || /[:·\n]/.test(name))) {
+    return <p>{text}</p>;
+  }
+  return <ul>{dishes.map((dish, index) => <li key={index}>{dish}</li>)}</ul>;
+}
+
 function Print({src, alt, sizes, shape="wide"}: {
   src: string; alt: string; sizes: string; shape?: "wide" | "tall";
 }) {
@@ -40,16 +53,7 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
   const room = albumPhoto(stories?.wood, "1788591739608_i63q00.jpg");
   const price = house && (house.available ? menuPrice(house.price) : "หมดชั่วคราว");
   const phoneLink = "tel:" + phone.replace(/[^0-9+]/g, "");
-  const hasTray = Boolean(house?.image_url);
-  const addressPhoto = (
-    <figure className="cover-house">
-      <Image src={cover} alt="บ้าน 100 ปี ลำลำลับแล" width={1600} height={1067}
-        sizes={hasTray ? "(max-width:800px) 90vw, (max-width:1440px) 34vw, 500px" : "(max-width:800px) 90vw, 48vw"}
-        unoptimized={!cover.startsWith("/") || cover.startsWith("//")}
-        loading={hasTray ? "lazy" : "eager"} fetchPriority={hasTray ? "auto" : "high"}/>
-      <figcaption>หลังวัดป่ายาง ลับแล อุตรดิตถ์</figcaption>
-    </figure>
-  );
+  const cooks = <><span>ป้าชุมกับป้าชิด ลูกสาวของตากับยาย</span> <span>ทำกับข้าวที่นี่ พริกแกงก็ตำเองทุกวัน</span></>;
 
   return <article className="family-book">
     <header className="title-page">
@@ -57,37 +61,47 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
         <HouseDrawing/>
         <h1><span>บ้านของตาเงิน</span><span>กับยายจัน</span></h1>
         <p className="imprint"><span>อาหารล้านนาผสมสุโขทัย</span> <span>ใต้ถุนบ้านไม้ร้อยปี</span></p>
-        {intro && <p className="cover-intro"><span>ป้าชุมกับป้าชิด ลูกสาวของตากับยาย</span> <span>ทำกับข้าวที่นี่ พริกแกงก็ตำเองทุกวัน</span></p>}
+        {intro && <p className="cover-intro">{cooks}</p>}
         <Link className="cover-menu" prefetch={false} href={menuHref}>ดูเมนูและราคา <ArrowRight size={17} aria-hidden/></Link>
         <div className="book-visit">
-          <div><span id="home-opening-hours">{hours}</span><span>ลับแล อุตรดิตถ์</span></div>
+          <div>
+            <span id="home-opening-hours">{hours}</span>
+            <span className="cover-address">หลังวัดป่ายาง ลับแล อุตรดิตถ์</span>
+            <span className="cover-town">ลับแล อุตรดิตถ์</span>
+          </div>
           <a href={phoneLink}>{phone}</a>
           <Link href="/directions" prefetch={false}>แผนที่และที่จอดรถ</Link>
         </div>
       </div>
 
-      {house?.image_url ? <figure id="khantoke" className="cover-set">
-        <Image src={house.image_url} width={2033} height={2125} alt={house.name}
-          sizes="(max-width: 520px) 90vw, (max-width: 800px) 460px, (max-width: 1440px) 44vw, 630px"
-          unoptimized={!house.image_url.startsWith("/") || house.image_url.startsWith("//")}
+      <figure className="cover-house">
+        <Image src={cover} alt="บ้าน 100 ปี ลำลำลับแล" width={1600} height={1067}
+          sizes="(max-width: 510px) 90vw, (max-width: 800px) 460px, (max-width: 1460px) 49vw, 710px"
+          unoptimized={!cover.startsWith("/") || cover.startsWith("//")}
           loading="eager" fetchPriority="high"/>
-        <figcaption>
-          <details>
-            <summary className="set-heading">
-              <strong>{house.name}</strong>
-              <span className="set-cost"><b>{price}</b><span className="set-serving">สำหรับ 2 คน</span></span>
-              <span className="set-open">ดูของในชุด <ChevronDown size={16} aria-hidden/></span>
-            </summary>
-            {house.description && <p>{menuDescription(house.description)}</p>}
-            <Link prefetch={false} href="/visit/khantoke-for-two">ดูรายละเอียดขันโตก <ArrowRight size={16} aria-hidden/></Link>
-          </details>
-        </figcaption>
-      </figure> : addressPhoto}
+      </figure>
     </header>
+
+    {house?.image_url && <section id="khantoke" className="book-set" aria-labelledby="set-title">
+      <header className="set-heading">
+        <h2 id="set-title">{house.name}</h2>
+        <p className="set-cost"><b>{price}</b><span className="set-serving">สำหรับ 2 คน</span></p>
+        {house.description && <a href="#set-contents">ดูของในชุด <ArrowDown size={16} aria-hidden/></a>}
+      </header>
+      <Image src={house.image_url} width={2033} height={2125} alt={house.name}
+        sizes="(max-width: 510px) 90vw, (max-width: 800px) 460px, (max-width: 1440px) 40vw, 540px"
+        unoptimized={!house.image_url.startsWith("/") || house.image_url.startsWith("//")}
+        loading="lazy"/>
+      <div id="set-contents">
+        {house.description && <SetContents description={house.description}/>}
+        <Link prefetch={false} href="/visit/khantoke-for-two">ดูรายละเอียดขันโตก <ArrowRight size={16} aria-hidden/></Link>
+      </div>
+    </section>}
 
     {intro && <section className="book-memory" id="family">
       <div className="book-prose">
         <h2 id="local-restaurant-title">ครัวของป้าชุมกับป้าชิด</h2>
+        <p className="family-intro">{cooks}</p>
         <p>ตอนเด็ก ๆ ตากับยายทำกับข้าวให้พวกเรากินแทบทุกวัน <span>พอตากับยายไม่อยู่ บ้านก็เงียบลง</span></p>
         <p>พวกเราเลยช่วยกันซ่อมบ้าน แล้วเปิดใต้ถุน<span>เป็นร้านอาหาร</span> <span>ป้าทั้งสองยังทำกับข้าว</span>แบบที่ตากับยายเคยทำให้พวกเรากิน</p>
         <Link prefetch={false} href={aboutHref}>อ่านเรื่องครอบครัวเรา <ArrowRight aria-hidden size={16}/></Link>
@@ -102,7 +116,6 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
         </BookPortraits>
         <figcaption>ป้าชุมกับป้าชิด</figcaption>
       </figure>}
-      {hasTray && addressPhoto}
     </section>}
 
     {menu}
