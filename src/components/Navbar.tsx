@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import Languages from "./Languages";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, Utensils, Calendar, ChevronDown } from "lucide-react";
@@ -145,8 +146,8 @@ export default function Navbar({
               : "bg-transparent py-5"
           }`}
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between gap-4 h-16">
+          <div className="max-w-7xl mx-auto px-1 min-[360px]:px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-1 h-16">
               <div className="flex-shrink-0">
                 <Link href="/" onClick={() => closeMenu()} className="flex items-center gap-3">
                   {logoUrl && (
@@ -173,7 +174,8 @@ export default function Navbar({
                 </Link>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-1 sm:gap-3">
+                <Languages path={pathname} />
                 <div className="hidden xl:flex items-center space-x-4 whitespace-nowrap">
                   {navLinks.map((link) => (
                     <Link

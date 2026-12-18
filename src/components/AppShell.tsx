@@ -25,6 +25,7 @@ export default function AppShell({
   hasAnnouncement,
 }: AppShellProps) {
   const pathname = usePathname();
+  if (pathname === "/en" || pathname === "/zh") return <main className="public-site flex-grow" lang={pathname === "/en" ? "en" : "zh-Hans"}>{children}</main>;
   const isAdmin = pathname.startsWith("/admin");
   const isShop = pathname === "/shop" || pathname.startsWith("/shop/");
 

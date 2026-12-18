@@ -18,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   return [
+    { url: baseUrl + "/en" },
+    { url: baseUrl + "/zh" },
     {
       url: baseUrl,
       changeFrequency: 'daily',
