@@ -31,13 +31,16 @@ export function HousePhoto({ scene, alt, lead=false }: {
   scene: "home" | "room" | "meal"; alt: string; lead?: boolean;
 }) {
   const home = scene === "home";
+  const file = scene === "meal" ? "khantoke" : scene;
   const widths = home ? [1280,1920] : [680,1280];
   const fallback = home ? "/images/visit/house.jpg" :
-    scene === "room" ? "/images/table/seating.webp" : "/images/table/table.webp";
+    scene === "room" ? "/images/table/seating.webp" : assets+"khantoke-1280.webp";
   return <picture>
     {home && <source type="image/avif" media="(max-width: 760px) and (orientation: portrait)"
       srcSet={assets+"entry-480.avif 480w, "+assets+"entry-856.avif 856w"} sizes="100vw" />}
-    <source type="image/avif" srcSet={widths.map(w=>assets+scene+"-"+w+".avif "+w+"w").join(", ")}
+    {lead && scene==="meal" && <source type="image/avif" media="(max-width: 760px) and (orientation: portrait)"
+      srcSet={assets+"khantoke-garden-760.avif"}/>}
+    <source type="image/avif" srcSet={widths.map(w=>assets+file+"-"+w+".avif "+w+"w").join(", ")}
       sizes={lead ? "100vw" : scene==="room" ? "(max-width:760px) 62vw, 33vw" : "(max-width:760px) 89vw, 48vw"}/>
     <img src={fallback} alt={alt} width="1280" height="853" loading={lead?"eager":"lazy"}
       fetchPriority={lead?"high":"low"} decoding="async"/>
@@ -80,7 +83,7 @@ export default function HouseEntrance({hours,phone,menuHref,bookingHref,showMeal
   const scene=(["home","room","meal"] as const)[index];
   const move=(by:number)=>setIndex(i=>(i+by+count)%count);
   return <>
-    <section className="veranda" translate="no" aria-label={t.name}
+    <section className="veranda" data-scene={scene} translate="no" aria-label={t.name}
       onKeyDown={e=>{
         if (e.key==="ArrowLeft" || e.key==="ArrowRight") {
           e.preventDefault();
