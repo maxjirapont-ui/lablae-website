@@ -22,9 +22,9 @@ export function useLanguage(initial: Language = "th") {
 export default function Languages({path}:{path:string}) {
   const language = useLanguage(path === "/en" ? "en" : path === "/zh" ? "zh" : "th");
   return <div translate="no" className="language-switch">
-    <Globe size={17} strokeWidth={1.6} aria-hidden="true" />
+    <Globe size={14} strokeWidth={1.75} aria-hidden="true" />
     <span aria-hidden="true" lang={language}>{{th:"ไทย", en:"EN", zh:"中文"}[language]}</span>
-    <ChevronDown size={14} aria-hidden="true" />
+    <ChevronDown size={11} aria-hidden="true" />
     <select value={language} aria-label={{th:"เปลี่ยนภาษา", en:"Change language", zh:"切换语言"}[language]}
       onChange={event => {
         const code = event.currentTarget.value as Language;

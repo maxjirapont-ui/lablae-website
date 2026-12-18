@@ -346,7 +346,7 @@ body {
 .site-actions>div:nth-child(2){order:-1;gap:9px;margin-right:18px}
 .site-actions a[href$="#booking"]{border-radius:3px;margin-left:12px}
 .site-actions button[aria-controls]{border:none;background:none;box-shadow:none}
-.language-switch{position:relative;gap:5px;justify-content:center;min-height:44px;width:fit-content;padding:0 6px;flex-shrink:0;font-size:15px}
+.language-switch{position:relative;gap:3px;justify-content:center;min-height:44px;width:87px;flex-shrink:0;font-size:13px}
 .language-switch span{min-width:2em;text-align:center}
 .language-switch select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .language-switch:has(select:focus-visible){outline:2px solid currentColor;outline-offset:2px}
@@ -365,7 +365,7 @@ body {
  .site-brand img{max-width:30px}
  .site-brand span+span{font-size:12px}
  .site-brand span{overflow-wrap:anywhere}
- .language-switch{gap:4px;font-size:14px}
+ .language-switch{gap:2px;width:79px;font-size:12px}
  .quick-links{background:#281912;box-shadow:none;padding:0 4px env(safe-area-inset-bottom);border-top:1px solid #70513e}
  .quick-links>div{gap:0}
  .quick-links a,.quick-links a>div{background:none;border:0;border-radius:0;color:#f6dcba;box-shadow:none}
