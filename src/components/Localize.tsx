@@ -5,6 +5,15 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "บ้านไม้":["House","木屋"], "ครัวป้า":["Kitchen","厨房"], "ขันโตก":["Khantoke","圆盘餐"],
+ "ตัวอย่างหน้าแรก":["Homepage previews","首页预览"],
+ "ครัวลำลำลับแล":["The Lum Lum Laplae kitchen","拉普莱的家常厨房"],
+ "กับข้าวของ":["Recipes from","家常菜"],
+ "ตาเงินยายจัน":["our grandparents","外公外婆的味道"],
+ "ป้าชุมกับป้าชิดยังตำพริกแกงเองทุกวัน เหมือนที่ตากับยายเคยทำให้พวกเรากิน":["Aunt Chum and Aunt Chid still pound curry paste by hand every day, just as our grandparents did.","两位姨妈每天亲手捣咖喱酱，和从前外公外婆给我们做饭时一样。"],
+ "มากินข้าวใต้ถุนบ้านไม้ของเราที่ลับแลครับ":["Come and eat beneath our family’s wooden house in Laplae.","欢迎到拉普莱，在我们家的木屋下吃顿家常饭。"],
+ "รู้จักคนทำครัว ↓":["Meet our cooks ↓","认识掌勺人 ↓"],
+ "ดูในชุดว่ามีอะไรบ้าง":["What’s in the set?","看看套餐里有什么"],
  "ไส้อั่วลำลำลับแล":["Lum Lum Laplae Sai Ua · Northern Thai pork sausage","Lum Lum Laplae 泰北香草猪肉肠"],
  "ไส้อั่ว":["Sai ua sausage","泰北香草猪肉肠"],
  "จากครัวลำลำลับแล":["From the Lum Lum Laplae kitchen","来自 Lum Lum Laplae 的厨房"],

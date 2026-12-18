@@ -37,9 +37,12 @@ html:lang(zh) .opening h1{font-size:clamp(38px,4.5vw,80px);line-height:1.24}
 .house-story,.reserve,.restaurant-home>section[aria-labelledby="visit-questions"]{background:#291a11;color:#fff6e6}
 .house-pair,.reservation-layout{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
 .reservation-layout{grid-template-columns:2fr 3fr;align-items:start}
-.portraits{position:relative}
-.portraits>div:first-child{width:85%;aspect-ratio:1}
-.portraits>div+div{width:48%;position:absolute;bottom:-5%;right:0;aspect-ratio:.93;border:6px solid #291a11}
+.house-story .house-pair{grid-template-columns:1.55fr 1fr;gap:4vw}
+.portraits{display:flex;gap:1.2%;align-items:center}
+.portraits>div:first-child{flex:1;aspect-ratio:1600/1067}
+.portraits>div+div{width:30.4%;aspect-ratio:1067/1600}
+.portraits>div{background:transparent}
+.portraits img{object-fit:contain}
 .house-story .rubric,.house-story a,.reserve a,.house-copy summary{color:#e8b87c}
 .house-story blockquote{font-size:19px;margin:18px 0}
 .house-story small{display:block;margin-top:8px}
@@ -73,3 +76,81 @@ html:lang(zh) .opening h1{font-size:clamp(38px,4.5vw,80px);line-height:1.24}
  .networks,.facts{padding-top:0}
 }
 @media(max-width:355px){.opening-copy{padding:17px 15px 24px}.intro-line{font-size:15px}.visit-strip{grid-template-columns:auto;justify-content:start}.dining-links{gap:12px}.dining-links .menu-link{padding:11px 12px}}
+
+/* The options are available only in a local design preview. */
+.design-options{display:flex;justify-content:center;gap:clamp(12px,3vw,52px);background:#fffdf7;border-bottom:1px solid #dcd4c2;font-size:14px}
+.design-options a{padding:8px 6px;border-bottom:2px solid transparent}
+.design-options a[aria-current]{font-weight:700;color:#923c1f;border-color:currentColor}
+.house-opening,.cook-opening{position:relative}
+.house-opening{background:#211810;color:#fffaf0;isolation:isolate}
+.house-opening .opening-scene,.house-opening:after{position:absolute;inset:0;z-index:-1}
+.house-opening:after{content:"";background:linear-gradient(90deg,rgba(17,13,7,.87),rgba(24,15,9,.62) 30%,transparent 69%)}
+.house-opening .opening-scene img{object-position:50% 43%}
+.house-opening .scene-copy{width:min(86%,1220px);margin:auto;padding:clamp(48px,5vw,92px) 0}
+.scene-copy h1{font-size:clamp(46px,5.6vw,90px);margin:16px 0 22px;line-height:1.17}
+.scene-copy p:first-child{font-weight:700;font-size:17px;letter-spacing:.03em;margin-bottom:16px}
+.house-opening h1 span,.house-opening p:first-child{color:#ffddab}
+.scene-copy p:nth-of-type(2){max-width:24em;font-size:clamp(17px,1.38vw,22px);line-height:1.65;text-wrap:pretty;margin-bottom:24px}
+.house-opening .menu-link{background:#ffe4b6;color:#371e12}
+.house-opening .menu-link:hover{background:white}
+.cook-opening{display:grid;grid-template-columns:56% 1fr;align-items:center;width:min(88%,1260px);margin:auto;gap:5.4%;padding:clamp(32px,3.5vw,60px) 0}
+.cook-opening .opening-scene{position:relative;aspect-ratio:1600/1067}
+.cook-opening .opening-scene img{object-fit:contain}
+.cook-opening .scene-copy p:first-child{color:#99401b;display:flex;align-items:center;gap:15px}
+.cook-opening .scene-copy p:first-child:after{content:"";background:#b4916a;flex:1;height:1px}
+.cook-opening h1{font-size:clamp(36px,4.5vw,76px);line-height:1.3}
+.cook-opening h1::first-line{color:#914021}
+.cook-opening .scene-copy a{color:#813515;font-weight:600;border-bottom:1px solid currentColor;padding-bottom:3px}
+.meal-detail{display:flex;align-items:center;gap:2.5vw;padding:22px max(7%,(100% - 1220px)/2);background:#fffaf0}
+.cook-opening+.meal-detail{background:#342317;color:#fff5df}
+.cook-opening+.meal-detail .menu-link{background:#f9e6c6;color:#402014}
+.meal-square{position:relative;width:clamp(105px,10vw,152px);aspect-ratio:1.2;overflow:hidden;flex:none}
+.meal-square img{transform:scale(1.1)}
+.meal-name{margin-right:auto}
+.meal-name h2{font-size:clamp(22px,2.25vw,34px);margin-bottom:9px}
+.meal-name p,.meal-contents{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.meal-name p b{color:#93401d;font-size:22px}
+.cook-opening+.meal-detail b{color:#ffd295}
+.meal-contents{font-weight:600;border-bottom:1px solid currentColor}
+@media(max-width:900px){
+ .cook-opening{grid-template-columns:51% 1fr}
+ .meal-detail{padding-inline:5%}
+ .scene-copy p:nth-of-type(2){max-width:20em}
+}
+@media(max-width:760px){
+ .cook-opening{display:block;width:100%;padding:0}
+ .cook-opening .scene-copy{padding:19px 6% 22px}
+ .cook-opening .scene-copy p:first-child{margin:0;font-size:14px}
+ .cook-opening h1{font-size:clamp(24px,7.1vw,38px);margin:9px 0}
+ .cook-opening h1 br{display:none}
+ .cook-opening h1::first-line{color:inherit}
+ .scene-copy p:nth-of-type(2){font-size:16px;line-height:1.55;margin-bottom:12px;max-width:none}
+ .cook-opening .scene-copy a{font-size:15px}
+ .house-opening .scene-copy{padding:clamp(96px,34vw,194px) 0 24px;width:89%}
+ .house-opening .scene-copy p:first-child{font-size:14px;margin-bottom:10px}
+ .house-opening:after{background:linear-gradient(0deg,rgba(17,12,5,.94),rgba(17,12,5,.57) 53%,transparent 93%)}
+ .house-opening .scene-copy h1{font-size:clamp(39px,10vw,55px);margin:10px 0}
+ .house-opening .opening-scene img{object-position:46% 50%}
+ .meal-detail{flex-wrap:wrap;gap:12px 4%;padding:16px 5%}
+ .meal-square{width:26%;aspect-ratio:1}
+ .meal-name{width:70%}
+ .meal-name h2{font-size:clamp(19px,5.5vw,27px);margin:0}
+ .meal-name p{gap:0 9px;font-size:14px}
+ .meal-name p b{font-size:18px}
+ .meal-contents{font-size:15px;margin-left:30%;margin-top:-10px}
+ .meal-detail .dining-links{width:100%;justify-content:space-between}
+ .meal-detail .dining-links a{padding-block:9px}
+ .house-story .portraits{margin-bottom:22px}
+}
+@media(max-width:355px){
+ .cook-opening .scene-copy{padding:12px 5% 15px}
+ .cook-opening .scene-copy p:nth-of-type(2){font-size:15px;margin-bottom:5px}
+ .meal-detail{gap:8px 4%;padding-block:11px}
+ .cook-opening .scene-copy{padding:12px 5%}
+ .cook-opening h1{font-size:23px;margin:7px 0}
+ .cook-opening .scene-copy p:first-child{display:none}
+ .cook-opening .scene-copy p:nth-of-type(2){font-size:14px}
+ .meal-detail .menu-link{padding-inline:10px}
+ .meal-detail .meal-square{width:23%}
+ .meal-detail .meal-name{width:73%}
+}

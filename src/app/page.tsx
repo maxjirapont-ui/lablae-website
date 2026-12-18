@@ -17,4 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     "บรรยากาศบ้าน 100 ปี ลำลำลับแล",
   );
 }
-export default function Home() {return <RestaurantHome entry="th" />;}
+export default async function Home({searchParams}: {searchParams: Promise<{view?:string}>}) {
+  const view = process.env.HOME_DESIGN_PREVIEW === "1" ? (await searchParams).view || "meal" : undefined;
+  return <RestaurantHome entry="th" preview={view === "house" || view === "kitchen" || view === "meal" ? view : undefined} />;
+}

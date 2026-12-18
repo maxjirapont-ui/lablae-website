@@ -297,7 +297,7 @@ export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsSt
                 alt={`ภาพจริง: ${story.statLabel}`}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className={story.id === "family" ? "w-full h-full object-contain" : "w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"}
               />
             </span>
             <div>
@@ -331,7 +331,7 @@ export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsSt
                   <img
                     src={currentStory.coverImage || currentStory.photos[0]?.url}
                     alt={`ภาพจริง: ${currentStory.statLabel}`}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 </span>
                 <div>
@@ -372,7 +372,7 @@ export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsSt
                     <img
                       src={s.coverImage || s.photos[0]?.url}
                       alt=""
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </span>
                   <span>{s.stat} {s.statLabel}</span>
@@ -426,18 +426,18 @@ export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsSt
                       onClick={() => setLightboxIndex(pIdx)}
                       className="group relative rounded-2xl overflow-hidden bg-[#241710] border border-accent/25 hover:border-accent shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer text-left flex flex-col"
                     >
-                      <div className="relative aspect-4/3 w-full overflow-hidden bg-black/40">
+                      <div className={"relative w-full overflow-hidden bg-black/40 " + (["family", "kitchen"].includes(currentStory.id) ? "aspect-[3/4]" : "aspect-4/3")}>
                         <img
                           src={photo.url}
                           alt={photoCaption(photo.caption, pIdx)}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className={currentStory.id === "family" || currentStory.id === "kitchen" ? "w-full h-full object-contain" : "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"}
                         />
-                        {photo.tag && (
+                        {photo.tag && !["family", "kitchen"].includes(currentStory.id) && (
                           <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-[10px] font-thai text-accent font-bold border border-accent/30">
                             {photo.tag}
                           </span>
                         )}
-                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                           <span className="p-2 rounded-full bg-black/60 text-white shadow-md">
                             <Maximize2 className="w-4 h-4" />
                           </span>
@@ -485,8 +485,8 @@ export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsSt
             </div>
 
             {/* Modal Bottom CTA Footer */}
-            <div className="px-5 sm:px-7 py-3.5 border-t border-accent/20 bg-[#241710] shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <span className="text-xs font-thai text-[#f7eee3]/70 text-center sm:text-left">
+            <div className="px-3 sm:px-7 py-2 sm:py-3.5 border-t border-accent/20 bg-[#241710] shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <span className="hidden sm:inline text-xs font-thai text-[#f7eee3]/70 text-center sm:text-left">
                 แวะมาสัมผัสบรรยากาศจริงที่ <strong>บ้าน 100 ปี ลำลำลับแล</strong>
               </span>
               <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -498,7 +498,7 @@ export default function QuickFactsStoryModal({ customStoriesData }: QuickFactsSt
                 </Link>
                 <Link
                   href="/menu"
-                  className="flex-1 sm:flex-none text-center px-5 py-2 rounded-full bg-accent hover:brightness-110 text-[#1a100a] text-xs font-thai font-bold shadow-md transition-all"
+                  className="flex-1 sm:flex-none text-center px-2 py-2 rounded-lg bg-accent hover:brightness-110 text-xs font-thai font-bold shadow-md transition-all" style={{color:"#1a100a"}}
                 >
                   ดูเมนูอาหาร
                 </Link>

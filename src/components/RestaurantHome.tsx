@@ -90,7 +90,7 @@ async function getSeasonalDishes(): Promise<MenuItem[]> {
   }
 }
 
-export default async function RestaurantHome({entry}: {entry: Language}) {
+export default async function RestaurantHome({entry, preview}: {entry: Language; preview?: "house" | "kitchen" | "meal"}) {
   const [all, choices, seasonal] = await Promise.all([getMenuItems(), getFeaturedDishes(), getSeasonalDishes()]);
   const house = all.find(item => item.name.trim() === "ขันโตกบ้าน 100 ปี");
   const featured = choices.filter(item => item.id !== house?.id).slice(0,3);
@@ -189,28 +189,62 @@ export default async function RestaurantHome({entry}: {entry: Language}) {
   }
 
   const mainPhoto = house?.image_url || heroImage;
-  const portrait = customStoriesData?.family?.photos?.[1]?.url;
+  // The preview and live galleries can have different orders. Only use photos
+  // still present in the restaurant’s public album, with their original framing.
+  const family: {url:string}[] = customStoriesData?.family?.photos ?? [];
+  const portrait = family.find(p => p.url?.endsWith("/1788592002037_zb5jkf.jpg"))?.url;
+  const cook = family.find(p => p.url?.endsWith("/1788592023714_iolkch.jpg"))?.url;
+  const front = aboutImage;
+  const kitchen = preview === "kitchen" && !!portrait;
+  const alternate = preview === "house" || kitchen;
+  const bookingHref = preview ? "/?view=" + preview + "#booking" : "/#booking";
+  const mealLinks = <div className="dining-links">
+    <Link className="menu-link" href={heroBtn1Link}>{heroBtn1Text}<ArrowRight aria-hidden size={21}/></Link>
+    <Link href={bookingHref}>จองโต๊ะ</Link>
+  </div>;
   const phoneLink = "tel:" + phone.replace(/[^0-9+]/g, "");
   const price = (item:MenuItem) => item.available === 0 ? "หมดชั่วคราว" : menuPrice(item.price);
-  function photo(src:string, alt:string, lead=false) {
-    return <Image src={src} alt={alt} fill sizes={lead ? "(max-width: 760px) 100vw, 56vw" : "(max-width: 760px) 100vw, 36vw"}
+  function photo(src:string, alt:string, lead=false, fullWidth=false) {
+    return <Image src={src} alt={alt} fill sizes={fullWidth ? "100vw" : lead ? "(max-width: 760px) 100vw, 56vw" : "(max-width: 760px) 100vw, 36vw"}
       unoptimized={!src.startsWith("/") || src.startsWith("//")}
       loading={lead ? "eager" : "lazy"} fetchPriority={lead ? "high" : "auto"}
       className="object-cover object-center"/>;
   }
   return (
     <div className="restaurant-home">
-    <section className="opening">
+    {preview && <nav className="design-options" aria-label="ตัวอย่างหน้าแรก">
+      {([["meal","ขันโตก"],["house","บ้านไม้"],["kitchen","ครัวป้า"]] as const).map(([id,title]) =>
+        <Link key={id} href={"/?view="+id} aria-current={id===preview ? "page" : undefined}>{title}</Link>)}
+    </nav>}
+    {alternate ? <>
+      <section className={kitchen ? "cook-opening" : "house-opening"}>
+        <div className="opening-scene">
+          {photo(kitchen && portrait ? portrait : front, kitchen ? "คนทำครัวบ้าน 100 ปี" : "บ้าน 100 ปี ลำลำลับแล",true,!kitchen)}
+        </div>
+        <div className="scene-copy">
+          <p>{kitchen ? "ครัวลำลำลับแล" : "ลับแล · อุตรดิตถ์"}</p>
+          <h1>{kitchen ? <>กับข้าวของ<br/>{" "}ตาเงินยายจัน</> : <>ลำลำลับแล<br/><span>บ้าน 100 ปี</span></>}</h1>
+          <p>{kitchen ? "ป้าชุมกับป้าชิดยังตำพริกแกงเองทุกวัน เหมือนที่ตากับยายเคยทำให้พวกเรากิน" : "มากินข้าวใต้ถุนบ้านไม้ของเราที่ลับแลครับ"}</p>
+          {kitchen ? (showIntro && sections.includes("intro") && <Link href="#family">รู้จักคนทำครัว ↓</Link>) : mealLinks}
+        </div>
+      </section>
+      {house && <section className="meal-detail">
+        <Link href="/visit/khantoke-for-two" className="meal-square">{photo(mainPhoto,house.name)}</Link>
+        <div className="meal-name">
+          <h2>ขันโตกบ้าน 100 ปี</h2>
+          <p><b>{price(house)}</b><span>สำหรับ 2 คน</span></p>
+        </div>
+        {kitchen ? mealLinks : <Link className="meal-contents" href="/visit/khantoke-for-two">ดูในชุดว่ามีอะไรบ้าง <ArrowRight aria-hidden size={18}/></Link>}
+      </section>}
+      {!house && kitchen && <div className="chapter">{mealLinks}</div>}
+    </> : <section className="opening">
       <div className="platter">{photo(mainPhoto,house?.name || heroTitle,true)}</div>
       <div className="opening-copy">
         <HomeHeading entry={entry} fallback={heroTitle} subtitle={heroSubtitle}
           dish={house && {price:house.price, available:house.available, description:menuDescription(house.description || "")}}/>
-        <div className="dining-links">
-          <Link className="menu-link" href={heroBtn1Link}>{heroBtn1Text}<ArrowRight aria-hidden size={21}/></Link>
-          <Link href="/#booking">จองโต๊ะ</Link>
-        </div>
+        {mealLinks}
       </div>
-    </section>
+    </section>}
     <section className="visit-strip" aria-label="ข้อมูลร้าน">
       <p id="home-opening-hours"><Clock aria-hidden size={19}/>{hours}</p>
       <Link href="/directions"><MapPin aria-hidden size={20}/>แผนที่และที่จอดรถ</Link>
@@ -234,10 +268,11 @@ export default async function RestaurantHome({entry}: {entry: Language}) {
             </article>)}</div>
         </section>;
       }
-      if (key==="intro" && showIntro) return <section key={key} className="house-story">
+      if (key==="intro" && showIntro) return <section key={key} id="family" className="house-story">
         <div className="chapter house-pair">
-          <div className="portraits"><div>{photo(heroImage,heroTitle)}</div>
-            {portrait && <div>{photo(portrait,"คนทำครัวบ้าน 100 ปี")}</div>}
+          <div className="portraits">
+            <div>{photo(!kitchen && portrait ? portrait : heroImage, !kitchen && portrait ? "คนทำครัวบ้าน 100 ปี" : heroTitle)}</div>
+            {cook && <div>{photo(cook,"คนทำครัวบ้าน 100 ปี")}</div>}
           </div>
           <div className="house-copy">
             <p className="rubric">{aboutBadge}</p>
@@ -258,7 +293,7 @@ export default async function RestaurantHome({entry}: {entry: Language}) {
           <p>{address}</p><p>เข้าซุ้มประตูเมืองลับแลแล้วเลี้ยวขวาเข้าซอยสาธารณสุข ตรงไปสุดซอย เลี้ยวขวาเข้าซุ้มวัดป่ายาง มีที่จอดรถที่ร้านครับ</p>
           <div className="dining-links"><a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">{contactBtnText} ↗</a><Link href="/directions">ดูเส้นทาง</Link></div>
         </div>
-        <div className="house-photo">{photo(aboutImage,aboutImageCaption)}</div>
+        <div className="house-photo">{photo(preview === "house" ? customStoriesData?.house?.coverImage || aboutImage : aboutImage,aboutImageCaption)}</div>
       </section>;
       if(key==="booking")return <section id="booking" key={key} className="reserve">
         <div className="chapter reservation-layout">
