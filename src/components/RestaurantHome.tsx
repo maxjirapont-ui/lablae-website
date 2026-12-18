@@ -13,6 +13,8 @@ import TableCover from "./TableCover";
 import TableMenu from "./TableMenu";
 import "./home.css";
 import "./table.css";
+import HouseEntrance, { HousePhoto, FamilyAlbum } from "./HouseEntrance";
+import "./homeplace.css";
 
 const HOMEPAGE_FEATURED_LIMIT = 4;
 
@@ -93,7 +95,7 @@ async function getSeasonalDishes(): Promise<MenuItem[]> {
   }
 }
 
-export default async function RestaurantHome({entry, preview}: {entry: Language; preview?: "table" | "house" | "kitchen" | "meal"}) {
+export default async function RestaurantHome({entry, preview}: {entry: Language; preview?: "home" | "table" | "house" | "kitchen" | "meal"}) {
   const [all, choices, seasonal] = await Promise.all([getMenuItems(), getFeaturedDishes(), getSeasonalDishes()]);
   const house = all.find(item => item.name.trim() === "ขันโตกบ้าน 100 ปี");
   const featured = choices.filter(item => item.id !== house?.id).slice(0,3);
@@ -191,7 +193,8 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
     }
   }
 
-  const table = preview === "table";
+  const home = preview === "home";
+  const table = home || preview === "table";
   const menuPhotos:Record<string,string> = {
     "แกงฮังเล":"/images/table/curry.webp", "หมูทอดลับแลพริกข่า":"/images/table/pork.webp",
     "ลาบหมูคั่วสุก":"/images/menu/larb_moo.jpg"
@@ -205,6 +208,8 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
   const family: {url:string}[] = customStoriesData?.family?.photos ?? [];
   const portrait = family.find(p => p.url?.endsWith("/1788592002037_zb5jkf.jpg"))?.url;
   const cook = family.find(p => p.url?.endsWith("/1788592023714_iolkch.jpg"))?.url;
+  const chili = (customStoriesData?.kitchen?.photos as {url:string}[] | undefined)
+    ?.find(p=>p.url?.endsWith("/1788593112009_sukue8.jpg"))?.url;
   const front = aboutImage;
   const kitchen = preview === "kitchen" && !!portrait;
   const alternate = preview === "house" || kitchen;
@@ -221,13 +226,32 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
       loading={lead ? "eager" : "lazy"} fetchPriority={lead ? "high" : "auto"}
       className="object-cover object-center"/>;
   }
+  const familyPhotos = <>
+    <div>{photo(!kitchen && portrait ? portrait : heroImage, !kitchen && portrait ? "คนทำครัวบ้าน 100 ปี" : heroTitle)}</div>
+    {cook && <div>{photo(cook,"คนทำครัวบ้าน 100 ปี")}</div>}
+  </>;
+  const options = preview && <nav className="design-options" aria-label="ตัวอย่างหน้าแรก">
+      {([["meal","ขันโตก"],["house","บ้านไม้"],["kitchen","ครัวป้า"],["table","ใต้ถุนบ้าน"],["home","หน้าบ้าน"]] as const).map(([id,title]) =>
+        <Link key={id} prefetch={false} href={"/?view="+id} aria-current={id===preview ? "page" : undefined}>{title}</Link>)}
+    </nav>;
+  const hasMeal = !!house && showFeatured && sections.includes("featured");
+  const sequence = ["intro","featured","seasonal","contact","booking","book","social"];
+  const orderedSections = home ? sequence.filter(key=>sections.includes(key)) : sections;
   return (
-    <div className={table ? "restaurant-home table-edition" : "restaurant-home"}>
-    {preview && <nav className="design-options" aria-label="ตัวอย่างหน้าแรก">
-      {([["meal","ขันโตก"],["house","บ้านไม้"],["kitchen","ครัวป้า"],["table","ใต้ถุนบ้าน"]] as const).map(([id,title]) =>
-        <Link key={id} href={"/?view="+id} aria-current={id===preview ? "page" : undefined}>{title}</Link>)}
-    </nav>}
-    {table ? <TableCover set={house && {price:house.price,available:house.available}} hours={hours}
+    <div className={home ? "restaurant-home table-edition homeplace" : table ? "restaurant-home table-edition" : "restaurant-home"}>
+    {!home && options}
+    {home && <HouseEntrance hours={hours} phone={phone} menuHref={heroBtn1Link} bookingHref={bookingHref} showMeal={hasMeal}/>}
+    {home && house && hasMeal && <section id="khantoke" className="chapter shared-meal">
+      <Link prefetch={false} href="/visit/khantoke-for-two"><HousePhoto scene="meal" alt="ขันโตกบ้าน 100 ปี"/></Link>
+      <div>
+        <p className="rubric">สำรับของบ้าน</p>
+        <h2>ขันโตกบ้าน 100 ปี</h2>
+        <p className="set-price"><span>สำหรับ 2 คน</span><b>{price(house)}</b></p>
+        <p>น้ำพริกหนุ่ม น้ำพริกอ่อง ผักกับแคบหมู ลาบหมู ไส้อั่ว สามชั้นทอด แกงฮังเล และข้าวเหนียว 2 ที่</p>
+        <Link prefetch={false} href="/visit/khantoke-for-two">ดูรายละเอียดขันโตก <ArrowRight size={18} aria-hidden/></Link>
+      </div>
+    </section>}
+    {home ? null : table ? <TableCover set={house && {price:house.price,available:house.available}} hours={hours}
       portrait={showIntro && sections.includes("intro") ? portrait : undefined} menuHref={heroBtn1Link} bookingHref={bookingHref}/> :
     alternate ? <>
       <section className={kitchen ? "cook-opening" : "house-opening"}>
@@ -264,7 +288,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
       <a href={phoneLink}><Phone aria-hidden size={18}/>{phone}</a>
       {showSocial && <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer">อ่านรีวิวบน Google Maps<ArrowUpRight size={17}/></a>}
     </section>}
-    {sections.map(key=>{
+    {orderedSections.map(key=>{
       if (table && key === "featured" && showFeatured && highlights.length) {
         const extras = featured.filter(d=>d.image_url && !menuPhotos[d.name]);
         return <TableMenu key={key} items={[...highlights,...extras].slice(0,5)} menuHref={heroBtn1Link}/>;
@@ -287,20 +311,21 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
       }
       if (key==="intro" && showIntro) return <section key={key} id="family" className="house-story">
         <div className="chapter house-pair">
-          <div className="portraits">
-            <div>{photo(!kitchen && portrait ? portrait : heroImage, !kitchen && portrait ? "คนทำครัวบ้าน 100 ปี" : heroTitle)}</div>
-            {cook && <div>{photo(cook,"คนทำครัวบ้าน 100 ปี")}</div>}
-          </div>
+          {home && portrait && cook ? <FamilyAlbum>
+            {familyPhotos}
+            <div>{chili ? photo(chili,"พริกย่างบนเตา") : photo("/images/table/curry.webp","แกงฮังเล")}</div>
+            <div><HousePhoto scene="room" alt="โต๊ะอาหารใต้ถุนบ้าน"/></div>
+          </FamilyAlbum> : <div className="portraits">{familyPhotos}</div>}
           <div className="house-copy">
-            <p className="rubric">{aboutBadge}</p>
+            <p className="rubric">{home ? "คนทำครัวบ้าน 100 ปี" : aboutBadge}</p>
             <h2 id="local-restaurant-title">{table ? "ป้าชุมกับป้าชิด" : aboutTitle}</h2>
-            <p>{table ? "ป้าชุมกับป้าชิดยังตำพริกแกงเองทุกวัน เหมือนที่ตากับยายเคยทำให้พวกเรากิน" : heroSubtitle}</p>
+            <p>{home ? "ป้าทั้งสองเป็นลูกสาวของตาเงินกับยายจัน ทุกวันนี้ป้ายังตำพริกแกงเอง ทำกับข้าวแบบที่ตากับยายเคยทำให้พวกเรากิน" : table ? "ป้าชุมกับป้าชิดยังตำพริกแกงเองทุกวัน เหมือนที่ตากับยายเคยทำให้พวกเรากิน" : heroSubtitle}</p>
             {!table && aboutQuote && <blockquote>{aboutQuote}<small>{aboutQuoteAuthor}</small></blockquote>}
             <Link href={heroBtn2Link}>{heroBtn2Text} ↗</Link>
-            <details><summary>เรื่องบ้านและคนทำครัว</summary>
+            {!home && <details><summary>เรื่องบ้านและคนทำครัว</summary>
               <p>{heroBadge}</p><p>{heroDescription}</p>
               {aboutParagraphs.map((p,i)=><p key={i}>{p}</p>)}
-            </details>
+            </details>}
           </div>
         </div>
         <div className="chapter facts"><QuickFactsStoryModal compact={table} customStoriesData={customStoriesData} /></div>
@@ -310,11 +335,11 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
           <p>{address}</p><p>เข้าซุ้มประตูเมืองลับแลแล้วเลี้ยวขวาเข้าซอยสาธารณสุข ตรงไปสุดซอย เลี้ยวขวาเข้าซุ้มวัดป่ายาง มีที่จอดรถที่ร้านครับ</p>
           <div className="dining-links"><a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">{contactBtnText} ↗</a><Link href="/directions">ดูเส้นทาง</Link></div>
         </div>
-        <div className="house-photo">{photo(table ? "/images/table/house.webp" : preview === "house" ? customStoriesData?.house?.coverImage || aboutImage : aboutImage,aboutImageCaption)}</div>
+        <div className="house-photo">{photo(home ? "/images/visit/house.jpg" : table ? "/images/table/house.webp" : preview === "house" ? customStoriesData?.house?.coverImage || aboutImage : aboutImage,aboutImageCaption)}</div>
       </section>;
       if(key==="booking")return <section id="booking" key={key} className="reserve">
         <div className="chapter reservation-layout">
-          <div>{table && <div className="book-table">{photo("/images/table/seating.webp","โต๊ะอาหารใต้ถุนบ้าน")}</div>}<h2>จองโต๊ะ</h2>
+          <div>{table && !home && <div className="book-table">{photo("/images/table/seating.webp","โต๊ะอาหารใต้ถุนบ้าน")}</div>}<h2>จองโต๊ะ</h2>
             <p>มากันไม่กี่คน แวะมาได้เลยครับ ถ้ามา 8 คนขึ้นไป แนะนำให้จองก่อน เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</p>
             <p>หลังส่งคำขอ ร้านจะโทรกลับเพื่อยืนยันโต๊ะครับ</p>
             <a href={phoneLink}>โทรจอง {phone}</a>
@@ -323,7 +348,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
         </div>
       </section>;
       if(key==="book")return <section key={key} className="chapter journal">
-        {table && <div className="book-tray">{photo("/images/table/tray.webp","ขันโตกบ้าน 100 ปี")}</div>}
+        {table && !home && <div className="book-tray">{photo("/images/table/tray.webp","ขันโตกบ้าน 100 ปี")}</div>}
         <div><p className="rubric">{bookBadge}</p><h2>{bookTitle}</h2><p>{bookDescription}</p><Link href="/blog">{bookBtnText} →</Link></div>
       </section>;
       if(key==="social" && showSocial)return <section key={key} className="chapter networks">
@@ -358,6 +383,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
           </details>
         </div>
       </section>
+      {home && options}
     </div>
   );
 }

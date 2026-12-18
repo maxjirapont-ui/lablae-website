@@ -18,6 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 }
 export default async function Home({searchParams}: {searchParams: Promise<{view?:string}>}) {
-  const view = process.env.HOME_DESIGN_PREVIEW === "1" ? (await searchParams).view || "table" : undefined;
-  return <RestaurantHome entry="th" preview={view === "table" || view === "house" || view === "kitchen" || view === "meal" ? view : undefined} />;
+  const view = process.env.HOME_DESIGN_PREVIEW === "1" ? (await searchParams).view || "home" : undefined;
+  return <RestaurantHome entry="th" preview={view === "home" || view === "table" || view === "house" || view === "kitchen" || view === "meal" ? view : undefined} />;
 }

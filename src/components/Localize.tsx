@@ -5,6 +5,11 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "หน้าบ้าน":["At the door","正门"], "สำรับของบ้าน":["At our table","家里的菜"],
+ "สำหรับ 2 คน":["For two","双人份"], "ดูรายละเอียดขันโตก":["Explore the set","查看套餐详情"],
+ "พริกย่างบนเตา":["Chillies roasting over coals","炭火上烤的辣椒"],
+ "น้ำพริกหนุ่ม น้ำพริกอ่อง ผักกับแคบหมู ลาบหมู ไส้อั่ว สามชั้นทอด แกงฮังเล และข้าวเหนียว 2 ที่":["Green chilli and tomato-pork dips, vegetables, pork crackling, pork larb, sai ua sausage, fried pork belly, hang lay curry and two portions of sticky rice.","青辣椒酱、番茄肉末酱、蔬菜、炸猪皮、凉拌猪肉末、北泰香肠、炸五花肉、杭莱咖喱和两份糯米饭。"],
+ "ป้าทั้งสองเป็นลูกสาวของตาเงินกับยายจัน ทุกวันนี้ป้ายังตำพริกแกงเอง ทำกับข้าวแบบที่ตากับยายเคยทำให้พวกเรากิน":["Our aunts Chum and Chid are Grandpa Ngern and Grandma Chan’s daughters. They still pound the curry paste by hand and cook for us the way our grandparents did.","琼姨和吉姨是外公外婆的女儿。她们至今仍亲手捣咖喱酱，像当年外公外婆那样为我们做饭。"],
  "บ้านไม้ร้อยปี":["The century-old house","百年木屋"], "เข้าเดือยไม้":["Timber joinery","木榫结构"],
  "ครอบครัวเรา":["Our family","我们的家人"], "พริกแกงของป้า":["Our aunts’ curry paste","姨妈的咖喱酱"],
  "ใต้ถุนบ้าน":["At the table","木屋下"],"ป้าชุมกับป้าชิด":["Aunt Chum and Aunt Chid","琼姨和吉姨"],
