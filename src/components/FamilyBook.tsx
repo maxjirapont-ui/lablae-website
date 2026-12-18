@@ -54,10 +54,16 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
   return <article className="family-book">
     <header className="title-page">
       <div className="cover-type">
-        <div className="imprint"><HouseDrawing/><span>อาหารล้านนาผสมสุโขทัย</span> <span>ใต้ถุนบ้านไม้ร้อยปี</span></div>
+        <HouseDrawing/>
         <h1><span>บ้านของตาเงิน</span><span>กับยายจัน</span></h1>
-        {intro && <p><span>ป้าชุมกับป้าชิด ลูกสาวของตากับยาย</span> <span>ทำกับข้าวที่นี่ พริกแกงก็ตำเองทุกวัน</span></p>}
+        <p className="imprint"><span>อาหารล้านนาผสมสุโขทัย</span> <span>ใต้ถุนบ้านไม้ร้อยปี</span></p>
+        {intro && <p className="cover-intro"><span>ป้าชุมกับป้าชิด ลูกสาวของตากับยาย</span> <span>ทำกับข้าวที่นี่ พริกแกงก็ตำเองทุกวัน</span></p>}
         <Link className="cover-menu" prefetch={false} href={menuHref}>ดูเมนูและราคา <ArrowRight size={17} aria-hidden/></Link>
+        <div className="book-visit">
+          <div><span id="home-opening-hours">{hours}</span><span>ลับแล อุตรดิตถ์</span></div>
+          <a href={phoneLink}>{phone}</a>
+          <Link href="/directions" prefetch={false}>แผนที่และที่จอดรถ</Link>
+        </div>
       </div>
 
       {house?.image_url ? <figure id="khantoke" className="cover-set">
@@ -66,27 +72,24 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
           unoptimized={!house.image_url.startsWith("/") || house.image_url.startsWith("//")}
           loading="eager" fetchPriority="high"/>
         <figcaption>
-          <div className="set-heading"><strong>{house.name}</strong><b>{price}</b></div>
           <details>
-            <summary><span className="set-serving">สำหรับ 2 คน</span><span>ดูของในชุด <ChevronDown size={16} aria-hidden/></span></summary>
+            <summary className="set-heading">
+              <strong>{house.name}</strong>
+              <span className="set-cost"><b>{price}</b><span className="set-serving">สำหรับ 2 คน</span></span>
+              <span className="set-open">ดูของในชุด <ChevronDown size={16} aria-hidden/></span>
+            </summary>
             {house.description && <p>{menuDescription(house.description)}</p>}
             <Link prefetch={false} href="/visit/khantoke-for-two">ดูรายละเอียดขันโตก <ArrowRight size={16} aria-hidden/></Link>
           </details>
         </figcaption>
       </figure> : addressPhoto}
-
-      <div className="book-visit">
-        <div><span id="home-opening-hours">{hours}</span> <span>ลับแล อุตรดิตถ์</span></div>
-        <a href={phoneLink}>{phone}</a>
-        <Link href="/directions" prefetch={false}>แผนที่และที่จอดรถ</Link>
-      </div>
     </header>
 
     {intro && <section className="book-memory" id="family">
       <div className="book-prose">
         <h2 id="local-restaurant-title">ครัวของป้าชุมกับป้าชิด</h2>
-        <p>ตอนเด็ก ๆ ตากับยายทำกับข้าวให้พวกเรากินแทบทุกวัน พอตากับยายไม่อยู่ บ้านก็เงียบลง</p>
-        <p>พวกเราเลยช่วยกันซ่อมบ้าน แล้วเปิดใต้ถุนเป็นร้านอาหาร ป้าทั้งสองยังทำกับข้าวแบบที่ตากับยายเคยทำให้พวกเรากิน</p>
+        <p>ตอนเด็ก ๆ ตากับยายทำกับข้าวให้พวกเรากินแทบทุกวัน <span>พอตากับยายไม่อยู่ บ้านก็เงียบลง</span></p>
+        <p>พวกเราเลยช่วยกันซ่อมบ้าน แล้วเปิดใต้ถุน<span>เป็นร้านอาหาร</span> <span>ป้าทั้งสองยังทำกับข้าว</span>แบบที่ตากับยายเคยทำให้พวกเรากิน</p>
         <Link prefetch={false} href={aboutHref}>อ่านเรื่องครอบครัวเรา <ArrowRight aria-hidden size={16}/></Link>
       </div>
       {(portrait || cook) && <figure className="family-portraits">

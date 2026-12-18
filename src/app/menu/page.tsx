@@ -42,11 +42,11 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
       {/* Header */}
       {!showHeader && <h1 className="sr-only">เมนูอาหารและราคา บ้าน 100 ปี ลำลำลับแล</h1>}
       {showHeader && (
-        <div className="text-center space-y-3">
+        <div className={book ? "menu-heading" : "text-center space-y-3"}>
           <h1 className="text-3xl sm:text-4xl font-bold font-thai text-primary">
             {title}
           </h1>
-          <p className="font-thai text-sm text-primary/85 max-w-xl mx-auto leading-relaxed">
+          <p className={book ? "menu-subtitle" : "font-thai text-sm text-primary/85 max-w-xl mx-auto leading-relaxed"}>
             ราคาขันโตกต่อชุด · ดูอาหารที่รวมในแต่ละชุดด้านล่าง
           </p>
 

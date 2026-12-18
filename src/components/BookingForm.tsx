@@ -446,7 +446,7 @@ export default function BookingForm() {
           )}
         </button>
         <p className="visit-once text-center font-thai text-sm leading-6 text-cream/60">
-          กดส่งเพียงครั้งเดียว แล้วรอเจ้าหน้าที่โทรกลับเพื่อยืนยันโต๊ะครับ
+          กดส่งเพียงครั้งเดียว <span>แล้วรอเจ้าหน้าที่โทรกลับเพื่อยืนยันโต๊ะครับ</span>
         </p>
       </form>
     </div>
