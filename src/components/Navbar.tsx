@@ -25,7 +25,7 @@ export default function Navbar({
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-  const bookingHref = pathname === "/" ? "#booking" : "/#booking";
+  const bookingHref = pathname === "/" || (previewNavigation && ["/en","/zh"].includes(pathname)) ? "#booking" : "/#booking";
   const header = useRef<HTMLElement>(null);
   const headerTop = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -117,10 +117,26 @@ export default function Navbar({
     { name: "ตำราลับแลง", href: "/blog" },
   ];
 
+  const travelLinks = [
+    {name:"ประวัติเมืองลับแล", href:"/lablae"},
+    {name:"แผนที่และที่เที่ยว", href:"/travel"},
+    {name:"เรื่องกินและเรื่องน่ารู้", href:"/visit"},
+  ];
+  const primaryLinks = previewNavigation ? [
+    {name:"หน้าแรก",href:"/"}, {name:btnText,href:btnLink}, {name:"รู้จักเรา",href:"/about"},
+    {name:"แผนที่และที่จอดรถ",href:"/directions"}
+  ] : navLinks;
+
   const isActive = (href: string) => {
     if (href === "/") return ["/", "/en", "/zh"].includes(pathname);
     return pathname.startsWith(href);
   };
+
+  const guide = previewNavigation && <details className="guide-links">
+    <summary>เที่ยวเมืองลับแล <ChevronDown aria-hidden size={17}/></summary>
+    {travelLinks.map(link => <Link key={link.href} href={link.href} onClick={() => closeMenu(true)}
+      aria-current={isActive(link.href) ? "page" : undefined}>{link.name}</Link>)}
+  </details>;
 
   return (
     <header ref={header} className="site-head sticky top-0 z-50">
@@ -169,7 +185,7 @@ export default function Navbar({
               <div className="site-actions">
                 <Languages path={pathname} />
                 <div className="hidden xl:flex items-center space-x-4 whitespace-nowrap">
-                  {navLinks.map((link) => (
+                  {primaryLinks.map((link) => (
                     <Link
                       key={link.name}
                       href={link.href}
@@ -218,12 +234,8 @@ export default function Navbar({
                     hidden={!isOpen}
                     className={`${isOpen ? "hidden xl:block" : "hidden"} absolute right-0 top-full mt-3 w-64 rounded-xl bg-[#261810] border border-accent/30 p-2 shadow-xl`}
                   >
-                    {previewNavigation && navLinks.filter(({href}) => ["/blog", "/lablae", "/travel", "/visit"].includes(href)).map(link => (
-                      <Link key={link.href} href={link.href} onClick={() => closeMenu(true)}
-                        className="book-more-link hidden px-3 py-3 text-accent hover:bg-accent/10">
-                        {link.name}
-                      </Link>
-                    ))}
+                    {previewNavigation && <Link href="/blog" onClick={() => closeMenu(true)}>ตำราลับแลง</Link>}
+                    {guide}
                     <Link
                       href="/shop"
                       onClick={() => closeMenu(true)}
@@ -250,7 +262,7 @@ export default function Navbar({
         className="xl:hidden overflow-y-auto overscroll-contain touch-pan-y bg-[#261810] border-b border-accent/20"
       >
         <div className="px-2 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-1 sm:px-3">
-          {navLinks.map((link) => (
+          {primaryLinks.map((link) => (
             <Link
               key={link.name}
               href={link.href}
@@ -265,6 +277,8 @@ export default function Navbar({
               {link.name}
             </Link>
           ))}
+          {previewNavigation && <Link href="/blog" onClick={() => closeMenu(true)}>ตำราลับแลง</Link>}
+          {guide}
           <Link
             href={bookingHref}
             onClick={() => closeMenu(true)}

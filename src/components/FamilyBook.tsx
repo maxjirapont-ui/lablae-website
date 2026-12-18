@@ -9,6 +9,7 @@ import "./family-book.css";
 
 type Story = { photos?: { url: string }[] };
 type BookProps = {
+  reviewsUrl?: string;
   menu?: React.ReactNode;
   cover: string;
   stories?: Record<string, Story>;
@@ -36,7 +37,7 @@ function Print({src, alt, sizes, shape="wide"}: {
     unoptimized={!src.startsWith("/") || src.startsWith("//")} loading="lazy" fetchPriority="low"/>;
 }
 
-export default function FamilyBook({menu, cover, stories, portrait, cook, house, intro, hours, phone, menuHref, aboutHref}: BookProps) {
+export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, cook, house, intro, hours, phone, menuHref, aboutHref}: BookProps) {
   const room = albumPhoto(stories?.wood, "1788591739608_i63q00.jpg");
   const price = house && (house.available ? menuPrice(house.price) : "หมดชั่วคราว");
   const phoneLink = "tel:" + phone.replace(/[^0-9+]/g, "");
@@ -102,6 +103,18 @@ export default function FamilyBook({menu, cover, stories, portrait, cook, house,
         </Link>
         <figcaption><i aria-hidden>{room ? <><span className="wide-number">๓</span><span className="small-number">๒</span></> : "๒"}</i><span>สำรับของบ้าน</span></figcaption>
       </figure>
+    </section>}
+
+    {reviewsUrl && <section className="guestbook chapter" aria-labelledby="guestbook-title">
+      <h2 id="guestbook-title">ลูกค้าที่แวะมากินข้าว</h2>
+      <p className="guestbook-credit">บางส่วนจากรีวิวบน Google Maps</p>
+      <div>
+        {/* Original Thai review text from the restaurant's Google Business Profile notifications. */}
+        <figure><blockquote>“น้ำพริกหนุ่มอร่อยจริงค่ะ”</blockquote><figcaption translate="no">จินต์จุฑา</figcaption></figure>
+        <figure><blockquote>“สั้นๆครับอร่อย+ราคาดี”</blockquote><figcaption translate="no">Kevin De Boi</figcaption></figure>
+        <figure><blockquote>“พนักงาน บริการดีมาก”</blockquote><figcaption translate="no">Champ tpn</figcaption></figure>
+      </div>
+      <a href={reviewsUrl} target="_blank" rel="noopener noreferrer">อ่านรีวิวบน Google Maps <ArrowRight size={16} aria-hidden/></a>
     </section>}
 
     {intro && <section className="book-memory" id="family">

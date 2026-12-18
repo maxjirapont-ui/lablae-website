@@ -205,7 +205,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
     .filter((item):item is MenuItem=>!!item?.image_url)
     .map(item=>home || book ? item : {...item,image_url:menuPhotos[item.name]}) : [];
   const menuIndex = table && showFeatured && sections.includes("featured") && highlights.length > 0
-    ? <TableMenu key="featured" items={[...highlights, ...featured.filter(d => d.image_url && !menuPhotos[d.name])].slice(0,5)} menuHref={heroBtn1Link}/>
+    ? <TableMenu key="featured" book={book} items={[...highlights, ...featured.filter(d => d.image_url && !menuPhotos[d.name])].slice(0,5)} menuHref={heroBtn1Link}/>
     : null;
   const mainPhoto = house?.image_url || heroImage;
   // The preview and live galleries can have different orders. Only use photos
@@ -247,7 +247,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
   return (
     <div className={book ? "restaurant-home table-edition book-edition" : home ? "restaurant-home table-edition homeplace" : table ? "restaurant-home table-edition" : "restaurant-home"}>
     {!home && !book && options}
-    {book && <FamilyBook menu={menuIndex} cover={aboutImage} stories={customStoriesData} portrait={portrait} cook={cook}
+    {book && <FamilyBook reviewsUrl={showSocial ? googleReviewsUrl : undefined} menu={menuIndex} cover={aboutImage} stories={customStoriesData} portrait={portrait} cook={cook}
       house={mealImage ? house : undefined} intro={showIntro && sections.includes("intro")}
       hours={hours} phone={phone} menuHref={heroBtn1Link} aboutHref={heroBtn2Link}/>}
     {home && <HouseEntrance hours={hours} phone={phone} menuHref={heroBtn1Link} bookingHref={bookingHref} mealImage={mealImage}/>}
@@ -347,8 +347,10 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
       if(key==="booking")return <section id="booking" key={key} className="reserve">
         <div className="chapter reservation-layout">
           <div>{table && !home && !book && <div className="book-table">{photo("/images/table/seating.webp","โต๊ะอาหารใต้ถุนบ้าน")}</div>}<h2>จองโต๊ะ</h2>
-            <p>มากันไม่กี่คน แวะมาได้เลยครับ ถ้ามา 8 คนขึ้นไป แนะนำให้จองก่อน เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</p>
-            <p>หลังส่งคำขอ ร้านจะโทรกลับเพื่อยืนยันโต๊ะครับ</p>
+            {book ? <p>มา 8 คนขึ้นไป แนะนำให้จองก่อนครับ ร้านจะโทรกลับเพื่อยืนยันโต๊ะ</p> : <>
+              <p>มากันไม่กี่คน แวะมาได้เลยครับ ถ้ามา 8 คนขึ้นไป แนะนำให้จองก่อน เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</p>
+              <p>หลังส่งคำขอ ร้านจะโทรกลับเพื่อยืนยันโต๊ะครับ</p>
+            </>}
             <a href={phoneLink}>โทรจอง {phone}</a>
           </div>
           <BookingForm/>
@@ -363,7 +365,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
         </div> : <div><p className="rubric">{bookBadge}</p><h2>{bookTitle}</h2><p>{bookDescription}</p><Link href="/blog">{bookBtnText} →</Link></div>}
       </section>;
       if(key==="social" && showSocial)return <section key={key} className="chapter networks">
-        <a href={googleReviewsUrl}>{testimonialBtnText}</a>
+        {!book && <a href={googleReviewsUrl}>{testimonialBtnText}</a>}
         <a href={facebookUrl}>Facebook</a><a href={tiktokUrl}>TikTok</a><a href={youtubeUrl}>YouTube</a>
       </section>;
       return null;

@@ -218,7 +218,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
         </details>
       </div>}
       <div className="grid items-start gap-6 md:grid-cols-[1fr_1.1fr] lg:gap-10">
-        <section aria-label="รายละเอียดไส้อั่ว" className="space-y-4 md:sticky md:top-24">
+        <section aria-label="รายละเอียดไส้อั่ว" className="shop-feature space-y-4 md:sticky md:top-24">
           <div className="rounded-2xl border border-accent/40 bg-[#f1e6d5] p-5 text-[#482a18] sm:p-6">
             <p className="text-lg font-bold">ชุด {SHOP_PROMOTION.quantity} แพ็ก</p>
             <p className="mt-1 text-5xl font-bold leading-tight tracking-tight sm:text-6xl">{money(SHOP_PROMOTION.priceBaht)} <span className="text-2xl font-medium">บาท</span></p>

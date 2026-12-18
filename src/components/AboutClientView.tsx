@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Sparkles, Home, UtensilsCrossed, BookOpen, Heart, ArrowRight, MapPin, Clock, Phone, Navigation, Scroll } from "lucide-react";
+import { Sparkles, Home, UtensilsCrossed, BookOpen, Heart, ArrowRight, MapPin, Clock, Phone, Navigation } from "lucide-react";
 import { AboutCustomData } from "./AboutPageEditor";
 
 interface AboutClientViewProps {
+  cover?: React.ReactNode;
   data: AboutCustomData;
   hours: string;
   phone: string;
@@ -14,6 +15,7 @@ interface AboutClientViewProps {
 }
 
 export default function AboutClientView({
+  cover,
   data,
   hours,
   phone,
@@ -179,6 +181,7 @@ export default function AboutClientView({
   return (
     <div className="max-w-4xl mx-auto px-4 py-12 sm:px-6 lg:px-8 space-y-12">
       {/* Header */}
+      <div className={cover ? "illustrated-title" : undefined}>
       <div className="text-center space-y-3">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/15 text-accent-dark text-xs font-thai font-medium border border-accent/20">
           <Sparkles className="w-3.5 h-3.5" />
@@ -190,6 +193,9 @@ export default function AboutClientView({
         <p className="font-thai text-sm sm:text-base text-primary/70 max-w-xl mx-auto">
           {data.header_subtitle}
         </p>
+      </div>
+
+        {cover}
       </div>
 
       {/* Tabs Switcher */}

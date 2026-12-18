@@ -24,8 +24,7 @@
 }
 .restaurant-site:has(.book-edition) :is(section[id],h2[id]){scroll-margin-top:14px}
 @media(min-width:80rem){
- .restaurant-site:has(.book-edition) .site-actions>div:nth-child(2)>:is(a[href="/lablae"],a[href="/travel"],a[href="/visit"],a[href="/blog"],a[aria-current],a[href="#booking"]){display:none}
- .restaurant-site:has(.book-edition) .book-more-link{display:block}
+ .restaurant-site:has(.book-edition) .site-actions>div:nth-child(2)>:is(a[href="/"],a[href="#booking"]){display:none}
  .restaurant-site:has(.book-edition) .site-actions>div:nth-child(2){gap:18px;margin-right:0}
  .restaurant-site:has(.book-edition) .site-actions>div:nth-child(2)>a{font-size:16px}
  .restaurant-site:has(.book-edition) .language-switch{border-inline:1px solid var(--rule);padding-inline:16px}
@@ -262,4 +261,72 @@ html:not(:lang(th)) .book-price>span{display:none}
  .family-book .cover-set{gap:13px}
  .set-cost{font-size:14px;gap:4px 8px}
  .set-cost b{font-size:18px}
+}
+
+/* One dish panel. It sits beside the index on wide pages, below the selected row on phones. */
+@media(min-width:801px){
+ .book-edition .table-menu{display:grid;grid-template-rows:auto repeat(var(--dish-count,5),auto) auto;align-items:stretch;align-content:center}
+ .book-edition .table-menu-index,.book-edition .table-menu-index>div,.book-edition .dish-choice{display:contents}
+ .book-edition .table-menu-index :is(h2,button,.table-arrow){grid-column:1}
+ .book-edition #chosen-dish{grid-column:2;grid-row:1/-1;align-self:center}
+}
+.book-edition .table-menu button{scroll-margin-top:14px}
+.book-edition .guestbook{border-top:1px solid var(--rule)}
+.guestbook>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:34px 0}
+.guestbook figure{border-left:1px solid var(--rule);padding-left:22px}
+.guestbook blockquote{font:600 clamp(19px,1.6vw,25px)/1.6 var(--title)}
+.guestbook figcaption{font-size:16px;color:#77543d;margin-top:10px}
+.guestbook>a{display:inline-flex;align-items:center;gap:8px}
+.paper-site .book-edition :is(.reserve,section[aria-labelledby="visit-questions"]){background:#efe7d8;color:var(--ink)}
+.paper-site .book-edition .reserve a,.paper-site .book-edition .reserve a:hover{color:#783514}
+.paper-site .book-edition #visit-questions{border-color:var(--rule)}
+.book-edition .reserve .reservation-layout{grid-template-columns:32% minmax(0,1fr);gap:6%;padding-block:42px}
+.book-edition .reserve .reservation-layout>div:first-child p{font-size:17px}
+.book-edition .booking-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr) minmax(0,1.2fr);gap:14px 12px}
+.book-edition .booking-fields>*{grid-column:1/-1;margin:0;min-width:0}
+.book-edition .booking-fields .visit-date{display:contents}
+.book-edition .booking-fields .visit-date label,.book-edition .booking-fields .visit-time{grid-column:auto;min-width:0}
+.book-edition .booking-fields label{font-weight:500;font-size:16px}
+.book-edition .booking-fields label>span.relative{margin-top:4px}
+.book-edition .booking-fields :is(input,select,textarea){
+ min-width:0;min-height:46px;max-width:100%;padding:8px 9px;font:400 16px/1.45 var(--font-sarabun);
+ background:#fffdf8;color:#342419;border:1px solid #ad997f;color-scheme:light;border-radius:2px
+}
+.book-edition .booking-fields textarea{margin-top:4px;height:54px}
+.book-edition .booking-fields :is(input,textarea)::placeholder{color:#756552}
+.book-edition .booking-fields label svg{display:none}
+.book-edition .booking-fields .visit-contact{gap:12px}
+.book-edition .booking-fields .visit-summary{padding:6px 10px;font-size:15px}
+.book-edition .booking-fields .visit-notes>span{color:#6b5643}
+.book-edition .booking-fields button[type=submit]{background:#87401e;color:#fffaf0;min-height:48px;box-shadow:none;padding-block:9px}
+.book-edition .booking-fields button[type=submit]:disabled{opacity:1;background:#766554}
+.book-edition .booking-fields .visit-once{font-size:14px;margin:0;color:#5e4936}
+.book-edition .booking-fields [role=alert]{background:#f9e5dc;color:#8a271c}
+.book-edition .reserve [aria-live=polite]{background:#fcf9ee;color:#342419;box-shadow:none}
+.book-edition .reserve [aria-live=polite] [class*="text-emerald"]{color:#275538}
+.book-edition .reserve [aria-live=polite] .bg-black\/20{background:#f5eddf}
+@media(max-width:980px){
+ .book-edition .reserve .reservation-layout{display:block;max-width:670px;padding-block:22px}
+ .book-edition .reserve .reservation-layout>div:first-child{display:grid;align-items:center;grid-template-columns:1fr auto;margin-bottom:16px;gap:6px 10px}
+ .book-edition .reserve .reservation-layout>div:first-child p{grid-column:1/-1;grid-row:2;margin:0;font-size:16px;line-height:1.6}
+ .book-edition .reserve .reservation-layout>div:first-child a{font-size:15px}
+}
+@media(max-width:800px){
+ .book-edition .table-menu-index button[aria-expanded=true] svg{transform:rotate(90deg)}
+ .book-edition #chosen-dish{padding:0 0 14px}
+ .book-edition #chosen-dish figcaption{padding-top:6px}
+ .book-edition #chosen-dish figcaption strong{display:none}
+ .book-edition #chosen-dish img{max-height:36svh}
+ .book-edition .table-menu-index .table-arrow{margin-bottom:0}
+ .guestbook>div{grid-template-columns:1fr;gap:22px;margin:22px 0}
+ .guestbook figure{padding-left:15px}
+ .guestbook figcaption{margin-top:1px;font-size:15px}
+}
+@media(max-width:620px){
+ .book-edition .booking-fields{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
+ .book-edition .booking-fields .visit-time{grid-column:1/-1}
+ .book-edition .booking-fields .visit-contact{gap:10px}
+ .book-edition .booking-fields textarea{height:48px}
+ .book-edition .booking-fields .visit-summary{line-height:1.45}
+ .book-edition .reserve .reservation-layout>div:first-child{margin-bottom:12px}
 }

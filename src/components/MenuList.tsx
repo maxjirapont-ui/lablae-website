@@ -146,7 +146,7 @@ export default function MenuList({
           <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 border-b border-accent/20 bg-[#1a100a]">
             <Image
               src={item.image_url}
-              fill sizes="(max-width: 767px) 100vw, 50vw"
+              fill sizes="(max-width: 767px) 32vw, (max-width: 1180px) 45vw, 530px"
               unoptimized={!item.image_url.startsWith("/") || item.image_url.startsWith("//")}
               alt={item.name}
               loading={/ขันโตก\s*บ้าน\s*100\s*ปี/.test(item.name) ? "eager" : "lazy"}

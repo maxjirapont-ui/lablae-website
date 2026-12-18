@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { pageMetadata } from "@/lib/seo";
 import { getSetting } from "@/lib/data";
 import AboutClientView from "@/components/AboutClientView";
@@ -30,8 +31,15 @@ export default async function AboutPage() {
   const address = (await getSetting("address")) || "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์";
   const googleMapsUrl = (await getSetting("google_maps_url")) || "https://maps.app.goo.gl/8xsKvMFqaAMfE3K87";
 
+  const house = process.env.HOME_DESIGN_PREVIEW === "1" && await getSetting("home_about_image");
   return (
     <AboutClientView
+      cover={house ? <figure className="chapter-print">
+        <Image src={house} alt="บ้าน 100 ปี ลำลำลับแล" width={1600} height={1067}
+          unoptimized={!house.startsWith("/") || house.startsWith("//")}
+          sizes="(max-width:760px) 90vw, 550px"/>
+        <figcaption>บ้านไม้ของครอบครัวเรา หลังวัดป่ายาง</figcaption>
+      </figure> : null}
       data={aboutData}
       hours={hours}
       phone={phone}

@@ -293,8 +293,8 @@ export default function BookingForm() {
         </div>
       )}
 
-      <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <form ref={formRef} onSubmit={handleSubmit} className="booking-fields space-y-6">
+        <div className="visit-date grid gap-5 sm:grid-cols-2">
           <label className="block font-thai text-base font-bold text-cream">
             วันที่จะมา
             <span className="relative block mt-2">
@@ -334,7 +334,7 @@ export default function BookingForm() {
           </label>
         </div>
 
-        <label className="block font-thai text-base font-bold text-cream">
+        <label className="visit-time block font-thai text-base font-bold text-cream">
           เวลาที่สะดวก
           <span className="relative block mt-2">
             <Clock className="absolute left-4 top-4 w-5 h-5 text-accent pointer-events-none" aria-hidden="true" />
@@ -365,7 +365,7 @@ export default function BookingForm() {
           )}
         </label>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="visit-contact grid gap-5 sm:grid-cols-2">
           <label className="block font-thai text-base font-bold text-cream">
             ชื่อผู้จอง
             <span className="relative block mt-2">
@@ -402,7 +402,7 @@ export default function BookingForm() {
           </label>
         </div>
 
-        <label className="block font-thai text-base font-bold text-cream">
+        <label className="visit-notes block font-thai text-base font-bold text-cream">
           หมายเหตุ <span className="font-normal text-cream/55">(ไม่ต้องกรอกก็ได้)</span>
           <textarea
             name="notes"
@@ -416,9 +416,9 @@ export default function BookingForm() {
         </label>
 
         {formData.date && formData.time && (
-          <div className="rounded-xl border border-accent/25 bg-accent/10 px-4 py-3 font-thai text-base leading-7 text-cream">
+          <div className="visit-summary rounded-xl border border-accent/25 bg-accent/10 px-4 py-3 font-thai text-base leading-7 text-cream">
             <span className="text-cream/65">ข้อมูลที่เลือก: </span>
-            <strong>{formatBookingDate(formData.date, language)} · {formData.time} · {`${formData.guests} คน`}</strong>
+            <strong>{formatBookingDate(formData.date, language)} · {formData.time} · <span className="whitespace-nowrap">{`${formData.guests} คน`}</span></strong>
           </div>
         )}
 
@@ -445,7 +445,7 @@ export default function BookingForm() {
             <><Send className="mr-2 h-5 w-5" aria-hidden="true" />ส่งคำขอจองโต๊ะ</>
           )}
         </button>
-        <p className="text-center font-thai text-sm leading-6 text-cream/60">
+        <p className="visit-once text-center font-thai text-sm leading-6 text-cream/60">
           กดส่งเพียงครั้งเดียว แล้วรอเจ้าหน้าที่โทรกลับเพื่อยืนยันโต๊ะครับ
         </p>
       </form>

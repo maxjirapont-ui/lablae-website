@@ -5,6 +5,19 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "บางส่วนจากรีวิวบน Google Maps":["Selected Google Maps reviews, translated from Thai","摘自 Google 地图评价，译自泰语"],
+ "ลูกค้าที่แวะมากินข้าว":["From our guests","食客留言"],
+ "“น้ำพริกหนุ่มอร่อยจริงค่ะ”":["“The green chilli dip is really delicious.”","“青辣椒酱真的很好吃。”"],
+ "“สั้นๆครับอร่อย+ราคาดี”":["“In short, tasty and well priced.”","“一句话，好吃又实惠。”"],
+ "“พนักงาน บริการดีมาก”":["“The staff provided excellent service.”","“店员的服务特别好。”"],
+ "อ่านรีวิวบน Google Maps":["Read reviews on Google Maps","在 Google 地图上查看评价"],
+ "ก่อนแวะมาที่ร้าน":["Before your visit","到店前须知"],
+ "เส้นทางมาร้าน":["Directions","到店路线"],
+ "เที่ยวเมืองลับแล":["Explore Laplae","游览拉普莱"],
+ "ประวัติเมืองลับแล":["Laplae history","拉普莱历史"],
+ "แผนที่และที่เที่ยว":["Map and sights","景点地图"],
+ "เรื่องกินและเรื่องน่ารู้":["Food and visitor tips","美食与出行贴士"],
+ "มา 8 คนขึ้นไป แนะนำให้จองก่อนครับ ร้านจะโทรกลับเพื่อยืนยันโต๊ะ":["For 8 or more guests, please book ahead. We’ll call to confirm your table.","8 人或以上建议提前预订。我们会致电确认。"],
  "ดูของในชุด":["See what’s included","查看套餐内容"], "ดูเมนูและราคา":["Menu & prices","菜单和价格"],
  "ดูรูปป้าทั้งสองคน":["View both portraits","查看两位阿姨的照片"],
  "ดูขันโตก":["See the khantoke","查看双人套餐"], "๑":["1","1"], "๒":["2","2"], "๓":["3","3"], "๔":["4","4"],

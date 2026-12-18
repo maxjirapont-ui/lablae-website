@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   BookOpen,
@@ -105,7 +106,7 @@ export default async function LablaePage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
 
-      <section className="border-b border-accent/20 bg-[radial-gradient(circle_at_top,rgba(212,163,115,0.18),transparent_60%)] px-4 py-16 sm:px-6 sm:py-24">
+      <section className="town-lead border-b border-accent/20 bg-[radial-gradient(circle_at_top,rgba(212,163,115,0.18),transparent_60%)] px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-4xl text-center">
           <p className="mb-4 text-sm font-semibold tracking-widest text-accent">
             อำเภอลับแล จังหวัดอุตรดิตถ์
@@ -135,6 +136,11 @@ export default async function LablaePage() {
             </Link>
           </div>
         </div>
+        {process.env.HOME_DESIGN_PREVIEW === "1" && <figure className="chapter-print">
+          <Image src="/travel/LPL-003.webp" alt="ซุ้มประตูเมืองลับแล" width={1000} height={667}
+            sizes="(max-width:760px) 90vw, 570px"/>
+          <figcaption>ซุ้มประตูเมืองลับแล</figcaption>
+        </figure>}
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-5 px-4 py-14 sm:px-6 md:grid-cols-3">
