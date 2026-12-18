@@ -97,6 +97,15 @@ async function main() {
   const tray = await db.get('SELECT * FROM menus WHERE name=?','ขันโตกบ้าน 100 ปี');
   const selectedHouse = await db.get("SELECT value FROM settings WHERE key='home_about_image'");
   const home = await getHome();
+  for (const [path, language] of [['/', 'th'], ['/en', 'en'], ['/zh', 'zh'], ['/shop', 'th']]) {
+    const page = path === '/' ? home : parse(await (await request(path)).text());
+    const controls = page.querySelectorAll('.language-switch select');
+    assert.equal(controls.length, 1);
+    assert(controls[0].getAttribute('aria-label'));
+    assert.deepEqual(controls[0].querySelectorAll('option').map(o => o.getAttribute('value')), ['th', 'en', 'zh']);
+    assert.equal(controls[0].querySelector('option[selected]').getAttribute('value'), language);
+  }
+  pass('One language picker with all three options and the correct default for each entry page');
   const cover = home.querySelector('.title-page .cover-house img');
   assert.equal(home.querySelector('.family-book img'),cover);
   assert.equal(home.querySelectorAll('.cover-house').length,1);

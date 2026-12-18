@@ -49,9 +49,8 @@ body:has(.paper-site) { background:#faf7ef; }
   color:#30271f;background:#f0d19f;border:none;border-radius:2px;box-shadow:none;justify-content:center
 }
 .paper-site .site-actions>div:nth-child(2)>a[href$="#booking"]:hover{background:#ffdfae}
-.paper-site .book-navigation .language-switch{padding-inline:10px}
+.paper-site .book-navigation .language-switch:hover{color:#f0d19f}
 .paper-site .book-navigation .site-actions button{color:var(--sheet)}
-.paper-site .book-navigation .language-switch button[aria-pressed=true]{color:#f0d19f;font-weight:700;text-decoration-thickness:2px}
 .paper-site .book-navigation :is(.site-brand a,.site-actions button,.site-actions>div:nth-child(2)>a):focus-visible{outline-color:#f0d19f}
 .paper-site .book-navigation button[aria-controls]{border-radius:2px;padding:4px;min-width:52px}
 .paper-site .book-navigation button[aria-expanded=true]{background:#ffffff21}
@@ -59,7 +58,6 @@ body:has(.paper-site) { background:#faf7ef; }
 @media(max-width:79.999rem){
   .paper-site .book-navigation .site-navigation-inner{min-height:68px;gap:4px}
   .paper-site .book-navigation .site-actions{gap:6px}
-  .paper-site .book-navigation .language-switch{padding-inline:0 6px}
   .paper-site .book-navigation button[aria-controls] svg{margin:auto}
   .paper-site .book-shortcuts{
     display:flex;align-items:center;justify-content:space-between;background:var(--sand);color:var(--leaf);
@@ -81,7 +79,6 @@ body:has(.paper-site) { background:#faf7ef; }
   .paper-site .book-navigation .site-brand span:first-child{font-size:20px}
   html:not(:lang(th)) .paper-site .book-navigation .site-brand span:first-child{font-size:16px}
   .paper-site .book-navigation .site-actions{gap:3px}
-  .paper-site .book-navigation .language-switch{padding-right:3px}
   .paper-site .book-shortcuts a{font-size:15px}
   html:lang(en) .paper-site .book-shortcuts a{font-size:14px}
 }

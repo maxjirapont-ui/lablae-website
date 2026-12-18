@@ -25,7 +25,7 @@
   color:#3f2c20
 }
 .restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation .site-actions>div:nth-child(2)>a:is([aria-current],:hover),
-.restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation .language-switch button[aria-pressed=true] {
+.restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation .language-switch {
   border-color:#ae431c;color:#a53912
 }
 .restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation .site-actions>div:nth-child(2)>a[href$="#booking"] {
