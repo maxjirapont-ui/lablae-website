@@ -5,7 +5,6 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
- "ร้านอาหารลับแล · อุตรดิตถ์":["Restaurant in Laplae, Uttaradit","程逸府拉普莱餐馆"],
  "เมนูและราคา":["Menu & prices","菜单和价格"],"ทางมาร้าน":["Directions","到店路线"],
  "ปิด":["Close","关闭"],"เพิ่มเติม · ปิดเมนู":["More · Close menu","更多 · 关闭菜单"],
  "บางส่วนจากรีวิวบน Google Maps":["Selected Google Maps reviews, translated from Thai","摘自 Google 地图评价，译自泰语"],
@@ -28,6 +27,7 @@ const labels:Record<string,string[]> = {
  "บ้านของตาเงิน":["Grandpa Ngern","外公外婆"], "กับยายจัน":[" and Grandma Chan’s House","的家"],
  "อาหารล้านนาผสมสุโขทัย":["Lanna and Sukhothai cooking","在百年木屋楼下"], "ใต้ถุนบ้านไม้ร้อยปี":["beneath our century-old wooden house","品尝兰纳与素可泰的家常菜"],
  "บ้านไม้ของครอบครัวเรา หลังวัดป่ายาง":["Our wooden house behind Wat Pa Yang","芭央寺后面的木屋，我们一家人的家"],
+ "หลังวัดป่ายาง ลับแล อุตรดิตถ์":["Behind Wat Pa Yang, Laplae, Uttaradit","程逸府拉普莱，芭央寺后面"],
  "ตอนเด็ก ๆ พวกเรากินข้าวที่ตาเงินกับยายจันทำแทบทุกวัน":["When we were children, Grandpa Ngern and Grandma Chan cooked for us almost every day.","小时候，我们几乎每天都吃外公外婆做的饭。"],
  "พอตากับยายไม่อยู่ บ้านก็เงียบลง พวกเราเลยช่วยกันซ่อมบ้าน แล้วเปิดใต้ถุนเป็นร้านอาหาร":["After they passed away, the house fell quiet. We repaired it together and opened a restaurant on the ground floor.","外公外婆去世后，家里安静了下来。我们一起修缮了木屋，在楼下开了这家餐馆。"],
  "เตรียมกับข้าวในครัว":["Preparing a meal in our kitchen","在厨房准备饭菜"],

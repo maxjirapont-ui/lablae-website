@@ -29,19 +29,19 @@
 .family-book img{display:block;width:100%;height:auto}
 .title-page,.book-memory,.book-meal,.book-visit{width:var(--spread);margin-inline:auto}
 .title-page{
- display:grid;grid-template-columns:36% 60%;column-gap:4%;align-items:center;
- margin-block:clamp(24px,2.5vw,40px) 20px
+ display:grid;grid-template-columns:35% 60%;column-gap:5%;align-items:center;
+ margin-block:clamp(28px,3vw,50px) 18px
 }
 .cover-house{grid-area:1/2/3/3}
-.cover-type{text-align:center}
+.cover-type{text-align:start}
 .title-page:not(:has(.cover-set)) .cover-type{grid-row:span 2}
-.imprint{display:flex;gap:14px;align-items:center;justify-content:center;font:600 15px/1.4 var(--title);color:var(--rust)}
-.imprint .house-drawing{margin:0;color:inherit;width:clamp(70px,6.2vw,100px)}
+.imprint{color:var(--rust)}
+.imprint .house-drawing{margin:0 0 0 -4px;color:inherit;width:clamp(98px,9.4vw,140px)}
 .book-edition .title-page h1{font:600 clamp(32px,4.15vw,62px)/1.26 var(--title);letter-spacing:-.03em;margin:clamp(12px,1.25vw,22px) auto 10px;text-wrap:balance}
 @media(min-width:801px){
  html:lang(th) .title-page :is(h1,h1+p) span{display:block;white-space:nowrap}
- html:lang(th) .book-edition .title-page h1{font-size:min(3.85vw,56px)}
- html:lang(en) .book-edition .title-page h1{font-size:min(3.05vw,44px);line-height:1.2}
+ html:lang(th) .book-edition .title-page h1{font-size:min(4.18vw,61px)}
+ html:lang(en) .book-edition .title-page h1{font-size:min(3.02vw,44px);line-height:1.2}
 }
 html:lang(zh) .book-edition .title-page h1{font-size:clamp(32px,3.5vw,52px)}
 .title-page h1+p{font-size:clamp(17px,1.36vw,21px);line-height:1.75;color:var(--muted);text-wrap:balance;margin:auto}
@@ -53,8 +53,8 @@ html:lang(zh) .book-edition .title-page h1{font-size:clamp(32px,3.5vw,52px)}
 .family-book .cover-menu svg{color:inherit}
 .family-book .book-visit .cover-menu:hover{background:var(--pine);color:#fffaf0;text-decoration:none}
 .family-book .cover-set{
- display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.7vw,26px);
- border-top:1px solid var(--rule);padding-top:clamp(16px,1.65vw,28px);
+ display:flex;align-items:center;justify-content:flex-start;gap:clamp(16px,1.9vw,30px);
+ padding-top:clamp(20px,2vw,36px);
  color:var(--ink);line-height:1.45;text-align:left
 }
 .cover-set img{width:clamp(104px,11.5vw,170px);flex:none}
@@ -69,12 +69,13 @@ html:not(:lang(th)) .set-cost span{display:none}
 .cover-set:hover .set-index{text-decoration:underline}
 .family-book :is(a,button):focus-visible{outline:2px solid var(--spice);outline-offset:4px}
 .family-book :is(.cover-house,.book-meal,.book-memory) figcaption{font:400 15px/1.55 var(--font-sarabun),sans-serif;color:var(--muted);margin-top:12px;display:flex;align-items:center;gap:10px}
-.family-book :is(.cover-house,.book-meal,.book-memory) figcaption i{font:600 21px/1.3 var(--title);color:var(--rust);display:flex;gap:10px;align-items:center}
-.family-book :is(.cover-house,.book-meal,.book-memory) figcaption i:after{content:"";width:26px;height:1px;background:var(--rule)}
-.book-visit{display:flex;align-items:center;justify-content:space-between;gap:12px 2vw;border-block:1px solid var(--rule);padding-block:14px;font-size:17px}
+.family-book :is(.cover-house,.book-meal,.book-memory) figcaption i{font:600 21px/1.3 var(--title);color:var(--rust)}
+.book-visit{display:flex;align-items:center;justify-content:flex-start;gap:12px 3vw;padding-block:8px 28px;font-size:17px}
 .book-visit>span,.book-visit>a{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;color:var(--ink)}
 .book-visit svg{color:var(--leaf);flex:none}
 .book-visit>a{min-height:44px}
+.book-visit a[href^="tel:"]{color:var(--leaf);text-decoration:underline;text-underline-offset:5px}
+.book-visit .cover-menu{margin-left:auto}
 .book-memory,.book-meal,.book-edition .chapter{padding-block:var(--chapter-gap)}
 .book-byline,.book-meal,.book-edition .table-menu,.book-edition #contact,.book-edition .reservation-layout{
  display:grid;grid-template-columns:minmax(0,45fr) minmax(0,49fr);gap:0 6%;align-items:center
@@ -98,8 +99,7 @@ html:has(.portrait-viewer[open]){overflow:hidden}
 .portrait-viewer>div{display:flex;align-items:center;justify-content:center;gap:1%;padding:0 12px 12px}
 .portrait-viewer img{max-width:68%;max-height:77dvh;object-fit:contain}
 .portrait-viewer img+img{max-width:31%}
-.book-meal,.book-memory,.book-edition :is(.journal,#contact){border-top:1px solid var(--rule)}
-.book-visit+.book-meal,.book-visit+.book-memory,.book-edition .table-menu{border-top:none}
+.book-edition .table-menu,.book-edition #contact{border-top:none}
 .meal-leaf h2{margin-bottom:14px}
 .meal-leaf figure{margin-top:clamp(25px,3vw,50px)}
 .book-meal>figure>a{display:block}
@@ -111,7 +111,11 @@ html:not(:lang(th)) .book-price>span{display:none}
 .book-edition .table-menu figcaption{display:block;text-align:left}
 .book-edition .table-menu figure img{position:static!important;width:100%!important;height:auto!important;max-height:480px;object-fit:contain}
 .book-edition .table-kicker,.book-edition #contact .rubric{display:none}
-.book-edition .journal{display:block;text-align:center;padding-block:clamp(42px,4.5vw,72px)}
+.book-edition .journal{display:block;text-align:start;padding-block:var(--chapter-gap);border-top:1px solid var(--rule)}
+.book-edition .journal>div{display:grid;grid-template-columns:32% 1fr;column-gap:6%;align-items:baseline}
+.book-edition .journal h2{grid-row:span 2}
+.book-edition .journal a{width:fit-content}
+@media(max-width:800px){.book-edition .journal>div{display:block}}
 .book-edition .journal p{font-size:var(--body-size);text-wrap:balance}
 .book-edition #contact{max-width:none}
 .book-edition .house-photo{aspect-ratio:1.5}
@@ -120,10 +124,9 @@ html:not(:lang(th)) .book-price>span{display:none}
 .book-edition>section[aria-labelledby="visit-questions"]{padding:0 0 var(--chapter-gap)}
 .book-edition #visit-questions,.book-edition #visit-questions+div{width:var(--spread);margin-inline:auto}
 .book-edition #visit-questions{border-top:1px solid #69533c;padding-top:44px}
-.book-edition .networks{justify-content:center;padding:24px 0 32px;border-top:1px solid var(--rule)}
+.book-edition .networks{justify-content:flex-start;padding:12px 0 32px}
 .book-edition .design-options{flex-wrap:wrap}
 @media(max-width:79.999rem){
- .book-visit{justify-content:space-evenly}
  .book-visit>a.cover-menu{display:none}
 }
 @media(max-width:767px){
@@ -133,7 +136,7 @@ html:not(:lang(th)) .book-price>span{display:none}
  .restaurant-site:has(.book-edition){--page-width:91%}
  .book-byline{grid-template-columns:36% 1fr}
  .book-visit{gap:8px 2vw;font-size:16px;flex-wrap:wrap}
- .imprint .house-drawing{width:88px}
+ .imprint .house-drawing{width:92px}
  .cover-type{padding-bottom:18px}
  .cover-set strong{font-size:18px}
  .set-cost{font-size:14px}
@@ -147,14 +150,13 @@ html:not(:lang(th)) .book-price>span{display:none}
  .restaurant-home.book-edition{--chapter-gap:32px}
  .restaurant-site:has(.book-edition) .site-navigation-inner{min-height:66px;padding-inline:0}
  .title-page,.book-byline,.book-meal,.book-edition .table-menu,.book-edition #contact,.book-edition .reservation-layout{display:block}
- .title-page{margin-block:16px 0}
- .cover-type{padding:0 0 16px}
- .imprint{flex-direction:row;justify-content:center;gap:11px;font-size:14px}
- .imprint .house-drawing{width:72px;order:-1}
- .book-edition .title-page h1{font-size:clamp(25px,8.25vw,50px);margin:8px 0 3px;line-height:1.38}
+ .title-page{margin-block:24px 0}
+ .cover-type{padding:0 0 19px}
+ .imprint{display:none}
+ .book-edition .title-page h1{font-size:clamp(25px,8.35vw,50px);margin:0 0 5px;line-height:1.38}
  html:lang(en) .book-edition .title-page h1{font-size:clamp(28px,7.5vw,42px);line-height:1.16}
  .title-page h1+p{font-size:clamp(14px,4.25vw,19px);max-width:none}
- .family-book .cover-set{margin-top:15px;padding-block:14px;gap:clamp(15px,5vw,30px)}
+ .family-book .cover-set{margin-top:25px;padding-block:0 14px;gap:clamp(15px,5vw,30px)}
  .cover-set img{width:clamp(98px,30vw,136px)}
  .cover-set strong{font-size:clamp(18px,5.1vw,23px)}
  .set-cost{margin:3px 0;font-size:15px}
@@ -162,10 +164,9 @@ html:not(:lang(th)) .book-price>span{display:none}
  .set-index{font-size:15px}
  .family-book :is(.cover-house,.book-meal,.book-memory) figcaption{font-size:14px;margin-top:9px}
  .family-book :is(.cover-house,.book-meal,.book-memory) figcaption i{font-size:19px}
- .book-visit{gap:8px 4px;padding:10px 0 12px;font-size:15px}
+ .book-visit{gap:8px 22px;padding:8px 0 24px;font-size:15px}
  .book-visit>a,.book-visit>span{min-height:30px;gap:5px}
  .book-visit svg{width:15px}
- .book-visit>a[href="/directions"]{color:var(--spice)}
  .portrait-viewer>div{display:block}
  .portrait-viewer img,.portrait-viewer img+img{max-width:100%;max-height:none}
  .portrait-viewer img+img{margin-top:10px}
@@ -192,14 +193,12 @@ html:not(:lang(th)) .book-price>span{display:none}
 }
 @media(min-width:481px) and (max-width:800px){
  .title-page{max-width:max(480px,59svh)}
- .book-visit{gap:6px 10px}
- .family-book .cover-set{margin-top:10px;padding-block:10px}
+ .book-visit{max-width:max(480px,59svh)}
+ .family-book .cover-set{margin-top:24px;padding-bottom:10px}
  .cover-set img{width:clamp(100px,15vw,125px)}
 }
 @media(max-width:480px){
- .book-visit>a[href="/directions"]{display:none}
- .book-visit{justify-content:center;padding:8px 0}
- .book-visit>span{justify-content:center}
+ .book-visit{padding:4px 0 22px}
  html:lang(en) .cover-set strong{font-size:17px}
  html:lang(en) .cover-set{gap:12px}
  html:lang(en) .cover-set img{width:23%}
@@ -207,23 +206,20 @@ html:not(:lang(th)) .book-price>span{display:none}
  html:lang(en) .title-page h1+p{font-size:15px;line-height:1.5}
 }
 @media(max-width:800px) and (max-height:780px){
- .title-page{margin-top:14px}
- .imprint{font-size:14px;gap:8px}
- .imprint .house-drawing{width:52px}
- .book-edition .title-page h1{margin-top:4px}
+ .title-page{margin-top:18px}
  .cover-type{padding-bottom:10px}
- .family-book .cover-set{margin-top:9px;padding-block:9px}
+ .family-book .cover-set{margin-top:20px;padding-block:0 8px}
  .cover-set img{width:min(23vw,90px)}
  .cover-set strong{font-size:18px}
  .set-cost{margin:2px 0}
  .book-visit{padding-block:7px}
 }
 @media(max-width:480px) and (max-height:710px){
- .book-visit{row-gap:4px;font-size:14px;padding-block:4px}
+ .book-visit{font-size:14px;padding-block:4px}
  .book-visit>span{min-height:23px}
  /* Keep dining information above the mobile quick links. */
- .family-book figure.cover-house figcaption{display:none}
- .family-book .cover-set{border:0;margin:0;padding-block:12px}
+ .family-book figure.cover-house figcaption{margin-top:5px;font-size:13px;gap:7px}
+ .family-book .cover-set{margin-top:18px;padding-block:0 8px}
  html:lang(en) .book-edition .title-page h1{font-size:6.75vw;line-height:1.19}
  html:lang(en) .title-page h1+p{font-size:14px;line-height:1.4}
  html:lang(en) .cover-type{padding-bottom:8px}
@@ -231,16 +227,15 @@ html:not(:lang(th)) .book-price>span{display:none}
 }
 @media(max-width:480px) and (max-height:630px){
  .restaurant-site:has(.book-edition) .site-navigation-inner{min-height:54px}
- .title-page{margin-top:6px}
+ .title-page{margin-top:14px}
  .cover-type{padding-bottom:6px}
  .cover-set img{width:74px}
  .cover-set strong{font-size:17px}
  .set-cost b{font-size:17px}
  .set-index{font-size:14px}
- .family-book .cover-set{padding-block:8px}
+ .family-book .cover-set{margin-top:11px;padding-block:0 5px}
  .book-visit{padding-block:4px}
- .restaurant-site:has(.book-edition) .quick-links a{min-height:54px;padding-block:4px}
- .title-page .cover-house img{max-height:29svh;object-fit:contain}
+ .title-page .cover-house img{max-height:28svh;object-fit:contain;object-position:left}
  html:lang(en) .title-page .cover-house img{max-height:26svh}
  html:lang(en) .title-page h1+p{font-size:13px}
  html:lang(en) .cover-set strong{font-size:15px}

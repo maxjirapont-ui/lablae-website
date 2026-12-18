@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowDownRight, Clock3, MapPin, Phone } from "lucide-react";
+import { ArrowRight, ArrowDownRight } from "lucide-react";
 import BookPortraits from "./BookPortraits";
 import HouseDrawing from "./HouseDrawing";
 import { menuPrice } from "@/lib/menu-display";
@@ -44,7 +44,7 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
   return <article className="family-book">
     <header className="title-page">
       <div className="cover-type">
-        <div className="imprint"><HouseDrawing/><span>ร้านอาหารลับแล · อุตรดิตถ์</span></div>
+        <div className="imprint"><HouseDrawing/></div>
         <h1><span>บ้านของตาเงิน</span><span>กับยายจัน</span></h1>
         <p><span>อาหารล้านนาผสมสุโขทัย</span> <span>ใต้ถุนบ้านไม้ร้อยปี</span></p>
       </div>
@@ -53,7 +53,7 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
           width={1600} height={1067} sizes="(max-width: 800px) 90vw, (max-width: 1440px) 54vw, 775px"
           unoptimized={!cover.startsWith("/") || cover.startsWith("//")}
           loading="eager" fetchPriority="high"/>
-        <figcaption><i aria-hidden>๑</i><span>บ้านไม้ของครอบครัวเรา หลังวัดป่ายาง</span></figcaption>
+        <figcaption><i aria-hidden>๑</i><span>หลังวัดป่ายาง ลับแล อุตรดิตถ์</span></figcaption>
       </figure>
       {house?.image_url && <a className="cover-set" href="#khantoke">
         <Image src={house.image_url} width={2033} height={2125} alt=""
@@ -71,12 +71,11 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
       </a>}
     </header>
 
-    <nav className="book-visit" aria-label="ข้อมูลร้าน">
-      <span id="home-opening-hours"><Clock3 size={18} aria-hidden/>{hours}</span>
-      <Link prefetch={false} href="/directions"><MapPin size={18} aria-hidden/>แผนที่และที่จอดรถ</Link>
-      <a href={phoneLink}><Phone size={17} aria-hidden/>{phone}</a>
+    <div className="book-visit">
+      <span id="home-opening-hours">{hours}</span>
+      <a href={phoneLink}>{phone}</a>
       <Link className="cover-menu" prefetch={false} href={menuHref}>ดูเมนูและราคา <ArrowRight size={16} aria-hidden/></Link>
-    </nav>
+    </div>
 
     {menu}
 

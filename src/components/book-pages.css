@@ -2,6 +2,7 @@
 body:has(.paper-site) { background:#faf7ef; }
 .paper-site {
   --sheet:#faf7ef;
+  --teak:#4b260f;
   --type:#241e19;
   --muted:#645d51;
   --leaf:#244f40;
@@ -35,7 +36,7 @@ body:has(.paper-site) { background:#faf7ef; }
 .paper-site .site-head{position:relative}
 .paper-site .site-navigation>div{max-width:none;width:var(--print-width);padding:0}
 /* Masthead and navigation for the restaurant photo book. */
-.paper-site .book-navigation{background:var(--pine);color:var(--sheet);border-bottom:3px solid #b58a53}
+.paper-site .book-navigation{background:var(--teak);color:var(--sheet)}
 .paper-site .site-navigation-inner{min-height:78px}
 .paper-site .site-brand a{color:var(--sheet);line-height:1.25}
 .paper-site .site-brand span:first-child{font:600 25px/1.25 var(--serif)}
@@ -48,7 +49,7 @@ body:has(.paper-site) { background:#faf7ef; }
   color:#30271f;background:#f0d19f;border:none;border-radius:2px;box-shadow:none;justify-content:center
 }
 .paper-site .site-actions>div:nth-child(2)>a[href$="#booking"]:hover{background:#ffdfae}
-.paper-site .book-navigation .language-switch{border-inline:1px solid #ffffff47;padding-inline:12px}
+.paper-site .book-navigation .language-switch{padding-inline:10px}
 .paper-site .book-navigation .site-actions button{color:var(--sheet)}
 .paper-site .book-navigation .language-switch button[aria-pressed=true]{color:#f0d19f;font-weight:700;text-decoration-thickness:2px}
 .paper-site .book-navigation :is(.site-brand a,.site-actions button,.site-actions>div:nth-child(2)>a):focus-visible{outline-color:#f0d19f}
@@ -58,16 +59,16 @@ body:has(.paper-site) { background:#faf7ef; }
 @media(max-width:79.999rem){
   .paper-site .book-navigation .site-navigation-inner{min-height:68px;gap:4px}
   .paper-site .book-navigation .site-actions{gap:6px}
-  .paper-site .book-navigation .language-switch{padding-inline:0 6px;border-left:0}
+  .paper-site .book-navigation .language-switch{padding-inline:0 6px}
   .paper-site .book-navigation button[aria-controls] svg{margin:auto}
-  .paper-site .book-navigation{border:0}
   .paper-site .book-shortcuts{
-    display:grid;grid-template-columns:1.22fr 1.12fr 1fr;background:var(--sand);color:var(--pine);
-    box-shadow:0 0 0 100vmax var(--sand);clip-path:inset(0 -100vmax);border-top:2px solid #c7a16b
+    display:flex;align-items:center;justify-content:space-between;background:var(--sand);color:var(--leaf);
+    box-shadow:0 0 0 100vmax var(--sand);clip-path:inset(0 -100vmax)
   }
-  .paper-site .book-shortcuts a{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;min-height:44px;font-weight:600}
-  .paper-site .book-shortcuts a+a{border-left:1px solid #cfc3ad}
-  .paper-site .book-shortcuts a:is(:hover,[aria-current]){background:var(--sage);box-shadow:inset 0 -3px var(--leaf)}
+  .paper-site .book-shortcuts a{display:flex;align-items:center;justify-content:center;font-size:16px;min-height:44px;min-width:5em;font-weight:600}
+  .paper-site .book-shortcuts a:first-child{justify-content:flex-start}
+  .paper-site .book-shortcuts a:last-child{justify-content:flex-end}
+  .paper-site .book-shortcuts a:is(:hover,[aria-current]){text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
   .paper-site .book-shortcuts a:focus-visible{outline-offset:-4px}
 }
 @media(max-width:480px){
@@ -76,7 +77,7 @@ body:has(.paper-site) { background:#faf7ef; }
   html:not(:lang(th)) .paper-site .book-navigation .site-brand span:first-child{font-size:16px}
   .paper-site .book-navigation .site-actions{gap:3px}
   .paper-site .book-navigation .language-switch{padding-right:3px}
-  .paper-site .book-shortcuts a{font-size:15px;gap:4px}
+  .paper-site .book-shortcuts a{font-size:15px}
   html:lang(en) .paper-site .book-shortcuts a{font-size:14px}
 }
 @media(max-width:374px){
@@ -84,7 +85,6 @@ body:has(.paper-site) { background:#faf7ef; }
   .paper-site .book-navigation .site-brand span:first-child{font-size:18px}
   html:not(:lang(th)) .paper-site .book-navigation .site-brand span:first-child{font-size:14px}
   .paper-site .book-shortcuts a{font-size:14px}
-  .paper-site .book-shortcuts svg{display:none}
 }
 .paper-site :is(#restaurant-mobile-menu,#restaurant-desktop-menu){
   background:var(--sheet);color:var(--type);border:1px solid var(--hairline);border-radius:0;
@@ -103,14 +103,15 @@ body:has(.paper-site) { background:#faf7ef; }
 .paper-site .guide-links summary{list-style:none}
 .paper-site .guide-links summary::-webkit-details-marker{display:none}
 .guide-links[open] summary svg{transform:rotate(180deg)}
-.paper-site .quick-links{background:#2e271e;border-color:#2e271e;padding-inline:0}
-.paper-site .quick-links a{color:#fffaf0;border-color:#61574a}
-.paper-site .quick-links a :is(div,span,svg){color:inherit}
-.paper-site[data-page="menu"] .quick-links a[href="/menu"]{background:#f0d19f;color:#30271f}
-.paper-site[data-page="menu"] .quick-links a[href="/menu"] span{font-weight:700}
+.paper-site .quick-links{background:var(--teak);border:0;padding-inline:0}
+.paper-site .quick-links>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+.paper-site .quick-links a{color:#fffaf0;border:0;min-height:52px;flex-direction:row;gap:7px}
+.paper-site .quick-links a[href="/menu"]{display:none}
+.paper-site .quick-links a :is(div,span,svg){color:inherit;margin:0}
+.paper-site .quick-links a>span{font-size:15px}
+.paper-site .quick-links a>div,.paper-site .quick-links svg{width:17px;height:17px;stroke-width:1.7;color:#f0d19f}
 .paper-site .quick-links a:active{background:var(--leaf)}
 .paper-site .quick-links a:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
-.paper-site .quick-links svg{width:20px;height:20px;stroke-width:1.6}
 .paper-site>footer{background:#f0e9db;border-top:1px solid var(--hairline);color:var(--type)}
 .paper-site>footer :is(h3,h4){font-family:var(--serif);color:var(--type)}
 .paper-site>footer :is(.text-cream\/70,.text-cream\/50){color:#594536}
