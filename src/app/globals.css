@@ -380,4 +380,9 @@ body {
  .menu-results label{flex-direction:row;align-items:center;flex-wrap:wrap}
  .menu-results select{flex:1;min-width:145px}
 }
-@media(max-width:374px){.site-brand img{display:none}.site-brand{font-size:14px}.site-brand span+span{font-size:11px}}
+@media(max-width:374px){
+ .site-brand{font-size:14px}
+ .site-brand span+span{font-size:11px}
+ .site-brand a{gap:5px}
+ .site-actions .language-switch{width:66px}
+}
