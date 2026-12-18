@@ -57,7 +57,7 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
       </figure>
       {house?.image_url && <a className="cover-set" href="#khantoke">
         <Image src={house.image_url} width={2033} height={2125} alt=""
-          sizes="(max-width: 800px) 104px, 136px"
+          sizes="(max-width:480px) 30vw, (max-width: 800px) 136px, (max-width: 1440px) 11.5vw, 170px"
           unoptimized={!house.image_url.startsWith("/") || house.image_url.startsWith("//")}
           loading="eager"/>
         <div>

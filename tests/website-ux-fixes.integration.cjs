@@ -30,7 +30,7 @@ async function main() {
   server = spawn(process.execPath, ['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3048'], {
     cwd:root, env:{...process.env, NODE_ENV:'production', NODE_OPTIONS:'',
       DATA_DIR:directory, DATABASE_PATH:filename, UPLOAD_DIR:uploads, SITE_URL:base,
-      WEBSITE_ANALYTICS_ENABLED:'0', SHOP_ORDERS_ENABLED:'1',
+      WEBSITE_ANALYTICS_ENABLED:'0', SHOP_ORDERS_ENABLED:'1', HOME_DESIGN_PREVIEW:'1',
       ADMIN_PASSWORD:'1555', ADMIN_PASSWORD_RESET:'1555', ADMIN_PASSWORD_RESET_VERSION:'whole-ux-fix-test-only',
       ADMIN_SESSION_SECRET:'whole-ux-fix-session-test-only',
       LINE_CHANNEL_ACCESS_TOKEN:'', LINE_CHANNEL_SECRET:'', LINE_GROUP_ID:'',
@@ -93,6 +93,14 @@ async function main() {
   assert.deepEqual(Buffer.from(await file.arrayBuffer()),pdf);
   pass('Uploaded PDFs retain their bytes and open with the correct inline content type');
   const menu=await (await request('/menu')).text(); assert(menu.includes('aria-label="ค้นหาเมนูอาหาร"')); assert(menu.includes('เลือกหมวดอาหาร'));
+  const dishCount = html => (html.split('</main>')[0].match(/<h4\b/g) || []).length;
+  const counts = await db.get("SELECT COUNT(*) total, SUM(is_recommended) picks FROM menus WHERE is_visible=1");
+  assert.equal(dishCount(menu),counts.picks);
+  const fullMenu = await (await request('/menu?category='+encodeURIComponent('ทั้งหมด'))).text();
+  assert.equal(dishCount(fullMenu),counts.total);
+  await db.run('UPDATE menus SET is_recommended=0');
+  assert.equal(dishCount(await (await request('/menu')).text()),counts.total);
+  pass('Menu opens with restaurant picks, respects full menu links and falls back to all dishes');
   const travel=await (await request('/travel')).text(); assert.match(travel,/<details class="travel-history"/);
   const directions=await (await request('/directions')).text(); assert(directions.indexOf('เปิด Google Maps เพื่อนำทาง')<directions.indexOf('<iframe'));
   assert(directions.includes('มีที่จอดรถที่ร้าน') && directions.indexOf('มีที่จอดรถที่ร้าน')<directions.indexOf('<iframe'));

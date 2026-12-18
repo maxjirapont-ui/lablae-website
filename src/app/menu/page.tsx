@@ -17,6 +17,9 @@ export const metadata = pageMetadata(
 export default async function MenuPage({searchParams}: {searchParams: Promise<{category?: string}>}) {
   const {category} = await searchParams;
   const menuItems = await getMenuItems();
+  const book = process.env.HOME_DESIGN_PREVIEW === "1";
+  const startWithPicks = book && menuItems.some(item => item.is_recommended);
+  const initialCategory = category || (startWithPicks ? "เมนูแนะนำ" : "ทั้งหมด");
 
   const showHeader = (await getSetting("menu_page_header_show")) !== "0"; // default true
   const layoutStyle = (await getSetting("menu_page_layout")) || "grid"; // default grid
@@ -60,10 +63,11 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
 
       {/* Interactive Menu List with Filtering */}
       <MenuList
-        key={category || "ทั้งหมด"}
-        initialItems={menuItems} 
-        layoutStyle={process.env.HOME_DESIGN_PREVIEW === "1" ? "classic" : layoutStyle}
-        showSearch={true} 
+        key={initialCategory}
+        initialCategory={initialCategory}
+        initialItems={menuItems}
+        layoutStyle={book ? "classic" : layoutStyle}
+        showSearch={true}
         categoriesOrder={categoriesOrder}
       />
 

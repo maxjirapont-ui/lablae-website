@@ -112,7 +112,7 @@ body:has(.paper-site) { background:#faf7ef; }
 .paper-site .menu-row>div:last-child>div>span{font-size:17px;font-variant-numeric:tabular-nums}
 .paper-site .menu-row h4 span:has(svg){font-size:12px;padding:2px 5px}
 .paper-site .menu-row h4 svg{display:none}
-.paper-site .menu-section .menu-row:first-child:has(img){grid-template-columns:34% minmax(0,1fr)}
+.paper-site .menu-results:not([data-picks]) .menu-section .menu-row:first-child:has(img){grid-template-columns:34% minmax(0,1fr)}
 .paper-site[data-page="shop"] main .shop-feature>div{min-width:0;overflow-wrap:anywhere}
 .paper-site .chapter-index a{padding:0 5px;text-underline-offset:6px}
 .paper-site[data-page="blog"] main [id^=part-]{scroll-margin-top:16px}
@@ -129,7 +129,7 @@ body:has(.paper-site) { background:#faf7ef; }
  .menu-tools select{padding-left:6px}
  .menu-tools input{padding-right:3px}
  .paper-site .menu-row:has(img)>div:last-child>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
- .paper-site .menu-section .menu-row:first-child:has(img){grid-template-columns:32% minmax(0,1fr)}
+ .paper-site .menu-results:not([data-picks]) .menu-section .menu-row:first-child:has(img){grid-template-columns:32% minmax(0,1fr)}
 }
 @media(max-width:370px){
  .menu-tools input[type=search]{padding-left:9px}
@@ -262,4 +262,45 @@ body:has(.paper-site) { background:#faf7ef; }
  .paper-shop>header nav>a{font-size:14px}
  .paper-shop>header nav>div:last-child a{font-size:14px;padding-inline:8px}
  .paper-site .booking-fields .visit-contact{grid-template-columns:1fr}
+}
+
+/* The opening selection reads as a photo spread. Keep search and full lists compact. */
+.menu-show-all{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-underline-offset:4px}
+.paper-site .menu-results[data-picks] .menu-tools{border-bottom:none}
+.paper-site .menu-results[data-picks] .menu-section>div:first-child{gap:12px;padding:4px 0 12px}
+.paper-site .menu-results[data-picks] .menu-show-all{
+  font-weight:600;text-decoration:none;color:var(--umber);border:1px solid var(--umber);
+  padding:4px 16px;border-radius:2px;font-size:16px;
+}
+.paper-site .menu-results[data-picks] .menu-show-all:hover{background:#eee4d5}
+.paper-site .menu-results[data-picks] .menu-section>div:last-child{margin-top:24px}
+.paper-site .menu-results[data-picks] .menu-columns{align-items:stretch;row-gap:24px}
+.paper-site .menu-results[data-picks] .menu-row{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;
+  padding:0 0 24px;gap:12px;align-content:start;
+}
+.paper-site .menu-results[data-picks] .menu-row>div:last-child{display:contents}
+.paper-site .menu-results[data-picks] .menu-row>div:last-child>div{
+  grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;
+}
+.paper-site .menu-results[data-picks] .menu-row>div:first-child:not(:only-child){
+  grid-row:2;aspect-ratio:auto;height:clamp(260px,31vw,400px);
+}
+.paper-site .menu-results[data-picks] .menu-row img{object-fit:contain;object-position:center}
+.paper-site .menu-results[data-picks] .menu-row h4{font-size:clamp(21px,2vw,27px)}
+.paper-site .menu-results[data-picks] .menu-row>div:last-child>div>span{font-size:clamp(17px,1.5vw,21px)}
+.paper-site .menu-results[data-picks] .menu-row p{margin:0;font-size:17px;line-height:1.7}
+@media(max-width:767px){
+  .paper-site .menu-results[data-picks] .menu-row>div:first-child:not(:only-child){height:min(76vw,380px)}
+  .paper-site .menu-results[data-picks] .menu-row{padding-bottom:18px;gap:9px}
+  .paper-site .menu-results[data-picks] .menu-row p{font-size:16px}
+  .paper-site .menu-results[data-picks] .menu-columns{row-gap:18px}
+  .paper-site .menu-results[data-picks] .menu-section>div:first-child{gap:8px}
+  .paper-site .menu-results[data-picks] .menu-show-all{font-size:15px;padding:3px 10px}
+  .paper-site .menu-results[data-picks] h3{font-size:19px}
+}
+@media(max-width:360px){
+  .paper-site .menu-results[data-picks] .menu-show-all svg{display:none}
+  .paper-site .menu-results[data-picks] h3{font-size:17px}
+  .paper-site .menu-results[data-picks] .menu-row h4{font-size:18px}
 }

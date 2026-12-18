@@ -4,13 +4,13 @@ import {dishNames} from "@/lib/dishNames";
 import React, { useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
 import { MenuItem } from "@/lib/data";
 import { menuDescription, menuPrice, menuPriceLabel } from "@/lib/menu-display";
-import { Search, Sparkles, Utensils } from "lucide-react";
+import { ArrowRight, Search, Sparkles, Utensils } from "lucide-react";
 
 interface MenuListProps {
   initialItems: MenuItem[];
+  initialCategory: string;
   layoutStyle?: string;
   showSearch?: boolean;
   categoriesOrder?: string;
@@ -18,15 +18,12 @@ interface MenuListProps {
 
 export default function MenuList({
   initialItems,
+  initialCategory,
   layoutStyle = "grid",
   showSearch = true,
   categoriesOrder = "เซตขันโตก,ของทอด/ย่าง,ลาบ/แกง,น้ำพริก / เครื่องเคียง,ส้มตำบ้าน 100 ปี,ข้าวพันผัก,เครื่องดื่มและน้ำสมุนไพร,ข้าวและเส้น,อาหารพื้นบ้าน,จานเดียว,กับข้าว,เครื่องดื่ม",
 }: MenuListProps) {
-  const searchParams = useSearchParams();
-  const [selectedCategory, setSelectedCategory] = useState<string>(() => {
-    const category = searchParams.get("category");
-    return category || "ทั้งหมด";
-  });
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const orderedItems = useMemo(() => [...initialItems].sort((a, b) => {
@@ -131,6 +128,14 @@ export default function MenuList({
   }, [orderedItems, category, categoryGroups, query]);
   const filteredItems = sections.flatMap(section => section.items);
 
+  const picks = !query && category === "เมนูแนะนำ" && layoutStyle === "classic";
+  const allButton = (
+    <button type="button" className="menu-show-all min-h-11 text-accent underline"
+      onClick={() => changeFilter("", "ทั้งหมด")}>
+      ดูทั้งหมด ({initialItems.length}) <ArrowRight size={16} aria-hidden />
+    </button>
+  );
+
   // Render method for classic items
   const renderClassicItem = (item: MenuItem) => {
     const isOutOfStock = item.available === 0;
@@ -143,7 +148,9 @@ export default function MenuList({
           <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 border-b border-accent/20 bg-[#1a100a]">
             <Image
               src={item.image_url}
-              fill sizes="(max-width: 767px) 32vw, (max-width: 1180px) 45vw, 530px"
+              fill sizes={picks
+                ? "(max-width: 767px) 92vw, (max-width: 1240px) 46vw, 560px"
+                : "(max-width: 767px) 32vw, (max-width: 1180px) 18vw, 205px"}
               unoptimized={!item.image_url.startsWith("/") || item.image_url.startsWith("//")}
               alt={item.name}
               loading={/ขันโตก\s*บ้าน\s*100\s*ปี/.test(item.name) ? "eager" : "lazy"}
@@ -161,7 +168,7 @@ export default function MenuList({
           <div className="flex items-baseline gap-2">
             <h4 className={`font-bold text-lg sm:text-xl text-[#f7eee3] flex flex-wrap items-center gap-1.5 ${isOutOfStock ? 'opacity-50' : ''}`}>
               <span>{item.name}</span>
-              {item.is_recommended === 1 && (
+              {!picks && item.is_recommended === 1 && (
                 <span className="inline-flex items-center gap-0.5 text-xs md:text-[9px] text-amber-300 bg-amber-950/70 border border-amber-600/40 px-1.5 py-0.5 rounded-full font-normal">
                   <Sparkles className="w-2.5 h-2.5" /> แนะนำ
                 </span>
@@ -193,7 +200,7 @@ export default function MenuList({
   };
 
   return (
-    <div className="menu-results space-y-4 font-thai" ref={results}>
+    <div className="menu-results space-y-4 font-thai" data-picks={picks || undefined} ref={results}>
       <div className="menu-tools">
         {showSearch && <div className="relative min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-accent pointer-events-none" size={16} aria-hidden />
@@ -211,11 +218,10 @@ export default function MenuList({
         </label>
         <Link href="/#booking" className="bg-accent text-wood-dark">จองโต๊ะ</Link>
       </div>
-      <div className="menu-count flex items-center justify-between text-sm text-primary">
+      {!picks && <div className="menu-count flex items-center justify-between text-sm text-primary">
         <span role="status">{String(filteredItems.length) + " รายการ"}</span>
-        {(searchQuery || category !== "ทั้งหมด") && <button type="button" className="min-h-11 text-accent underline"
-          onClick={() => changeFilter("", "ทั้งหมด")}>ดูทั้งหมด ({initialItems.length})</button>}
-      </div>
+        {(searchQuery || category !== "ทั้งหมด") && allButton}
+      </div>}
 
       {/* Menu List/Grid Container */}
       {filteredItems.length > 0 ? (
@@ -224,12 +230,14 @@ export default function MenuList({
             {sections.map(({label, items}) => (
               <div key={label} className="menu-section space-y-3">
                 <div className="flex items-center gap-4">
-                  <h3 className="font-bold text-lg text-accent">{label} ({items.length})</h3>
+                  <h3 className="font-bold text-lg text-accent"><span role={picks ? "status" : undefined}>{label} ({items.length})</span></h3>
                   <div className="flex-grow h-px bg-accent/20" />
+                  {picks && allButton}
                 </div>
                 <div className="menu-columns grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                   {items.map(renderClassicItem)}
                 </div>
+                {picks && <div className="flex justify-center">{allButton}</div>}
               </div>
             ))}
           </div>

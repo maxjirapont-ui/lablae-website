@@ -38,7 +38,7 @@ export default function TableMenu({items,menuHref,book=false}:{items:MenuItem[];
           {book && dish.id===item.id && image}
         </div>
       )}</div>
-      <Link className="table-arrow" href={menuHref}>ดูเมนูอาหารทั้งหมด <ArrowRight size={18}/></Link>
+      <Link className="table-arrow" href={book && menuHref === "/menu" ? "/menu?category=ทั้งหมด" : menuHref}>ดูเมนูอาหารทั้งหมด <ArrowRight size={18}/></Link>
     </div>
     {!book && image}
   </section>;
