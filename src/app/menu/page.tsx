@@ -75,13 +75,13 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
         <p className="font-thai text-base font-semibold text-accent">{badge}</p>
         <p className="font-thai text-base text-primary/75">{subtitle}</p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
-            <Link
+            {!book && <Link
               href="/#booking"
               className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-accent hover:bg-accent-dark text-primary-dark font-thai font-bold text-base transition-all hover:scale-[1.02] shadow-sm"
             >
               <Calendar className="w-3.5 h-3.5" />
               <span>จองโต๊ะอาหารล่วงหน้า</span>
-            </Link>
+            </Link>}
 
             <Link
               href="/directions"
@@ -105,7 +105,7 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
           </div>
       </section>
 
-      <VisitQuestions kind="menu" />
+      <VisitQuestions kind="menu" showBookingLink={!book} />
 
       <section className="border-t border-accent/20 pt-8 font-thai space-y-3">
         <h2 className="text-xl font-bold text-primary">เรื่องอาหารและบ้านของเรา</h2>

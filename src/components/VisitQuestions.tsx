@@ -13,7 +13,7 @@ const questions = {
   ],
 };
 
-export default function VisitQuestions({ kind }: { kind: keyof typeof questions }) {
+export default function VisitQuestions({ kind, showBookingLink = true }: { kind: keyof typeof questions; showBookingLink?: boolean }) {
   return (
     <section className="rounded-2xl border border-accent/25 bg-[#241710] p-5 font-thai sm:p-7">
       <h2 className="text-xl font-bold text-primary">{kind === "menu" ? "เลือกอาหารและวางแผนก่อนมา" : "เส้นทาง ที่จอดรถ และการจอง"}</h2>
@@ -25,7 +25,7 @@ export default function VisitQuestions({ kind }: { kind: keyof typeof questions 
           </div>
         ))}
       </div>
-      <Link href="/#booking" className="mt-5 inline-block text-sm font-semibold text-accent underline underline-offset-4">จองโต๊ะสำหรับกลุ่มใหญ่</Link>
+      {showBookingLink && <Link href="/#booking" className="mt-5 inline-block text-sm font-semibold text-accent underline underline-offset-4">จองโต๊ะสำหรับกลุ่มใหญ่</Link>}
     </section>
   );
 }

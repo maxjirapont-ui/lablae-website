@@ -8,6 +8,7 @@ const {tmpdir} = require('node:os');
 const {randomUUID} = require('node:crypto');
 const sqlite3 = require('sqlite3');
 const {open} = require('sqlite');
+const {parse} = require('next/dist/compiled/node-html-parser');
 
 const root = path.resolve(__dirname, '..');
 const base = 'http://127.0.0.1:3048';
@@ -92,7 +93,38 @@ async function main() {
   assert.equal(file.headers.get('content-type'),'application/pdf'); assert.equal(file.headers.get('content-disposition'),'inline');
   assert.deepEqual(Buffer.from(await file.arrayBuffer()),pdf);
   pass('Uploaded PDFs retain their bytes and open with the correct inline content type');
+  const getHome = async () => parse(await (await request('/')).text());
+  const tray = await db.get('SELECT * FROM menus WHERE name=?','ขันโตกบ้าน 100 ปี');
+  const home = await getHome();
+  const lead = home.querySelector('.title-page .cover-set');
+  assert.equal(lead.querySelector('img').getAttribute('alt'),tray.name);
+  assert.equal(lead.querySelector('img').getAttribute('loading'),'eager');
+  assert.equal(lead.querySelector('.set-heading b').text,tray.price + ' บาท');
+  assert(lead.querySelector('details a[href="/visit/khantoke-for-two"]'));
+  assert(home.querySelector('.book-memory + .table-menu + .guestbook'));
+  assert.equal(home.querySelectorAll('.guestbook blockquote').length,1);
+  assert.equal(home.querySelectorAll('.family-book #khantoke').length,1);
+  assert(home.querySelector('aside.quick-links a[href="/menu"]'));
+  pass('Home leads with the selected set and its menu price, followed by family, dishes and a guest review');
+  try {
+    await db.run('UPDATE menus SET available=0 WHERE id=?',tray.id);
+    assert.equal((await getHome()).querySelector('.set-heading b').text,'หมดชั่วคราว');
+    await db.run('UPDATE menus SET is_visible=0 WHERE id=?',tray.id);
+    const fallback = await getHome();
+    assert(!fallback.querySelector('.cover-set'));
+    assert.equal(fallback.querySelector('.title-page .cover-house img').getAttribute('loading'),'eager');
+    assert.equal(fallback.querySelectorAll('.cover-house').length,1);
+  } finally {
+    await db.run('UPDATE menus SET available=?, is_visible=? WHERE id=?',tray.available,tray.is_visible,tray.id);
+  }
+  pass('An unavailable set is marked sold out and hiding it restores the original house cover');
   const menu=await (await request('/menu')).text(); assert(menu.includes('aria-label="ค้นหาเมนูอาหาร"')); assert(menu.includes('เลือกหมวดอาหาร'));
+  const menuPage = parse(menu);
+  assert.equal(menuPage.querySelectorAll('a[href="/#booking"]').length,2);
+  assert(menuPage.querySelector('.menu-tools a[href="/#booking"]'));
+  assert(menuPage.querySelector('aside.quick-links a[href="/#booking"]'));
+  assert(menuPage.querySelector('nav a[href="/shop"]'));
+  pass('Menu booking links are limited to desktop tools and the mobile bar, and delivery is in navigation');
   const dishCount = html => (html.split('</main>')[0].match(/<h4\b/g) || []).length;
   const counts = await db.get("SELECT COUNT(*) total, SUM(is_recommended) picks FROM menus WHERE is_visible=1");
   assert.equal(dishCount(menu),counts.picks);

@@ -27,70 +27,73 @@
 }
 .family-book a:hover,.book-edition .journal a:hover{color:#331b11;text-decoration:underline}
 .family-book img{display:block;width:100%;height:auto}
-.title-page,.book-memory,.book-meal,.book-visit{width:var(--spread);margin-inline:auto}
+/* Opening spread: the recipe photograph always keeps its full frame. */
+.title-page,.book-memory{width:var(--spread);margin-inline:auto}
 .title-page{
- display:grid;grid-template-columns:35% 60%;column-gap:5%;align-items:center;
- margin-block:clamp(28px,3vw,50px) 18px
+ display:grid;grid-template-columns:minmax(0,44fr) minmax(0,49fr);column-gap:7%;
+ grid-template-rows:1fr auto;align-items:center;padding-block:clamp(28px,3vw,48px);
 }
-.cover-house{grid-area:1/2/3/3}
-.cover-type{text-align:start}
-.title-page:not(:has(.cover-set)) .cover-type{grid-row:span 2}
-.imprint{color:var(--rust)}
-.imprint .house-drawing{margin:0 0 0 -4px;color:inherit;width:clamp(98px,9.4vw,140px)}
-.book-edition .title-page h1{font:600 clamp(32px,4.15vw,62px)/1.26 var(--title);letter-spacing:-.03em;margin:clamp(12px,1.25vw,22px) auto 10px;text-wrap:balance}
-@media(min-width:801px){
- html:lang(th) .title-page :is(h1,h1+p) span{display:block;white-space:nowrap}
- html:lang(th) .book-edition .title-page h1{font-size:min(4.18vw,61px)}
- html:lang(en) .book-edition .title-page h1{font-size:min(3.02vw,44px);line-height:1.2}
+.cover-type{max-width:30em}
+.imprint{color:var(--rust);font-weight:500;font-size:clamp(15px,1.28vw,19px);line-height:1.55}
+.imprint .house-drawing{margin:0 0 17px -4px;color:inherit;width:clamp(90px,8vw,122px)}
+.book-edition .title-page h1{
+ font:600 clamp(38px,4.3vw,66px)/1.22 var(--title);
+ letter-spacing:-.025em;margin:18px 0 16px;text-wrap:balance
 }
-html:lang(zh) .book-edition .title-page h1{font-size:clamp(32px,3.5vw,52px)}
-.title-page h1+p{font-size:clamp(17px,1.36vw,21px);line-height:1.75;color:var(--muted);text-wrap:balance;margin:auto}
-.cover-menu,.book-byline a,.book-price a{display:flex;gap:9px;align-items:center;justify-content:center}
-.family-book .book-visit .cover-menu{
-  min-height:48px;white-space:nowrap;padding:6px 26px;font-weight:600;border-radius:2px;
-  background:var(--spice);color:#fffaf0
+html:lang(th) .title-page h1 span{display:block}
+html:lang(en) .book-edition .title-page h1{font-size:clamp(33px,3.1vw,46px);line-height:1.2}
+.cover-type p{font-size:clamp(17px,1.42vw,21px);color:#51493f;line-height:1.78;text-wrap:balance}
+html:lang(th) .cover-type p span{display:block}
+.family-book .cover-menu{
+ display:inline-flex;align-items:center;gap:16px;margin-top:24px;
+ min-height:48px;padding:6px 24px;font-size:17px;font-weight:600;
+ background:var(--leaf);color:#fffaf0;border-radius:2px
 }
-.family-book .cover-menu svg{color:inherit}
-.family-book .book-visit .cover-menu:hover{background:var(--pine);color:#fffaf0;text-decoration:none}
-.family-book .cover-set{
- display:flex;align-items:center;justify-content:flex-start;gap:clamp(16px,1.9vw,30px);
- padding-top:clamp(20px,2vw,36px);
- color:var(--ink);line-height:1.45;text-align:left
+.family-book .cover-menu:hover{background:var(--pine);color:#fffaf0;text-decoration:none}
+.title-page>figure{grid-column:2;grid-row:1/3;justify-self:center;width:100%}
+.title-page .cover-set{max-width:clamp(410px,65svh,615px);align-self:start}
+.cover-set figcaption{padding-top:12px}
+.cover-set .set-heading,.cover-set summary{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.set-heading strong{font:600 clamp(20px,1.7vw,26px)/1.42 var(--title)}
+.set-heading b{color:var(--rust);font-weight:600;font-size:clamp(19px,1.6vw,24px);line-height:1.4}
+.cover-set summary{cursor:pointer;list-style:none;min-height:44px;align-items:center;font-size:16px}
+.cover-set summary::-webkit-details-marker{display:none}
+.cover-set summary span:last-child{display:flex;align-items:center;gap:6px;color:var(--leaf);font-weight:600;margin-left:auto}
+.cover-set summary:hover span:last-child{text-decoration:underline;text-underline-offset:5px}
+.cover-set details[open] summary svg{transform:rotate(180deg)}
+.cover-set details p{font-size:17px;line-height:1.72}
+.set-serving{color:var(--muted)}
+html:not(:lang(th)) .set-serving{display:none}
+.book-visit{display:flex;align-items:center;gap:0 22px;flex-wrap:wrap;font-size:16px;line-height:1.6;padding-top:24px}
+.book-visit>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 16px;width:100%;color:var(--muted)}
+.book-visit span:first-child{color:var(--ink);font-weight:600}
+.book-visit a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+.family-book :is(a,button,summary):focus-visible{outline:2px solid var(--leaf);outline-offset:4px}
+.family-book :is(.cover-house,.family-portraits,.guestbook) figcaption{
+ font:400 15px/1.55 var(--font-sarabun),sans-serif;color:var(--muted);margin-top:10px
 }
-.cover-set img{width:clamp(104px,11.5vw,170px);flex:none}
-.cover-set strong{display:block;font:600 clamp(19px,1.62vw,26px)/1.4 var(--title)}
-.set-cost,.set-index{display:flex;align-items:center;gap:10px}
-.set-cost{font-size:clamp(15px,1.14vw,18px);margin:5px 0;flex-wrap:wrap;gap:2px 12px}
-.set-cost b{font-size:clamp(19px,1.58vw,25px);color:var(--rust);font-weight:600}
-.set-cost span{color:var(--muted)}
-html:not(:lang(th)) .set-cost span{display:none}
-.set-index{font-size:16px;color:var(--leaf);gap:6px}
-.family-book .cover-set:hover{text-decoration:none}
-.cover-set:hover .set-index{text-decoration:underline}
-.family-book :is(a,button):focus-visible{outline:2px solid var(--spice);outline-offset:4px}
-.family-book :is(.cover-house,.book-meal,.book-memory) figcaption{font:400 15px/1.55 var(--font-sarabun),sans-serif;color:var(--muted);margin-top:12px;display:flex;align-items:center;gap:10px}
-.family-book :is(.cover-house,.book-meal,.book-memory) figcaption i{font:600 21px/1.3 var(--title);color:var(--rust)}
-.book-visit{display:flex;align-items:center;justify-content:flex-start;gap:12px 3vw;padding-block:8px 28px;font-size:17px}
-.book-visit>span,.book-visit>a{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;color:var(--ink)}
-.book-visit svg{color:var(--leaf);flex:none}
-.book-visit>a{min-height:44px}
-.book-visit a[href^="tel:"]{color:var(--leaf);text-decoration:underline;text-underline-offset:5px}
-.book-visit .cover-menu{margin-left:auto}
-.book-memory,.book-meal,.book-edition .chapter{padding-block:var(--chapter-gap)}
-.book-byline,.book-meal,.book-edition .table-menu,.book-edition #contact,.book-edition .reservation-layout{
+.book-memory,.book-edition .chapter{padding-block:var(--chapter-gap)}
+.book-edition .table-menu,.book-edition #contact,.book-edition .reservation-layout{
  display:grid;grid-template-columns:minmax(0,45fr) minmax(0,49fr);gap:0 6%;align-items:center
 }
-.book-byline{grid-template-columns:32% 1fr;align-items:start;margin-bottom:clamp(26px,2.8vw,44px)}
-.book-byline a{justify-content:start;width:fit-content;margin-top:14px;font-size:17px}
-.book-prose p,.meal-leaf p,.book-edition .journal p{line-height:1.85;text-wrap:pretty}
-.book-prose p+p{margin-top:.5em}
+.book-memory{
+ display:grid;grid-template-columns:minmax(0,59fr) minmax(0,40fr);gap:28px 1.2%;
+ align-items:start;border-top:1px solid var(--hairline)
+}
+.book-prose{grid-column:1/-1;display:grid;grid-template-columns:35% 1fr;column-gap:6%;align-items:baseline}
+.book-prose h2{grid-row:span 3}
+.book-prose p{line-height:1.8;text-wrap:pretty}
+.book-prose p+p{margin-top:.4em}
+.book-prose a,.cover-set details a,.guest-note a{
+ display:inline-flex;align-items:center;gap:9px;min-height:44px;width:fit-content;margin-top:7px;font-size:17px;text-decoration:underline
+}
+.book-memory figure:only-of-type{grid-column:1/-1;width:min(100%,840px)}
 .book-portraits{position:relative;display:flex;align-items:center;gap:1.4%;width:100%;cursor:zoom-in}
 .book-portraits img:first-child{width:68.25%}
 .book-portraits img+img{width:30.35%}
 .book-portraits img:only-of-type{width:auto;max-width:100%;max-height:62vh;margin:auto}
 .book-portraits>span{position:absolute;top:100%;right:0;padding:14px 4px 5px;color:var(--leaf)}
-.book-memory figcaption{padding-right:32px}
-.book-meal .small-number{display:none}
+.book-memory .family-portraits figcaption{padding-right:32px}
 .portrait-viewer{margin:auto;width:min(94vw,1380px);max-height:92dvh;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
 .portrait-viewer::backdrop{background:#160e09dc}
 html:has(.portrait-viewer[open]){overflow:hidden}
@@ -100,13 +103,6 @@ html:has(.portrait-viewer[open]){overflow:hidden}
 .portrait-viewer img{max-width:68%;max-height:77dvh;object-fit:contain}
 .portrait-viewer img+img{max-width:31%}
 .book-edition .table-menu,.book-edition #contact{border-top:none}
-.meal-leaf h2{margin-bottom:14px}
-.meal-leaf figure{margin-top:clamp(25px,3vw,50px)}
-.book-meal>figure>a{display:block}
-.book-price{display:flex;gap:5px 12px;align-items:baseline;flex-wrap:wrap;margin-top:16px;font-size:17px}
-.book-price strong{font-weight:600;color:var(--rust);font-size:21px}
-.book-price a{margin-left:auto;text-decoration:underline}
-html:not(:lang(th)) .book-price>span{display:none}
 .book-edition .table-menu figure div{aspect-ratio:auto}
 .book-edition .table-menu figcaption{display:block;text-align:left}
 .book-edition .table-menu figure img{position:static!important;width:100%!important;height:auto!important;max-height:480px;object-fit:contain}
@@ -126,129 +122,75 @@ html:not(:lang(th)) .book-price>span{display:none}
 .book-edition #visit-questions{border-top:1px solid #69533c;padding-top:44px}
 .book-edition .networks{justify-content:flex-start;padding:12px 0 32px}
 .book-edition .design-options{flex-wrap:wrap}
-@media(max-width:79.999rem){
- .book-visit>a.cover-menu{display:none}
-}
-@media(max-width:767px){
- .book-visit>a[href^="tel:"]{display:none}
-}
-@media(max-width:1100px){
+@media(min-width:801px) and (max-width:1100px){
  .restaurant-site:has(.book-edition){--page-width:91%}
- .book-byline{grid-template-columns:36% 1fr}
- .book-visit{gap:8px 2vw;font-size:16px;flex-wrap:wrap}
- .imprint .house-drawing{width:92px}
- .cover-type{padding-bottom:18px}
- .cover-set strong{font-size:18px}
- .set-cost{font-size:14px}
- .set-index{font-size:15px}
- .book-price{font-size:16px}
- .book-byline a{font-size:16px}
- .book-price a{margin-left:0}
+ .title-page{column-gap:5%;grid-template-columns:minmax(0,44fr) minmax(0,51fr)}
+ .imprint span{display:block}
+ .imprint .house-drawing{width:78px;margin-bottom:12px}
+ .book-edition .title-page h1{font-size:4.6vw;margin-block:12px}
+ .book-visit{font-size:15px;gap:0 14px}
+ .book-prose h2{font-size:26px}
 }
 @media(max-width:800px){
  .restaurant-site:has(.book-edition){--page-width:90%}
- .restaurant-home.book-edition{--chapter-gap:32px}
+ .restaurant-home.book-edition{--chapter-gap:34px}
  .restaurant-site:has(.book-edition) .site-navigation-inner{min-height:66px;padding-inline:0}
- .title-page,.book-byline,.book-meal,.book-edition .table-menu,.book-edition #contact,.book-edition .reservation-layout{display:block}
- .title-page{margin-block:24px 0}
- .cover-type{padding:0 0 19px}
- .imprint{display:none}
- .book-edition .title-page h1{font-size:clamp(25px,8.35vw,50px);margin:0 0 5px;line-height:1.38}
- html:lang(en) .book-edition .title-page h1{font-size:clamp(28px,7.5vw,42px);line-height:1.16}
- .title-page h1+p{font-size:clamp(14px,4.25vw,19px);max-width:none}
- .family-book .cover-set{margin-top:25px;padding-block:0 14px;gap:clamp(15px,5vw,30px)}
- .cover-set img{width:clamp(98px,30vw,136px)}
- .cover-set strong{font-size:clamp(18px,5.1vw,23px)}
- .set-cost{margin:3px 0;font-size:15px}
- .set-cost b{font-size:20px}
- .set-index{font-size:15px}
- .family-book :is(.cover-house,.book-meal,.book-memory) figcaption{font-size:14px;margin-top:9px}
- .family-book :is(.cover-house,.book-meal,.book-memory) figcaption i{font-size:19px}
- .book-visit{gap:8px 22px;padding:8px 0 24px;font-size:15px}
- .book-visit>a,.book-visit>span{min-height:30px;gap:5px}
- .book-visit svg{width:15px}
+ .title-page,.book-memory,.book-prose,.book-edition .table-menu,.book-edition #contact,.book-edition .reservation-layout{display:block}
+ .title-page{max-width:510px;padding-block:22px}
+ .cover-type{margin-bottom:18px}
+ .imprint{font-size:clamp(14px,3.9vw,17px)}
+ .imprint .house-drawing,.family-book .cover-menu{display:none}
+ .book-edition .title-page h1{font-size:clamp(25px,8.35vw,44px);margin:7px 0 6px;line-height:1.32}
+ html:lang(th) .title-page h1 span{display:inline}
+ html:lang(en) .book-edition .title-page h1{font-size:clamp(24px,7vw,37px);line-height:1.15}
+ .cover-type p{font-size:clamp(16px,4.2vw,18px);line-height:1.62}
+ .title-page .cover-set{margin-inline:auto;max-width:460px}
+ .cover-set img{width:min(100%,max(230px,40svh));margin-inline:auto}
+ /* The English title and imprint each occupy a second line. */
+ html:lang(en) .cover-set img{width:min(100%,max(205px,37svh))}
+ .set-heading strong{font-size:clamp(18px,5.3vw,23px)}
+ .set-heading b{font-size:clamp(18px,5.2vw,22px)}
+ .cover-set summary,.book-visit{font-size:15px}
+ .book-visit{padding-top:4px}
+ .book-visit>div{justify-content:space-between;gap:0 8px}
+ .book-visit span:first-child{font-weight:500}
+ .book-edition h2{font-size:clamp(25px,7.2vw,34px)}
+ .book-prose h2{margin-bottom:12px}
+ .book-prose p{font-size:17px}
+ .book-memory>figure{margin-top:20px}
+ .family-book :is(.cover-house,.family-portraits,.guestbook) figcaption{font-size:14px;margin-top:8px}
  .portrait-viewer>div{display:block}
  .portrait-viewer img,.portrait-viewer img+img{max-width:100%;max-height:none}
- .portrait-viewer img+img{margin-top:10px}
- .book-edition h2{font-size:clamp(25px,7.2vw,34px)}
- .book-byline{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:24px}
- .book-byline>div:first-child{display:contents}
- .book-prose p,.meal-leaf p{text-wrap:balance}
- .book-byline a{order:2;margin-top:0;min-height:36px}
- .book-meal{display:flex;flex-direction:column;gap:20px;align-items:stretch}
- .meal-leaf{display:contents}
- .meal-leaf h2{margin-bottom:0}
- .meal-leaf figure{order:2;margin:0}
- .book-meal .wide-number{display:none}
- .book-meal .small-number{display:inline}
- .book-meal>figure{width:100%}
- .book-price strong{font-size:18px}
- .book-price{gap:4px 12px;font-size:16px;margin-top:0}
- .book-price a{font-size:15px;margin-left:auto}
  .book-edition .table-menu figure img{max-height:380px}
  .book-edition .house-photo{margin:24px 0 0}
  .book-edition .reservation-layout>div:first-child{margin-bottom:27px}
  .book-edition .design-options{column-gap:9px}
  .book-edition .networks{gap:12px 20px}
 }
-@media(min-width:481px) and (max-width:800px){
- .title-page{max-width:max(480px,59svh)}
- .book-visit{max-width:max(480px,59svh)}
- .family-book .cover-set{margin-top:24px;padding-bottom:10px}
- .cover-set img{width:clamp(100px,15vw,125px)}
+@media(max-width:767px){
+ .book-visit a{display:none}
 }
-@media(max-width:480px){
- .book-visit{padding:4px 0 22px}
- html:lang(en) .cover-set strong{font-size:17px}
- html:lang(en) .cover-set{gap:12px}
- html:lang(en) .cover-set img{width:23%}
- html:lang(en) .cover-type{padding-bottom:12px}
- html:lang(en) .title-page h1+p{font-size:15px;line-height:1.5}
-}
-@media(max-width:800px) and (max-height:780px){
- .title-page{margin-top:18px}
- .cover-type{padding-bottom:10px}
- .family-book .cover-set{margin-top:20px;padding-block:0 8px}
- .cover-set img{width:min(23vw,90px)}
- .cover-set strong{font-size:18px}
- .set-cost{margin:2px 0}
- .book-visit{padding-block:7px}
-}
-@media(max-width:480px) and (max-height:710px){
- .book-visit{font-size:14px;padding-block:4px}
- .book-visit>span{min-height:23px}
- /* Keep dining information above the mobile quick links. */
- .family-book figure.cover-house figcaption{margin-top:5px;font-size:13px;gap:7px}
- .family-book .cover-set{margin-top:18px;padding-block:0 8px}
- html:lang(en) .book-edition .title-page h1{font-size:6.75vw;line-height:1.19}
- html:lang(en) .title-page h1+p{font-size:14px;line-height:1.4}
- html:lang(en) .cover-type{padding-bottom:8px}
- html:lang(en) .cover-set strong{font-size:16px}
+@media(max-width:800px) and (max-height:730px){
+ .title-page{padding-block:15px 18px}
+ .cover-type{margin-bottom:12px}
+ .cover-type p{line-height:1.5;font-size:15px}
+ html:lang(en) .cover-set img{width:min(100%,max(188px,35svh))}
+ .cover-set figcaption{padding-top:9px}
+ .book-visit{padding-top:0}
 }
 @media(max-width:480px) and (max-height:630px){
  .restaurant-site:has(.book-edition) .site-navigation-inner{min-height:54px}
- .title-page{margin-top:14px}
- .cover-type{padding-bottom:6px}
- .cover-set img{width:74px}
- .cover-set strong{font-size:17px}
- .set-cost b{font-size:17px}
- .set-index{font-size:14px}
- .family-book .cover-set{margin-top:11px;padding-block:0 5px}
- .book-visit{padding-block:4px}
- .title-page .cover-house img{max-height:28svh;object-fit:contain;object-position:left}
- html:lang(en) .title-page .cover-house img{max-height:26svh}
- html:lang(en) .title-page h1+p{font-size:13px}
- html:lang(en) .cover-set strong{font-size:15px}
-}
-@media(max-width:360px){
- .book-price a{margin-left:0}
+ .book-edition .title-page h1{margin:4px 0}
+ .title-page{padding-top:10px}
+ .cover-set img{width:min(100%,35svh)}
+ html:lang(en) .cover-set img{width:min(100%,33svh)}
+ .imprint{font-size:14px}
  .book-visit{font-size:14px}
- .cover-set img{width:80px}
- .family-book .cover-set{gap:13px}
- .set-cost{font-size:14px;gap:4px 8px}
- .set-cost b{font-size:18px}
 }
-
+@media(max-width:370px){
+ html:lang(en) .set-heading strong{font-size:16px}
+ .set-heading b{font-size:17px}
+}
 /* One dish panel. It sits beside the index on wide pages, below the selected row on phones. */
 @media(min-width:801px){
  .book-edition .table-menu{display:grid;grid-template-rows:auto repeat(var(--dish-count,5),auto) auto;align-items:stretch;align-content:center}
@@ -258,7 +200,7 @@ html:not(:lang(th)) .book-price>span{display:none}
 }
 .book-edition .table-menu button{scroll-margin-top:14px}
 /* Let the chapter colour run to the page edge without changing the photo width. */
-.book-edition :is(.table-menu,.guestbook){
+.book-edition .table-menu{
   background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)
 }
 .book-edition .table-menu{--band:#edf1e9;--line:#c1cfc0}
@@ -266,15 +208,14 @@ html:not(:lang(th)) .book-price>span{display:none}
 .book-edition .dish-choice button[aria-expanded=true]{background:#dae6d8;box-shadow:inset 3px 0 var(--leaf);padding-inline:12px}
 .book-edition .dish-choice b{color:var(--price);font-weight:600}
 .book-edition .table-menu figcaption{color:var(--muted)}
-.book-edition .guestbook{--band:var(--pine);--rule:#829687;color:var(--sheet)}
-.book-edition .guestbook-credit{font-size:15px;color:#d8e3d6;margin-top:4px}
-.book-edition .guestbook a,.book-edition .guestbook a:hover{color:#f0d19f}
-.book-edition .guestbook a:focus-visible{outline-color:currentColor}
-.guestbook>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:34px 0}
-.guestbook figure{border-left:1px solid var(--rule);padding-left:22px}
-.guestbook blockquote{font:600 clamp(19px,1.6vw,25px)/1.6 var(--title)}
-.guestbook figcaption{font-size:16px;color:#d8e3d6;margin-top:10px}
-.guestbook>a{display:inline-flex;align-items:center;gap:8px}
+.book-edition .guestbook{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,44fr);gap:8%;align-items:center}
+.guest-note:only-child{grid-column:1/-1}
+.guest-note blockquote{font:600 clamp(26px,2.55vw,40px)/1.5 var(--title);color:var(--pine);text-wrap:balance}
+.guest-note a{margin-top:14px}
+@media(max-width:800px){
+ .book-edition .guestbook{grid-template-columns:1fr;gap:22px}
+ .guest-note a{margin-top:6px}
+}
 .paper-site .book-edition .reserve{background:var(--sage);color:var(--ink)}
 .paper-site .book-edition .reserve h2{color:var(--pine)}
 .paper-site .book-edition .reserve a,.paper-site .book-edition .reserve a:hover{color:var(--leaf)}
@@ -319,9 +260,6 @@ html:not(:lang(th)) .book-price>span{display:none}
  .book-edition #chosen-dish figcaption strong{display:none}
  .book-edition #chosen-dish img{max-height:48svh}
  .book-edition .table-menu-index .table-arrow{margin-bottom:0}
- .guestbook>div{grid-template-columns:1fr;gap:22px;margin:22px 0}
- .guestbook figure{padding-left:15px}
- .guestbook figcaption{margin-top:1px;font-size:15px}
 }
 @media(max-width:620px){
  .book-edition .booking-fields{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}

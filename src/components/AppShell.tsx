@@ -76,7 +76,7 @@ export default function AppShell({
         {children}
       </main>
       {footer}
-      {!isShop && <MobileQuickBar phone={phone} googleMapsUrl={googleMapsUrl} />}
+      {!isShop && <MobileQuickBar phone={phone} googleMapsUrl={googleMapsUrl} book={paper} onMenu={page === "menu"}/>}
     </div>
   );
 }

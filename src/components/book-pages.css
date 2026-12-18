@@ -67,6 +67,11 @@ body:has(.paper-site) { background:#faf7ef; }
   }
   .paper-site .book-shortcuts a{display:flex;align-items:center;justify-content:center;font-size:16px;min-height:44px;min-width:5em;font-weight:600}
   .paper-site .book-shortcuts a:first-child{justify-content:flex-start}
+  @media(min-width:48rem){.paper-site .book-shortcuts .mobile-story-link{display:none}}
+  @media(width < 48rem){
+    .paper-site .book-shortcuts .tablet-menu-link{display:none}
+    .paper-site .book-shortcuts .mobile-story-link{justify-content:flex-start}
+  }
   .paper-site .book-shortcuts a:last-child{justify-content:flex-end}
   .paper-site .book-shortcuts a:is(:hover,[aria-current]){text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
   .paper-site .book-shortcuts a:focus-visible{outline-offset:-4px}
@@ -83,8 +88,10 @@ body:has(.paper-site) { background:#faf7ef; }
 @media(max-width:374px){
   .paper-site .book-navigation button[aria-controls]{min-width:44px;padding-inline:2px}
   .paper-site .book-navigation .site-brand span:first-child{font-size:18px}
-  html:not(:lang(th)) .paper-site .book-navigation .site-brand span:first-child{font-size:14px}
   .paper-site .book-shortcuts a{font-size:14px}
+}
+@media(max-width:389px){
+  html:not(:lang(th)) .paper-site .book-navigation .site-brand span:first-child{font-size:14px}
 }
 .paper-site :is(#restaurant-mobile-menu,#restaurant-desktop-menu){
   background:var(--sheet);color:var(--type);border:1px solid var(--hairline);border-radius:0;
@@ -103,15 +110,23 @@ body:has(.paper-site) { background:#faf7ef; }
 .paper-site .guide-links summary{list-style:none}
 .paper-site .guide-links summary::-webkit-details-marker{display:none}
 .guide-links[open] summary svg{transform:rotate(180deg)}
-.paper-site .quick-links{background:var(--teak);border:0;padding-inline:0}
-.paper-site .quick-links>div{grid-template-columns:repeat(3,minmax(0,1fr))}
-.paper-site .quick-links a{color:#fffaf0;border:0;min-height:52px;flex-direction:row;gap:7px}
-.paper-site .quick-links a[href="/menu"]{display:none}
-.paper-site .quick-links a :is(div,span,svg){color:inherit;margin:0}
-.paper-site .quick-links a>span{font-size:15px}
-.paper-site .quick-links a>div,.paper-site .quick-links svg{width:17px;height:17px;stroke-width:1.7;color:#f0d19f}
-.paper-site .quick-links a:active{background:var(--leaf)}
-.paper-site .quick-links a:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+/* The reading page continues behind a light, thumb-accessible menu. */
+.paper-site .quick-links{
+  background:var(--sheet);border-top:1px solid var(--hairline);
+  padding:7px 5% calc(7px + env(safe-area-inset-bottom,0px))
+}
+.paper-site .quick-links>div{max-width:520px;margin-inline:auto;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:4px}
+.paper-site .quick-links a{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+  color:var(--teak);font-size:16px;font-weight:600;border:none
+}
+.paper-site .quick-links a:first-child{background:var(--leaf);color:#fffaf0;border-radius:2px}
+.paper-site .quick-links a:active{background:var(--sage)}
+.paper-site .quick-links a:first-child:active{background:var(--pine)}
+.paper-site .quick-links a:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+@media(max-width:374px){
+ .paper-site .quick-links a{font-size:14px;gap:4px}
+}
 .paper-site>footer{background:#f0e9db;border-top:1px solid var(--hairline);color:var(--type)}
 .paper-site>footer :is(h3,h4){font-family:var(--serif);color:var(--type)}
 .paper-site>footer :is(.text-cream\/70,.text-cream\/50){color:#594536}
@@ -201,9 +216,10 @@ body:has(.paper-site) { background:#faf7ef; }
  .paper-site .menu-row:has(img)>div:last-child>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
  .paper-site .menu-results:not([data-picks]) .menu-section .menu-row:first-child:has(img){grid-template-columns:32% minmax(0,1fr)}
 }
-@media(max-width:639px){
- /* Keep the full category name visible, including longer English translations. */
- .paper-site .menu-results .menu-tools{grid-template-columns:minmax(0,1fr) auto;padding-block:6px}
+@media(width < 48rem){
+ /* The booking action is in the mobile bar. Leave the full width for long category names. */
+ .paper-site .menu-results .menu-tools{grid-template-columns:minmax(0,1fr);padding-block:6px}
+ .paper-site .menu-tools a{display:none}
  .paper-site .menu-tools>div+label{grid-column:1/-1;grid-row:2}
  .paper-site .menu-tools select{padding-inline:10px}
 }

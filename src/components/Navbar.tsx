@@ -25,6 +25,7 @@ export default function Navbar({
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const menuPage = previewNavigation && pathname === "/menu";
   const bookingHref = pathname === "/" || (previewNavigation && ["/en","/zh"].includes(pathname)) ? "#booking" : "/#booking";
   const header = useRef<HTMLElement>(null);
   const headerTop = useRef<HTMLDivElement>(null);
@@ -202,14 +203,14 @@ export default function Navbar({
                       {link.name}
                     </Link>
                   ))}
-                  <Link
+                  {!menuPage && <Link
                     href={bookingHref}
                     onClick={() => closeMenu()}
                     className="inline-flex items-center px-4 py-2 border border-accent/70 text-sm font-semibold rounded-full text-accent hover:bg-accent hover:text-[#1c120c] transition-all duration-300 shadow-md hover:scale-102"
                   >
                     {!previewNavigation && <Calendar aria-hidden="true" className="w-4 h-4 mr-1.5" />}
                     จองโต๊ะ
-                  </Link>
+                  </Link>}
                 </div>
 
                 <div className="relative shrink-0">
@@ -253,13 +254,12 @@ export default function Navbar({
             </div>
             {previewNavigation && !isOpen && (
               <div className="book-shortcuts xl:hidden">
-                <Link href={btnLink} aria-current={isActive(btnLink) ? "page" : undefined}>
-                  {menuLabel}
-                </Link>
-                <Link href="/directions" aria-current={isActive("/directions") ? "page" : undefined}>
-                  ทางมาร้าน
-                </Link>
-                <Link href={bookingHref}>จองโต๊ะ</Link>
+                {menuPage ? <Link href="/">หน้าแรก</Link> : (
+                  <Link className="tablet-menu-link" href={btnLink}>{menuLabel}</Link>
+                )}
+                <Link className={menuPage ? undefined : "mobile-story-link"} href="/about" aria-current={isActive("/about") ? "page" : undefined}>รู้จักเรา</Link>
+                <Link href="/directions" aria-current={isActive("/directions") ? "page" : undefined}>ทางมาร้าน</Link>
+                {!menuPage && <Link href={bookingHref}>จองโต๊ะ</Link>}
               </div>
             )}
           </div>
@@ -293,14 +293,14 @@ export default function Navbar({
           ))}
           {previewNavigation && <Link href="/blog" onClick={() => closeMenu(true)}>ตำราลับแลง</Link>}
           {guide}
-          <Link
+          {!menuPage && <Link
             href={bookingHref}
             onClick={() => closeMenu(true)}
             className="flex items-center justify-center w-full px-4 py-3 mt-4 text-center text-accent border border-accent/50 bg-accent/10 hover:bg-accent hover:text-[#1c120c] rounded-full font-thai font-bold transition-all shadow-md focus-visible:outline-2 focus-visible:outline-accent"
           >
             {!previewNavigation && <Calendar aria-hidden="true" className="w-4 h-4 mr-2" />}
             จองโต๊ะอาหารล่วงหน้า
-          </Link>
+          </Link>}
           <Link
             href="/shop"
             onClick={() => closeMenu(true)}

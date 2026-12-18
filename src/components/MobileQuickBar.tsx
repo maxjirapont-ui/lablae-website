@@ -5,15 +5,31 @@ import Link from "next/link";
 import { Phone, MapPin, UtensilsCrossed, ShoppingBag } from "lucide-react";
 
 interface MobileQuickBarProps {
+  book?: boolean;
+  onMenu?: boolean;
   phone?: string;
   googleMapsUrl?: string;
 }
 
 export default function MobileQuickBar({
+  book = false,
+  onMenu = false,
   phone = "095-628-3125",
   googleMapsUrl = "https://maps.app.goo.gl/8xsKvMFqaAMfE3K87",
 }: MobileQuickBarProps) {
   const cleanPhone = phone.replace(/[^0-9]/g, "");
+
+  if (book) return (
+    <aside aria-label="แถบทางลัดสำหรับมือถือ" className="quick-links md:hidden fixed inset-x-0 bottom-0 z-40">
+      <div>
+        <Link prefetch={false} href={onMenu ? "/#booking" : "/menu"}>
+          {onMenu ? "จองโต๊ะ" : "เมนูและราคา"}
+        </Link>
+        <a href={`tel:${cleanPhone}`}><Phone aria-hidden size={17}/>โทรจอง</a>
+        <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer"><MapPin aria-hidden size={17}/>นำทาง</a>
+      </div>
+    </aside>
+  );
 
   return (
     <aside aria-label="แถบทางลัดสำหรับมือถือ" className="quick-links md:hidden fixed bottom-0 left-0 right-0 z-40 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] bg-[#140c07]/95 backdrop-blur-md border-t border-accent/25 shadow-[0_-8px_25px_rgba(0,0,0,0.6)]">
