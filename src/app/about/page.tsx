@@ -3,7 +3,7 @@ import Image from "next/image";
 import { pageMetadata } from "@/lib/seo";
 import { getSetting } from "@/lib/data";
 import AboutClientView from "@/components/AboutClientView";
-import { DEFAULT_ABOUT_DATA, AboutCustomData } from "@/components/AboutPageEditor";
+import { DEFAULT_ABOUT_DATA, type AboutCustomData } from "@/lib/about-content";
 
 export const revalidate = 0; // Disable static cache so admin edits reflect immediately
 
@@ -26,6 +26,15 @@ export default async function AboutPage() {
     aboutData = DEFAULT_ABOUT_DATA;
   }
 
+  if (process.env.HOME_DESIGN_PREVIEW === "1" && aboutData.header_title === DEFAULT_ABOUT_DATA.header_title) {
+    aboutData = {
+      ...aboutData,
+      header_title: "บ้านไม้หลังเดียวของคนสี่รุ่น",
+      header_subtitle: aboutData.header_subtitle === DEFAULT_ABOUT_DATA.header_subtitle
+        ? "ทวดสร้างบ้านหลังนี้ไว้หลังวัดป่ายาง วันนี้เราทำกับข้าวของตาเงินกับยายจันให้กินกันที่ใต้ถุนบ้าน"
+        : aboutData.header_subtitle,
+    };
+  }
   const hours = (await getSetting("hours")) || "เปิดทุกวัน 10.00 น. - 20.00 น.";
   const phone = (await getSetting("phone")) || "095-628-3125";
   const address = (await getSetting("address")) || "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์";

@@ -59,6 +59,7 @@ export default async function DirectionsPage() {
             เปิด Google Maps เพื่อนำทาง
           </a>
 
+          <p className="mb-4 flex flex-wrap items-center justify-between gap-x-4 leading-8">มีที่จอดรถที่ร้าน <a className="inline-flex items-center min-h-11 underline text-accent" href="https://www.facebook.com/reel/1149917793384285/" target="_blank" rel="noopener noreferrer">ดูคลิปทางเข้าจากซุ้มประตูเมืองลับแล</a></p>
           <div className="overflow-hidden rounded-2xl border border-accent/20 bg-[#1a100a]">
             <iframe
               title={`แผนที่ ${restaurantName}`}
@@ -100,7 +101,6 @@ export default async function DirectionsPage() {
           </a>
         </div>
       </section>
-      <p className="leading-8">มีที่จอดรถที่ร้าน <a className="underline text-accent" href="https://www.facebook.com/reel/1149917793384285/" target="_blank" rel="noopener noreferrer">ดูคลิปทางเข้าจากซุ้มประตูเมืองลับแล</a></p>
       <VisitQuestions kind="directions" />
     </div>
   );

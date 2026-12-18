@@ -1,12 +1,13 @@
- "use client";
+"use client";
 import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { MenuItem } from "@/lib/data";
 import { menuDescription, menuPrice, menuPriceLabel } from "@/lib/menu-display";
-import { Search, Info, Sparkles, Utensils, UtensilsCrossed } from "lucide-react";
+import { Search, Sparkles, Utensils } from "lucide-react";
 
 interface MenuListProps {
   initialItems: MenuItem[];
@@ -81,58 +82,54 @@ export default function MenuList({
     return "กับข้าว"; // Fallback default
   };
 
-  // Filter items based on selected category and search query
-  const filteredItems = useMemo(() => {
-    return orderedItems.filter((item) => {
-      const matchesSearch =
-        [item.name,...(dishNames[item.name.trim()]||[])].join(' ').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.description && [item.description, ...(translatedDescriptions[menuDescription(item.description).trim()] || [])].join(" ").toLowerCase().includes(searchQuery.trim().toLowerCase()));
+  const results = useRef<HTMLDivElement>(null);
+  const query = searchQuery.trim().toLowerCase();
+  const category = categoryGroups.includes(selectedCategory) ? selectedCategory : "ทั้งหมด";
+  function changeFilter(value: string, group: string) {
+    const container = results.current;
+    if (container && container.getBoundingClientRect().top < 0) {
+      container.scrollIntoView({block:"start", behavior:"instant"});
+    }
+    setSearchQuery(value);
+    setSelectedCategory(group);
+  }
 
-      if (!matchesSearch) return false;
-
-      if (selectedCategory === "ทั้งหมด" || !categoryGroups.includes(selectedCategory)) {
-        return true;
-      }
-      if (selectedCategory === "เมนูแนะนำ") {
-        return !!item.is_recommended;
-      }
-      if (selectedCategory === "อาหารตามฤดูกาล") {
-        return !!item.is_seasonal;
-      }
-      
-      const itemGroup = getGroupForCategory(item.category);
-      return itemGroup === selectedCategory;
-    });
-  }, [orderedItems, selectedCategory, searchQuery, categoryGroups]);
-
-  // Group items by category (used for classic list layout when showing all categories)
-  const groupedByCategory = useMemo(() => {
-    const groups: { [key: string]: MenuItem[] } = {};
-    categoryGroups.forEach((g) => {
-      if (g !== "ทั้งหมด") groups[g] = [];
-    });
-
-    orderedItems.forEach((item) => {
-      const matchesSearch =
-        [item.name,...(dishNames[item.name.trim()]||[])].join(' ').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.description && [item.description, ...(translatedDescriptions[menuDescription(item.description).trim()] || [])].join(" ").toLowerCase().includes(searchQuery.trim().toLowerCase()));
-
-      if (matchesSearch) {
-        const itemGroup = getGroupForCategory(item.category);
-        if (groups[itemGroup]) {
-          groups[itemGroup].push(item);
+  const sections = useMemo(() => {
+    // Keep the menu's order within each tier. A set mentioning a dish is never a name match.
+    const groups = new Map<string, MenuItem[]>();
+    const add = (label: string, item: MenuItem) => {
+      const list = groups.get(label);
+      if (list) list.push(item);
+      else groups.set(label, [item]);
+    };
+    const tiers = ["ตรงกับชื่อเมนู", "ชื่อเมนูใกล้เคียง", "มีในชุดนี้ด้วย", "พบในคำอธิบาย"];
+    for (const item of orderedItems) {
+      const group = getGroupForCategory(item.category);
+      if (query) {
+        const names = [item.name, ...(dishNames[item.name.trim()] ?? [])].map(name => name.trim().toLowerCase());
+        if (names.includes(query)) add(tiers[0], item);
+        else if (names.some(name => name.includes(query))) add(tiers[1], item);
+        else if (item.description) {
+          const desc = menuDescription(item.description).trim();
+          if ([desc, ...(translatedDescriptions[desc] ?? [])].some(text => text.toLowerCase().includes(query))) {
+            add(group === "เซตขันโตก" ? tiers[2] : tiers[3], item);
+          }
         }
-        
-        if (item.is_recommended && groups["เมนูแนะนำ"]) {
-          groups["เมนูแนะนำ"].push(item);
-        }
-        if (item.is_seasonal && groups["อาหารตามฤดูกาล"]) {
-          groups["อาหารตามฤดูกาล"].push(item);
-        }
+      } else if (category === "ทั้งหมด") add(group, item);
+      else if (category === group || (category === "เมนูแนะนำ" && item.is_recommended)
+        || (category === "อาหารตามฤดูกาล" && item.is_seasonal)) add(category, item);
+    }
+    return (query ? tiers : categoryGroups).filter(label => groups.has(label)).map(label => {
+      const items = groups.get(label)!;
+      if (!query && category === "ทั้งหมด") {
+        // Use the first photograph already assigned to this section. Never borrow another dish’s image.
+        const first = items.findIndex(item => item.image_url?.trim());
+        if (first > 0) items.unshift(...items.splice(first, 1));
       }
+      return {label, items};
     });
-    return groups;
-  }, [orderedItems, searchQuery, categoryGroups]);
+  }, [orderedItems, category, categoryGroups, query]);
+  const filteredItems = sections.flatMap(section => section.items);
 
   // Render method for classic items
   const renderClassicItem = (item: MenuItem) => {
@@ -159,11 +156,7 @@ export default function MenuList({
               </div>
             )}
           </div>
-        ) : (
-          <div className="h-12 w-full border-b border-accent/15 bg-[#1f140e] flex items-center justify-center text-accent/40">
-            <UtensilsCrossed className="w-6 h-6" />
-          </div>
-        )}
+        ) : null}
         <div className="flex-grow min-w-0 w-full p-4 sm:p-5">
           <div className="flex items-baseline gap-2">
             <h4 className={`font-bold text-lg sm:text-xl text-[#f7eee3] flex flex-wrap items-center gap-1.5 ${isOutOfStock ? 'opacity-50' : ''}`}>
@@ -200,71 +193,45 @@ export default function MenuList({
   };
 
   return (
-    <div className="menu-results space-y-4 font-thai">
-      {/* Search & Category Filter Controls */}
-      {showSearch && (
-        <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-[#261810] p-4 border border-accent/20 rounded-2xl">
-          {/* Search Input */}
-          <div className="relative w-full md:max-w-xs">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-accent/60">
-              <Search className="h-4 w-4" />
-            </div>
-            <input
-              type="search"
-              aria-label="ค้นหาเมนูอาหาร"
-              placeholder="ค้นหาเมนูอาหาร..."
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setSelectedCategory("ทั้งหมด"); }}
-              className="block w-full pl-10 pr-3 py-2 border border-accent/20 rounded-xl bg-[#1a100a] text-[#f5ece1] placeholder-[#c8b39b]/60 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent text-base min-h-11"
-            />
-          </div>
-
-          {/* Info */}
-          <div className="flex items-center text-xs text-[#f5ece1]/70 gap-1.5 self-end md:self-auto">
-            <Info className="w-3.5 h-3.5 text-accent" />
-            <span role="status">{String(filteredItems.length) + " รายการ"}</span>
-            {(searchQuery || selectedCategory !== "ทั้งหมด") && <button type="button" className="min-h-11 text-accent underline" onClick={() => { setSearchQuery(""); setSelectedCategory("ทั้งหมด"); }}>ดูทั้งหมด ({initialItems.length})</button>}
-          </div>
-        </div>
-      )}
-
-      <label className="flex flex-col sm:flex-row sm:items-center gap-2 text-base text-primary">
-        <span className="font-semibold">เลือกหมวดอาหาร</span>
-        <select value={categoryGroups.includes(selectedCategory) ? selectedCategory : "ทั้งหมด"}
-          onChange={event => { setSelectedCategory(event.target.value); setSearchQuery(""); }}
-          className="min-h-11 w-full sm:w-auto rounded-xl border border-accent/30 bg-[#261810] px-3 py-2 text-base text-[#f5ece1]">
-          {categoryGroups.map(group => <option key={group} value={group}>{group}</option>)}
-        </select>
-      </label>
+    <div className="menu-results space-y-4 font-thai" ref={results}>
+      <div className="menu-tools">
+        {showSearch && <div className="relative min-w-0">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-accent pointer-events-none" size={16} aria-hidden />
+          <input type="search" aria-label="ค้นหาเมนูอาหาร" placeholder="ค้นหาอาหาร"
+            value={searchQuery} onChange={e => changeFilter(e.target.value, "ทั้งหมด")}
+            className="block w-full pl-9 pr-2 py-2 border border-accent/25 bg-wood-dark text-base min-h-11" />
+        </div>}
+        <label className="min-w-0">
+          <span className="sr-only">เลือกหมวดอาหาร</span>
+          <select value={query ? "" : category} onChange={e => changeFilter("", e.target.value)}
+            className="block min-h-11 w-full border border-accent/30 bg-wood-dark px-2 py-2 text-base">
+            {query && <option value="" disabled>ทุกหมวด</option>}
+            {categoryGroups.map(group => <option key={group} value={group}>{group === "ทั้งหมด" ? (query ? "ดูทั้งหมด" : "ทุกหมวด") : group}</option>)}
+          </select>
+        </label>
+        <Link href="/#booking" className="bg-accent text-wood-dark">จองโต๊ะ</Link>
+      </div>
+      <div className="menu-count flex items-center justify-between text-sm text-primary">
+        <span role="status">{String(filteredItems.length) + " รายการ"}</span>
+        {(searchQuery || category !== "ทั้งหมด") && <button type="button" className="min-h-11 text-accent underline"
+          onClick={() => changeFilter("", "ทั้งหมด")}>ดูทั้งหมด ({initialItems.length})</button>}
+      </div>
 
       {/* Menu List/Grid Container */}
       {filteredItems.length > 0 ? (
         layoutStyle === "classic" ? (
           <div className="space-y-8">
-            {selectedCategory === "ทั้งหมด" ? (
-              categoryGroups.map((group) => {
-                if (["ทั้งหมด", "เมนูแนะนำ", "อาหารตามฤดูกาล"].includes(group)) return null;
-                const items = groupedByCategory[group] || [];
-                if (items.length === 0) return null;
-                return (
-                  <div key={group} className="space-y-4">
-                    <div className="flex items-center gap-4">
-                      <h3 className="font-bold text-sm sm:text-base text-accent px-4 py-1.5 bg-[#261810] border border-accent/25 rounded-xl shrink-0">
-                        {group} ({items.length})
-                      </h3>
-                      <div className="flex-grow h-px bg-accent/20" />
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-                      {items.map((item) => renderClassicItem(item))}
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-                {filteredItems.map((item) => renderClassicItem(item))}
+            {sections.map(({label, items}) => (
+              <div key={label} className="menu-section space-y-3">
+                <div className="flex items-center gap-4">
+                  <h3 className="font-bold text-lg text-accent">{label} ({items.length})</h3>
+                  <div className="flex-grow h-px bg-accent/20" />
+                </div>
+                <div className="menu-columns grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                  {items.map(renderClassicItem)}
+                </div>
               </div>
-            )}
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -361,14 +328,14 @@ export default function MenuList({
           aria-live="polite"
         >
           <p className="text-accent/80 font-semibold text-sm">
-            {searchQuery.trim()
-              ? `ไม่พบเมนูที่ตรงกับ “${searchQuery.trim()}”`
+            {query
+              ? <>ไม่พบเมนูที่ตรงกับ <b translate="no">“{searchQuery.trim()}”</b></>
               : selectedCategory === "ทั้งหมด"
                 ? "ขณะนี้ยังไม่มีรายการอาหาร"
                 : `หมวด “${selectedCategory}” ยังไม่มีรายการอาหาร`}
           </p>
           {(searchQuery || selectedCategory !== "ทั้งหมด") && <button type="button"
-            onClick={() => { setSearchQuery(""); setSelectedCategory("ทั้งหมด"); }}
+            onClick={() => changeFilter("", "ทั้งหมด")}
             className="mt-4 min-h-11 rounded-xl border border-accent/30 px-4 py-2 text-base text-accent">ดูเมนูทั้งหมด</button>}
         </div>
       )}

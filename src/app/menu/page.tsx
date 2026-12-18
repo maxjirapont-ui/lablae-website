@@ -62,7 +62,7 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
       <MenuList
         key={category || "ทั้งหมด"}
         initialItems={menuItems} 
-        layoutStyle={layoutStyle} 
+        layoutStyle={process.env.HOME_DESIGN_PREVIEW === "1" ? "classic" : layoutStyle}
         showSearch={true} 
         categoriesOrder={categoriesOrder}
       />

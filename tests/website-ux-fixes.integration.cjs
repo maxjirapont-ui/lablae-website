@@ -95,7 +95,14 @@ async function main() {
   const menu=await (await request('/menu')).text(); assert(menu.includes('aria-label="ค้นหาเมนูอาหาร"')); assert(menu.includes('เลือกหมวดอาหาร'));
   const travel=await (await request('/travel')).text(); assert.match(travel,/<details class="travel-history"/);
   const directions=await (await request('/directions')).text(); assert(directions.indexOf('เปิด Google Maps เพื่อนำทาง')<directions.indexOf('<iframe'));
-  pass('Public SSR includes menu search, collapsed travel histories, and navigation before the map');
+  assert(directions.includes('มีที่จอดรถที่ร้าน') && directions.indexOf('มีที่จอดรถที่ร้าน')<directions.indexOf('<iframe'));
+  assert(travel.includes('ค้นหาและเลือกย่าน'));
+  const book=await (await request('/blog')).text();
+  for (const part of [1,4,5]) {
+    assert(book.includes('href="#part-'+part+'"'));
+    assert(book.includes('id="part-'+part+'"'));
+  }
+  pass('Public menu, travel shortcuts, linked book sections, parking and navigation before the map');
   const concurrentInput = {...input,phone:'0861112244',time:'13:00',requestKey:randomUUID()};
   const concurrent = await Promise.all([post(concurrentInput),post(concurrentInput)]);
   for (const response of concurrent) assert.equal(response.status,200);

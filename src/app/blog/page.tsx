@@ -2,7 +2,7 @@ import React from "react";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { getArticles, Article } from "@/lib/data";
-import { Sparkles, BookOpen, ChevronRight, Bookmark, ArrowUpRight } from "lucide-react";
+import { ChevronRight, Bookmark, ArrowUpRight } from "lucide-react";
 
 export const revalidate = 0; // Disable static cache
 export const metadata = pageMetadata(
@@ -26,39 +26,27 @@ export default async function BlogListingPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12 sm:px-6 lg:px-8 space-y-12">
-      {/* Book Title Banner */}
-      <div className="relative rounded-3xl bg-gradient-to-br from-[#2c1a10] via-[#20120a] to-[#2c1a10] text-[#f7eee3] p-8 sm:p-12 shadow-xl border border-accent/25 overflow-hidden text-center space-y-4">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(197,160,89,0.15),transparent_70%)] pointer-events-none" />
-        
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 text-accent text-xs font-thai font-medium border border-accent/30 tracking-wide">
-          <BookOpen className="w-3.5 h-3.5" />
-          บันทึกเรื่องเล่าเมืองลับแล
-        </span>
-
-        <h1 className="text-3xl sm:text-5xl font-bold font-thai text-[#f7eee3] tracking-wide">
-          ตำราลับแลง
-        </h1>
-
-        <p className="text-base sm:text-lg font-thai text-accent font-medium max-w-xl mx-auto">
-          เรื่องเล่าของคน 4 รุ่น บันทึกครัวโบราณ และวิถีชีวิตเมืองลับแล
-        </p>
-
-        <p className="text-xs sm:text-sm font-thai text-[#f7eee3]/75 max-w-md mx-auto leading-relaxed">
-          จากแผ่นดินล้านนา–สุโขทัย สู่สำรับอาหารของตาเงิน–ยายจัน<br />
-          บ้าน 100 ปี ลำลำลับแล อ.ลับแล จ.อุตรดิตถ์
-        </p>
-
-        <div className="pt-2 flex justify-center items-center gap-2 text-xs font-thai text-[#f7eee3]/60">
-          <span>รวมทั้งสิ้น {articles.length} บท</span>
-          <span>•</span>
-          <span>สแกนอ่านได้จากโต๊ะอาหาร</span>
-        </div>
+      <div className="text-center space-y-3">
+        <h1 className="text-3xl sm:text-5xl font-bold font-thai text-primary">ตำราลับแลง</h1>
+        <p className="text-base font-thai text-accent">เรื่องบ้านเรา อาหาร และเมืองลับแล</p>
+        <nav aria-label="เลือกเรื่องที่อยากอ่าน" className="chapter-index flex flex-wrap items-center justify-center gap-x-6">
+          {[
+            {part: 5, label: "เรื่องบ้าน"},
+            {part: 4, label: "อาหาร"},
+            {part: 1, label: "เมืองลับแล"},
+          ].map(({part,label}) => articles.some(article => article.part_number === part) && (
+            <a key={part} href={`#part-${part}`} className="inline-flex min-h-11 items-center gap-2 text-accent underline underline-offset-4">
+              {label}
+            </a>
+          ))}
+        </nav>
+        <p className="text-sm text-primary/75">รวมทั้งสิ้น {articles.length} บท</p>
       </div>
 
       {/* Chapters Grouped by Parts */}
       <div className="space-y-10">
         {Object.entries(grouped).map(([partTitle, chapterList]) => (
-          <div key={partTitle} className="space-y-4">
+          <div key={partTitle} id={`part-${chapterList[0].part_number}`} tabIndex={-1} className="space-y-4 scroll-mt-24">
             {/* Part Header */}
             <div className="flex items-center gap-3 border-b border-primary/10 pb-3">
               <Bookmark className="w-4 h-4 text-accent" />

@@ -113,6 +113,14 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
     setErrors((previous) => ({ ...previous, [key]: undefined }));
   }
 
+  function continueToShipping() {
+    if (locked) return;
+    markStarted();
+    const field = document.getElementById(estimate ? "shop-name" : "shop-quantity");
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+
   function choosePromotion() {
     if (locked) return;
     markStarted();
@@ -220,12 +228,18 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
       <div className="grid items-start gap-6 md:grid-cols-[1fr_1.1fr] lg:gap-10">
         <section aria-label="รายละเอียดไส้อั่ว" className="shop-feature space-y-4 md:sticky md:top-24">
           <div className="rounded-2xl border border-accent/40 bg-[#f1e6d5] p-5 text-[#482a18] sm:p-6">
-            <p className="text-lg font-bold">ชุด {SHOP_PROMOTION.quantity} แพ็ก</p>
-            <p className="mt-1 text-5xl font-bold leading-tight tracking-tight sm:text-6xl">{money(SHOP_PROMOTION.priceBaht)} <span className="text-2xl font-medium">บาท</span></p>
-            <p className="mt-2 inline-flex rounded-full bg-[#653c20] px-4 py-1.5 text-lg font-bold text-white">ส่งฟรี</p>
-            <p className="mt-3 text-base">เฉลี่ยแพ็กละ {money(SHOP_PROMOTION.priceBaht / SHOP_PROMOTION.quantity)} บาท</p>
+            {estimate ? <>
+              <p className="text-lg font-bold">{`${quantity} แพ็ก`}</p>
+              <p className="mt-1 text-5xl font-bold leading-tight tracking-tight sm:text-6xl" data-testid="selected-total">
+                {money(estimate.estimatedSubtotalBaht ?? estimate.goodsBaht)} <span className="text-2xl font-medium">บาท</span>
+              </p>
+              {estimate.shippingBaseBaht === 0 ? <>
+                <p className="mt-2 inline-flex rounded-full bg-[#653c20] px-4 py-1.5 text-lg font-bold text-white">ส่งฟรี</p>
+                <p className="mt-3 text-base">เฉลี่ยแพ็กละ {money(Math.round(100 * estimate.goodsBaht / quantity) / 100)} บาท</p>
+              </> : <p className="mt-2">{estimate.shippingBaseBaht === null ? "ยังไม่รวมค่าส่ง · ร้านจะแจ้งก่อนชำระเงิน" : `รวมค่าส่งแช่แข็ง ${money(estimate.shippingBaseBaht)} บาทแล้ว`}</p>}
+            </> : <p>กรุณาใส่จำนวนแพ็กเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป</p>}
           </div>
-          <button type="button" onClick={choosePromotion} disabled={!hydrated || !draftReady || locked} className={`${buttonClass} inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent px-5 py-3 font-bold text-[#261810] hover:bg-accent/85`}>{`เลือก ${SHOP_PROMOTION.quantity} แพ็ก`}<ArrowRight size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={continueToShipping} disabled={!hydrated || !draftReady || locked} className={`${buttonClass} inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent px-5 py-3 font-bold text-[#261810] hover:bg-accent/85`}>{estimate ? "กรอกที่อยู่จัดส่ง" : "เลือกจำนวน"}<ArrowRight size={18} aria-hidden="true" /></button>
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#f1e6d5]">
             {imageFailed ? <div className="flex h-full items-center justify-center text-stone-700">ไส้อั่วลำลำลับแล · 500 กรัม</div> : (
               <Image src={SHOP_PRODUCT.image} alt={SHOP_PRODUCT.imageAlt} fill sizes="(min-width: 1280px) 489px, (min-width: 768px) 45vw, calc(100vw - 32px)" className="object-contain" loading="eager" onError={() => setImageFailed(true)} />
@@ -245,7 +259,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
                     const selected = quantity === bundle.quantity;
                     return (
                       <label key={bundle.quantity} className={`block min-w-0 cursor-pointer rounded-xl border-2 px-2 py-3 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-amber-800 ${selected ? "border-[#653c20] bg-[#f1e6d5]" : "border-stone-300 bg-white hover:border-stone-500"}`}>
-                        <input id={`shop-bundle-${bundle.quantity}`} type="radio" name="shop-bundle" value={bundle.quantity} checked={selected} onChange={() => setQuantityText(String(bundle.quantity))} aria-label={`${bundle.quantity} แพ็ก`} aria-describedby={`shop-bundle-price-${bundle.quantity}`} className="sr-only" />
+                        <input id={`shop-bundle-${bundle.quantity}`} type="radio" name="shop-bundle" value={bundle.quantity} checked={selected} onChange={() => { markStarted(); setQuantityText(String(bundle.quantity)); }} aria-label={`${bundle.quantity} แพ็ก`} aria-describedby={`shop-bundle-price-${bundle.quantity}`} className="sr-only" />
                         <span className="block text-lg font-bold">{bundle.quantity} แพ็ก</span>
                         <span id={`shop-bundle-price-${bundle.quantity}`} className="mt-1 block text-lg font-bold tracking-tight text-[#653c20] sm:text-xl">{money(bundle.estimatedSubtotalBaht)} <span className="block text-sm font-normal">บาท · ส่งฟรี</span></span>
                       </label>

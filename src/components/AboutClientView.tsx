@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Sparkles, Home, UtensilsCrossed, BookOpen, Heart, ArrowRight, MapPin, Clock, Phone, Navigation } from "lucide-react";
-import { AboutCustomData } from "./AboutPageEditor";
+import type { AboutCustomData } from "@/lib/about-content";
 
 interface AboutClientViewProps {
   cover?: React.ReactNode;

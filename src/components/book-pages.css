@@ -85,23 +85,57 @@ body:has(.paper-site) { background:#faf7ef; }
 .paper-site main:has(.page-imprint) a.wood-card:hover{background:#f3eddf}
 /* Menu as an illustrated price list. */
 .paper-site[data-page="menu"] main>div:not(.page-imprint){max-width:1240px}
-.paper-site .menu-results>div:first-child:has(input){padding:0 0 14px;background:none;border:none;border-bottom:1px solid var(--hairline);gap:8px}
-.paper-site .menu-results>div:first-child:has(input)>div:first-child{max-width:540px}
-.paper-site .menu-results>label{justify-content:space-between}
+/* Keep the active filters in reach while paging through the illustrated menu. */
+.menu-results{scroll-margin-top:80px}
+.menu-results .menu-tools{position:sticky;top:76px;z-index:20;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.65fr) auto;gap:12px;align-items:center;padding:10px 0;background:var(--color-wood-dark)}
+.menu-tools a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;font-weight:600;border-radius:2px}
+.menu-tools select{min-width:0;text-overflow:ellipsis}
+.menu-row>div:only-child{grid-column:1/-1;margin-left:0;aspect-ratio:auto}
+.paper-site .menu-results{scroll-margin-top:0}
+.paper-site .menu-results .menu-tools{background:var(--sheet);border-block:1px solid var(--hairline);top:0;gap:10px;padding:9px 0;margin:0}
+.paper-site .menu-results .menu-tools select{min-width:0;max-width:100%}
+.paper-site .menu-count{color:#75543c;min-height:44px;margin:0}
 .paper-site .menu-results h3{padding:0;border:0;font-size:clamp(21px,2vw,28px)}
-.paper-site .menu-results .menu-row{background:none;border:0;border-top:1px solid var(--hairline);border-radius:0;padding:18px 0;align-items:start;gap:18px;display:grid;grid-template-columns:35% minmax(0,1fr)}
+.paper-site .menu-section>div:first-child{margin:0 0 7px}
+.paper-site .menu-section>div:first-child>div{background:var(--hairline)}
+.paper-site .menu-columns{column-gap:38px;row-gap:0;align-items:start}
+.paper-site .menu-results .menu-row{background:none;border:0;border-bottom:1px solid var(--hairline);border-radius:0;padding:16px 0;align-items:start;gap:17px;display:grid;grid-template-columns:28% minmax(0,1fr)}
 .paper-site .menu-row>div:first-child{margin:0;border:0;border-radius:0;width:100%;height:auto;aspect-ratio:1;align-self:start}
-.paper-site .menu-row>div:last-child{margin:0;padding:0}
+.paper-site .menu-row>div:last-child{margin:0;padding:0;aspect-ratio:auto}
 .paper-site .menu-row img{object-fit:contain;transform:none;scale:1}
-.paper-site .menu-row h4{font-size:21px}
+.paper-site .menu-row h4{font-size:20px;min-width:0;row-gap:2px}
 .paper-site .menu-row h4 span:not(:first-child){font:500 13px var(--font-sarabun);color:#783a1c;background:#f2e7d5;border:none}
 .paper-site .menu-row h4 span.bg-rose-950\/70{color:#922a1c;background:#fbeae6}
-.paper-site .menu-row p{font-size:16px;line-height:1.7}
-.paper-site .menu-row>div:last-child>div{flex-wrap:wrap;gap:4px 12px}
+.paper-site .menu-row p{font-size:16px;line-height:1.65;margin-top:6px}
+.paper-site .menu-row>div:last-child>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:10px}
 .paper-site .menu-row>div:last-child>div>div{display:none}
-.paper-site .menu-row>div:last-child>div>span{font-size:18px}
-.paper-site .menu-results [class*="md:grid-cols-2"]{column-gap:36px;row-gap:0}
-/* A chapter title, an index and a readable column of text. */
+.paper-site .menu-row>div:last-child>div>span{font-size:17px;font-variant-numeric:tabular-nums}
+.paper-site .menu-row h4 span:has(svg){font-size:12px;padding:2px 5px}
+.paper-site .menu-row h4 svg{display:none}
+.paper-site .menu-section .menu-row:first-child:has(img){grid-template-columns:34% minmax(0,1fr)}
+.paper-site[data-page="shop"] main .shop-feature>div{min-width:0;overflow-wrap:anywhere}
+.paper-site .chapter-index a{padding:0 5px;text-underline-offset:6px}
+.paper-site[data-page="blog"] main [id^=part-]{scroll-margin-top:16px}
+.paper-site[data-page="blog"] main [id^=part-]:target h2{color:var(--umber)}
+.paper-site[data-page="blog-detail"] main .line-clamp-1{-webkit-line-clamp:unset;display:block;white-space:normal}
+.travel-tools{position:sticky;top:76px;z-index:10;display:flex;justify-content:space-between;gap:16px;background:#faf6eb;border-block:1px solid #cebea8;align-items:center}
+.travel-tools :is(button,a){min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.travel-tools a{text-decoration:underline;text-underline-offset:5px}
+.paper-site .travel-tools{top:0;color:var(--umber);background:var(--sheet)}
+.paper-site .laplae-guide #places{scroll-margin-top:12px}
+@media(max-width:800px){
+ .menu-results .menu-tools,.paper-site .menu-results .menu-tools{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:6px}
+ .menu-results .menu-tools a{padding:0 12px;font-size:15px}
+ .menu-tools select{padding-left:6px}
+ .menu-tools input{padding-right:3px}
+ .paper-site .menu-row:has(img)>div:last-child>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
+ .paper-site .menu-section .menu-row:first-child:has(img){grid-template-columns:32% minmax(0,1fr)}
+}
+@media(max-width:370px){
+ .menu-tools input[type=search]{padding-left:9px}
+ .menu-tools svg{display:none}
+ .menu-results .menu-tools a{padding:0 8px}
+}
 .paper-site:is([data-page="about"],[data-page="blog"],[data-page="visit"]) main>div:not(.page-imprint){max-width:1120px}
 .paper-site[data-page="blog"] main>div>div:first-child,.paper-site[data-page="about"] main>div>div:first-child{border:none;border-bottom:1px solid var(--hairline);padding:0 0 36px;text-align:center}
 .paper-site:is([data-page="blog"],[data-page="about"]) main>div>div:first-child>span{background:none;border:0;padding:0}
@@ -157,6 +191,7 @@ body:has(.paper-site) { background:#faf7ef; }
  .paper-site .menu-results .menu-row{grid-template-columns:30% minmax(0,1fr);gap:13px;padding:14px 0}
  .paper-site .menu-row h4{font-size:18px}
  .paper-site .menu-row p{font-size:15px}
+ .paper-site .menu-row:has(img) h4 span:has(svg){font-size:12px;padding:0 4px}
  .paper-site .menu-row>div:last-child>div>span{font-size:16px}
  .paper-site[data-page="about"] main>div>div:first-child{padding-bottom:18px}
  .paper-site[data-page="about"] main>div:not(.page-imprint){display:grid;gap:24px}

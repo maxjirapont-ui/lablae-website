@@ -1,0 +1,22 @@
+// The guide uses these same labels for display and search.
+export const placeNames: Record<string, [string, string]> = {
+  "วัดพระบรมธาตุทุ่งยั้ง": ["Wat Phra Borommathat Thung Yang","通扬佛塔寺"],
+  "วัดพระแท่นศิลาอาสน์": ["Wat Phra Thaen Sila At","帕坦石座寺"],
+  "ซุ้มประตูเมืองลับแล": ["Laplae City Gate","拉普莱城门"],
+  "พิพิธภัณฑ์เมืองลับแล": ["Laplae Museum","拉普莱博物馆"],
+  "อนุสาวรีย์พระศรีพนมมาศ": ["Phra Si Phanommat Monument","帕西帕诺玛纪念碑"],
+  "ตลาดกลางผลไม้เทศบาลตำบลหัวดง (OTOP)": ["Hua Dong Fruit Market (OTOP)","华东水果市场（OTOP）"],
+  "น้ำตกแม่พูล": ["Mae Phun Waterfall","湄普瀑布"],
+  "บ้าน 100 ปี ลำลำลับแล": ["Lum Lum Laplae · 100-Year House","百年木屋 · Lum Lum Laplae"],
+  "วัดดอนสัก": ["Wat Don Sak","东萨寺"],
+  "พิพิธภัณฑ์ผ้าซิ่นตีนจก ไท-ยวน (ครูโจ)": ["Kru Joe’s Tai Yuan Textile Museum","乔老师的泰阮织物博物馆"],
+  "ม่อนจำศีล": ["Mon Cham Sin","Mon Cham Sin 山丘"],
+  "วัดท้องลับแล": ["Wat Thong Laplae","通拉普莱寺"],
+  "อนุสาวรีย์เจ้าฟ้าฮ่ามกุมาร": ["Prince Ham Kuman Monument","哈姆古曼王子纪念碑"],
+  "วัดเจดีย์คีรีวิหาร": ["Wat Chedi Khiri Wihan","切迪基里维汉寺"],
+  "เวียงเจ้าเงาะ": ["Wiang Chao Ngo","Wiang Chao Ngo 古城"],
+  "วัดพระยืนพุทธบาทยุคล": ["Wat Phra Yuen Phutthabat Yukhon","帕云双佛足印寺"],
+  "ฝายหลวง": ["Fai Luang Weir","法銮堰"],
+  "ตลาดสดเทศบาลศรีพนมมาศ": ["Si Phanommat Fresh Market","西帕诺玛生鲜市场"],
+  "ม่อนอารักษ์ (วัดม่อนพัฒนาราม)": ["Mon Arak (Wat Mon Phatthanaram)","Mon Arak 山丘（蒙帕他那兰寺）"],
+};

@@ -27,7 +27,7 @@ async function assertCheckoutLocked(page) {
   for (const id of ['quantity', 'name', 'phone', 'address', 'subdistrict', 'district', 'province', 'postcode', 'note', 'bundle-3', 'bundle-6', 'bundle-9']) {
     assert(await page.locator('#shop-' + id).isDisabled(), `Pending order locks ${id}`);
   }
-  for (const name of ['เลือกชุด 3 แพ็ก', 'เพิ่มจำนวน 1 แพ็ก', 'ลดจำนวน 1 แพ็ก']) {
+  for (const name of ['กรอกที่อยู่จัดส่ง', 'เพิ่มจำนวน 1 แพ็ก', 'ลดจำนวน 1 แพ็ก']) {
     assert(await page.getByRole('button', {name, exact: true}).isDisabled(), `Pending order locks ${name}`);
   }
 }
@@ -113,14 +113,18 @@ async function main() {
   assert(await customer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   // Mobile and desktop prices show the promotion and keep larger quantities selectable.
   await customer.goto(base+'/shop');
-  await customer.getByRole('button',{name:'เลือกชุด 3 แพ็ก',exact:true}).click();
-  await customer.waitForFunction(()=>document.activeElement?.id==='shop-quantity');
+  await customer.getByRole('button',{name:'กรอกที่อยู่จัดส่ง',exact:true}).click();
+  await customer.waitForFunction(()=>document.activeElement?.id==='shop-name');
   assert.equal(await customer.locator('#shop-quantity').inputValue(),'3');
-  assert.equal(await customer.evaluate(()=>document.activeElement?.id),'shop-quantity');
+  assert.equal(await customer.evaluate(()=>document.activeElement?.id),'shop-name');
   for (const [quantity, total] of [[3,999],[6,1998],[9,2997]]) {
     const radio=customer.getByRole('radio',{name:`${quantity} แพ็ก`,exact:true});
     await radio.locator('..').click(); // Customers select the visible card; the radio is visually hidden.
     assert.equal(await radio.isChecked(),true);
+    assert.equal(await customer.getByTestId('selected-total').innerText(),await customer.getByTestId('shop-total').innerText());
+    await customer.getByRole('button',{name:'กรอกที่อยู่จัดส่ง',exact:true}).click();
+    assert.equal(await customer.evaluate(()=>document.activeElement?.id),'shop-name');
+    assert.equal(await customer.locator('#shop-quantity').inputValue(),String(quantity));
     assert.equal(await customer.getByTestId('shop-total').innerText(),`${total.toLocaleString('th-TH')} บาท`);
   }
   await customer.locator('#shop-quantity').fill('2');
