@@ -4,6 +4,18 @@ import {readLanguage} from "./Languages";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "ไส้อั่วลำลำลับแล":["Lum Lum Laplae Sai Ua · Northern Thai pork sausage","Lum Lum Laplae 泰北香草猪肉肠"],
+ "ไส้อั่ว":["Sai ua sausage","泰北香草猪肉肠"],
+ "จากครัวลำลำลับแล":["From the Lum Lum Laplae kitchen","来自 Lum Lum Laplae 的厨房"],
+ "ไส้อั่วลำลำลับแลในแพ็กซีลสูญญากาศ ขนาด 500 กรัม":["Vacuum-packed sai ua, 500 g","真空包装泰北香草猪肉肠，500 克"],
+ "ไส้อั่วลำลำลับแล · 500 กรัม":["Lum Lum Laplae Sai Ua · 500 g","Lum Lum Laplae 泰北香草猪肉肠 · 500 克"],
+ "เลือกชุดไส้อั่ว":["Choose a sausage pack","选择香肠套餐"],
+ "เลือกไส้อั่วและข้อมูลจัดส่ง":["Order sai ua and enter delivery details","选择香肠并填写配送信息"],
+ "อุ่นไส้อั่วที่บ้าน":["Reheating sai ua at home","如何在家加热泰北香肠"],
+ "สั่งไส้อั่วส่งถึงบ้าน":["Order sai ua for delivery","订购泰北香肠"],
+ "โทรหาร้าน":["Call us","致电餐厅"],"ทักเพจร้าน":["Message us","联系我们"],
+ "← บ้าน 100 ปี ลำลำลับแล":["← Lum Lum Laplae","← 百年木屋 Lum Lum Laplae"],
+ "รายละเอียดไส้อั่ว":["Sai ua details","泰北香肠详情"],
  "ประกาศสำคัญ":["Notice","公告"],
  "กับข้าวของตาเงินยายจัน ใต้ถุนเรือนไม้ไร้ตะปู":["Grandpa Ngern and Grandma Chan’s cooking, served beneath a wooden house built without nails","在不用铁钉搭建的木屋下，品尝外公外婆传下来的家常菜"],
  "อาหารพื้นเมืองลับแลดั้งเดิม ล้านนาผสมสุโขทัย พริกแกงทำเองผักสมุนไพรปลูกเองโดยลูกหลานและคนในชุมชน":["Laplae cooking brings together Lanna and Sukhothai flavours. We make our curry pastes by hand and grow vegetables and herbs with our neighbours.","拉普莱家常菜融合兰纳与素可泰风味。我们自制咖喱酱，和邻里一起种植蔬菜与香草。"],
