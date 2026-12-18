@@ -1,14 +1,14 @@
 /* A single trim width for the local photo essay and the restaurant information. */
 .restaurant-site:has(.book-edition) {
   --page-width:min(89%,1300px);
-  --paper:#faf7ef;
-  --rule:#cdbfaa;
-  --rust:#934621;
+  --paper:var(--sheet);
+  --rule:var(--hairline);
+  --rust:var(--price);
 }
 .restaurant-home.book-edition{
-  --paper:#faf7ef;
-  --ink:#342419;
-  --spice:var(--rust);
+  --paper:var(--sheet);
+  --ink:var(--type);
+  --spice:var(--leaf);
   --line:var(--rule);
   --spread:var(--page-width);
   --body-size:clamp(17px,1.31vw,20px);
@@ -20,7 +20,7 @@
 .restaurant-site:has(.book-edition) .site-navigation>div{width:var(--page-width);max-width:none}
 .restaurant-site:has(.book-edition) .site-navigation-inner{min-height:76px;border-bottom:1px solid var(--rule)}
 .restaurant-site:has(.book-edition) .site-navigation .site-actions>div:nth-child(2)>a[href$="#booking"]{
-  box-shadow:none;background:transparent;border:0;color:var(--rust);padding-inline:0
+  box-shadow:none;background:transparent;border:0;color:var(--leaf);padding-inline:0
 }
 .restaurant-site:has(.book-edition) :is(section[id],h2[id]){scroll-margin-top:14px}
 @media(min-width:80rem){
@@ -54,14 +54,14 @@
  html:lang(en) .book-edition .title-page h1{font-size:min(3.05vw,44px);line-height:1.2}
 }
 html:lang(zh) .book-edition .title-page h1{font-size:clamp(32px,3.5vw,52px)}
-.title-page h1+p{font-size:clamp(17px,1.36vw,21px);line-height:1.75;color:#5b4531;text-wrap:balance;margin:auto}
+.title-page h1+p{font-size:clamp(17px,1.36vw,21px);line-height:1.75;color:var(--muted);text-wrap:balance;margin:auto}
 .cover-links,.cover-links a,.book-byline a,.book-price a{display:flex;gap:9px;align-items:center;justify-content:center}
 .cover-links{gap:12px;font-size:17px}
 .family-book .cover-links a{min-height:48px;white-space:nowrap;padding:6px clamp(20px,1.85vw,30px);font-weight:600;border:1px solid var(--spice);border-radius:2px}
 .family-book .cover-links a:first-child{background:var(--spice);color:#fffaf0}
 .family-book .cover-links a:first-child svg{color:inherit}
-.family-book .cover-links a:first-child:hover{background:#682e15;text-decoration:none}
-.family-book .cover-links a:last-child:hover{background:#efe4d2;text-decoration:none}
+.family-book .cover-links a:first-child:hover{background:var(--pine);text-decoration:none}
+.family-book .cover-links a:last-child:hover{background:var(--sage);text-decoration:none}
 .family-book .cover-set{
  display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.7vw,26px);
  border-top:1px solid var(--rule);padding-top:clamp(16px,1.65vw,28px);
@@ -72,18 +72,18 @@ html:lang(zh) .book-edition .title-page h1{font-size:clamp(32px,3.5vw,52px)}
 .set-cost,.set-index{display:flex;align-items:center;gap:10px}
 .set-cost{font-size:clamp(15px,1.14vw,18px);margin:5px 0;flex-wrap:wrap;gap:2px 12px}
 .set-cost b{font-size:clamp(19px,1.58vw,25px);color:var(--rust);font-weight:600}
-.set-cost span{color:#57483b}
+.set-cost span{color:var(--muted)}
 html:not(:lang(th)) .set-cost span{display:none}
-.set-index{font-size:16px;color:var(--rust);gap:6px}
+.set-index{font-size:16px;color:var(--leaf);gap:6px}
 .family-book .cover-set:hover{text-decoration:none}
 .cover-set:hover .set-index{text-decoration:underline}
 .family-book :is(a,button):focus-visible{outline:2px solid var(--spice);outline-offset:4px}
-.family-book :is(.cover-house,.book-meal,.book-memory) figcaption{font:400 15px/1.55 var(--font-sarabun),sans-serif;color:#64513f;margin-top:12px;display:flex;align-items:center;gap:10px}
+.family-book :is(.cover-house,.book-meal,.book-memory) figcaption{font:400 15px/1.55 var(--font-sarabun),sans-serif;color:var(--muted);margin-top:12px;display:flex;align-items:center;gap:10px}
 .family-book :is(.cover-house,.book-meal,.book-memory) figcaption i{font:600 21px/1.3 var(--title);color:var(--rust);display:flex;gap:10px;align-items:center}
 .family-book :is(.cover-house,.book-meal,.book-memory) figcaption i:after{content:"";width:26px;height:1px;background:var(--rule)}
 .book-visit{display:flex;align-items:center;justify-content:space-between;gap:12px 2vw;border-block:1px solid var(--rule);padding-block:14px;font-size:17px}
 .book-visit>span,.book-visit>a{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;color:var(--ink)}
-.book-visit svg{color:var(--rust);flex:none}
+.book-visit svg{color:var(--leaf);flex:none}
 .book-visit>a{min-height:44px}
 .book-memory,.book-meal,.book-edition .chapter{padding-block:var(--chapter-gap)}
 .book-byline,.book-meal,.book-edition .table-menu,.book-edition #contact,.book-edition .reservation-layout{
@@ -97,7 +97,7 @@ html:not(:lang(th)) .set-cost span{display:none}
 .book-portraits img:first-child{width:68.25%}
 .book-portraits img+img{width:30.35%}
 .book-portraits img:only-of-type{width:auto;max-width:100%;max-height:62vh;margin:auto}
-.book-portraits>span{position:absolute;top:100%;right:0;padding:14px 4px 5px;color:var(--rust)}
+.book-portraits>span{position:absolute;top:100%;right:0;padding:14px 4px 5px;color:var(--leaf)}
 .book-memory figcaption{padding-right:32px}
 .book-meal .small-number{display:none}
 .portrait-viewer{margin:auto;width:min(94vw,1380px);max-height:92dvh;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
@@ -126,7 +126,6 @@ html:not(:lang(th)) .book-price>span{display:none}
 .book-edition #contact{max-width:none}
 .book-edition .house-photo{aspect-ratio:1.5}
 .book-edition .house-copy p,.book-edition .reserve p{font-size:var(--body-size);line-height:1.85}
-.book-edition .reserve,.book-edition>section[aria-labelledby="visit-questions"]{background:#31271d}
 .book-edition .reservation-layout{align-items:start}
 .book-edition>section[aria-labelledby="visit-questions"]{padding:0 0 var(--chapter-gap)}
 .book-edition #visit-questions,.book-edition #visit-questions+div{width:var(--spread);margin-inline:auto}
@@ -200,11 +199,6 @@ html:not(:lang(th)) .book-price>span{display:none}
  .book-edition .reservation-layout>div:first-child{margin-bottom:27px}
  .book-edition .design-options{column-gap:9px}
  .book-edition .networks{gap:12px 20px}
- .restaurant-site:has(.book-edition) .quick-links{background:#faf7ef;border-color:var(--rule)}
- .restaurant-site:has(.book-edition) .quick-links a{border-color:#dbccba}
- .restaurant-site:has(.book-edition) .quick-links :is(a,a>span,a>div){color:#522e1f}
- .restaurant-site:has(.book-edition) .quick-links a:active{background:#eee2ce}
- .restaurant-site:has(.book-edition) .quick-links svg{width:20px;height:20px;stroke-width:1.6}
 }
 @media(min-width:481px) and (max-width:800px){
  .title-page{max-width:max(480px,59svh)}
@@ -279,15 +273,29 @@ html:not(:lang(th)) .book-price>span{display:none}
  .book-edition #chosen-dish{grid-column:2;grid-row:1/-1;align-self:center}
 }
 .book-edition .table-menu button{scroll-margin-top:14px}
-.book-edition .guestbook{border-top:1px solid var(--rule)}
+/* Let the chapter colour run to the page edge without changing the photo width. */
+.book-edition :is(.table-menu,.guestbook){
+  background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)
+}
+.book-edition .table-menu{--band:#edf1e9;--line:#c1cfc0}
+.book-edition .table-menu h2{color:var(--pine)}
+.book-edition .dish-choice button[aria-expanded=true]{background:#dae6d8;box-shadow:inset 3px 0 var(--leaf);padding-inline:12px}
+.book-edition .dish-choice b{color:var(--price);font-weight:600}
+.book-edition .table-menu figcaption{color:var(--muted)}
+.book-edition .guestbook{--band:var(--pine);--rule:#829687;color:var(--sheet)}
+.book-edition .guestbook-credit{font-size:15px;color:#d8e3d6;margin-top:4px}
+.book-edition .guestbook a,.book-edition .guestbook a:hover{color:#f0d19f}
+.book-edition .guestbook a:focus-visible{outline-color:currentColor}
 .guestbook>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:34px 0}
 .guestbook figure{border-left:1px solid var(--rule);padding-left:22px}
 .guestbook blockquote{font:600 clamp(19px,1.6vw,25px)/1.6 var(--title)}
-.guestbook figcaption{font-size:16px;color:#77543d;margin-top:10px}
+.guestbook figcaption{font-size:16px;color:#d8e3d6;margin-top:10px}
 .guestbook>a{display:inline-flex;align-items:center;gap:8px}
-.paper-site .book-edition :is(.reserve,section[aria-labelledby="visit-questions"]){background:#efe7d8;color:var(--ink)}
-.paper-site .book-edition .reserve a,.paper-site .book-edition .reserve a:hover{color:#783514}
-.paper-site .book-edition #visit-questions{border-color:var(--rule)}
+.paper-site .book-edition .reserve{background:var(--sage);color:var(--ink)}
+.paper-site .book-edition .reserve h2{color:var(--pine)}
+.paper-site .book-edition .reserve a,.paper-site .book-edition .reserve a:hover{color:var(--leaf)}
+.paper-site .book-edition>section[aria-labelledby="visit-questions"]{background:var(--sheet);color:var(--ink)}
+.paper-site .book-edition #visit-questions{border-color:transparent}
 .book-edition .reserve .reservation-layout{grid-template-columns:32% minmax(0,1fr);gap:6%;padding-block:42px}
 .book-edition .reserve .reservation-layout>div:first-child p{font-size:17px}
 .book-edition .booking-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr) minmax(0,1.2fr);gap:14px 12px}
@@ -298,17 +306,18 @@ html:not(:lang(th)) .book-price>span{display:none}
 .book-edition .booking-fields label>span.relative{margin-top:4px}
 .book-edition .booking-fields :is(input,select,textarea){
  min-width:0;min-height:46px;max-width:100%;padding:8px 9px;font:400 16px/1.45 var(--font-sarabun);
- background:#fffdf8;color:#342419;border:1px solid #ad997f;color-scheme:light;border-radius:2px
+ background:#fffdf8;color:var(--type);border:1px solid #838b7b;color-scheme:light;border-radius:2px
 }
 .book-edition .booking-fields textarea{margin-top:4px;height:54px}
 .book-edition .booking-fields :is(input,textarea)::placeholder{color:#756552}
 .book-edition .booking-fields label svg{display:none}
 .book-edition .booking-fields .visit-contact{gap:12px}
 .book-edition .booking-fields .visit-summary{padding:6px 10px;font-size:15px}
-.book-edition .booking-fields .visit-notes>span{color:#6b5643}
-.book-edition .booking-fields button[type=submit]{background:#87401e;color:#fffaf0;min-height:48px;box-shadow:none;padding-block:9px}
-.book-edition .booking-fields button[type=submit]:disabled{opacity:1;background:#766554}
-.book-edition .booking-fields .visit-once{font-size:14px;margin:0;color:#5e4936}
+.book-edition .booking-fields .visit-notes>span{color:var(--muted)}
+.book-edition .booking-fields button[type=submit]{background:var(--leaf);color:#fffaf0;min-height:48px;box-shadow:none;padding-block:9px}
+.book-edition .booking-fields button[type=submit]:enabled:hover{background:var(--pine)}
+.book-edition .booking-fields button[type=submit]:disabled{opacity:1;background:#60695e;cursor:not-allowed}
+.book-edition .booking-fields .visit-once{font-size:14px;margin:0;color:var(--muted)}
 .book-edition .booking-fields [role=alert]{background:#f9e5dc;color:#8a271c}
 .book-edition .reserve [aria-live=polite]{background:#fcf9ee;color:#342419;box-shadow:none}
 .book-edition .reserve [aria-live=polite] [class*="text-emerald"]{color:#275538}
