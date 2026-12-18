@@ -1,19 +1,32 @@
 "use client";
-import {useEffect,useState} from "react";
-export function readLanguage(){
-  try {return localStorage.getItem("restaurant-language") || "th"} catch {return "th"}
+import { useSyncExternalStore } from "react";
+export type Language = "th" | "en" | "zh";
+const key = "restaurant-language";
+let choice: Language | undefined;
+export function readLanguage(): Language {
+  if (choice) return choice;
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved === "th" || saved === "en" || saved === "zh") return saved;
+  } catch { /* storage may be disabled */ }
+  return location.pathname === "/en" ? "en" : location.pathname === "/zh" ? "zh" : "th";
 }
-export default function Languages({path}:{path:string}){
-  const [language,setLanguage]=useState("th");
-  useEffect(()=>{try{setLanguage(localStorage.getItem("restaurant-language")?readLanguage():path==="/en"||path==="/zh"?path.slice(1):"th")}catch{}},[path]);
-  return <div translate="no" role="group" aria-label="Language" className="flex items-center rounded-full border border-accent/50 text-sm">
-    {Object.entries({th:"ไทย",en:"EN",zh:"中文"}).map(([code,label])=>
+function subscribe(listener: () => void) {
+  window.addEventListener(key, listener);
+  return () => window.removeEventListener(key, listener);
+}
+export function useLanguage(initial: Language = "th") {
+  return useSyncExternalStore(subscribe, readLanguage, () => initial);
+}
+export default function Languages({path}:{path:string}) {
+  const language = useLanguage(path === "/en" ? "en" : path === "/zh" ? "zh" : "th");
+  return <div translate="no" role="group" aria-label="Language" className="language-switch">
+    {(["th","en","zh"] as const).map((code) =>
       <button type="button" key={code} lang={code} aria-pressed={language===code}
-        className={"rounded-full px-2 py-2 whitespace-nowrap "+(language===code?"bg-accent text-wood-dark":"text-cream hover:underline")}
         onClick={()=>{
-          try{localStorage.setItem("restaurant-language",code)}catch{}
-          setLanguage(code);
-          window.dispatchEvent(new CustomEvent("restaurant-language",{detail:code}));
-        }}>{label}</button>)}
-  </div>
+          choice = code;
+          try { localStorage.setItem(key, code); } catch { /* keep in memory */ }
+          window.dispatchEvent(new CustomEvent(key,{detail:code}));
+        }}>{({th:"ไทย", en:"EN", zh:"中文"})[code]}</button>)}
+  </div>;
 }

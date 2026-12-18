@@ -5,7 +5,7 @@ import Link from "next/link";
 import Languages from "./Languages";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, Utensils, Calendar, ChevronDown } from "lucide-react";
+import { Menu, X, Calendar, ChevronDown } from "lucide-react";
 import AnnouncementBanner, { AnnouncementBannerProps } from "./AnnouncementBanner";
 
 interface NavbarProps {
@@ -22,7 +22,6 @@ export default function Navbar({
   announcement,
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const headerTop = useRef<HTMLDivElement>(null);
@@ -38,7 +37,7 @@ export default function Navbar({
   useEffect(() => {
     const updateMenuHeight = () => {
       const menuTop = headerTop.current?.getBoundingClientRect().bottom ?? 0;
-      header.current?.style.setProperty("--restaurant-menu-top", `${menuTop}px`);
+      document.documentElement.style.setProperty("--restaurant-menu-top", `${menuTop}px`);
     };
     updateMenuHeight();
     const observer = new ResizeObserver(updateMenuHeight);
@@ -47,6 +46,7 @@ export default function Navbar({
     window.visualViewport?.addEventListener("resize", updateMenuHeight);
     return () => {
       observer.disconnect();
+      document.documentElement.style.removeProperty("--restaurant-menu-top");
       window.removeEventListener("resize", updateMenuHeight);
       window.visualViewport?.removeEventListener("resize", updateMenuHeight);
     };
@@ -104,30 +104,23 @@ export default function Navbar({
     };
   }, [isOpen, closeMenu]);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   const navLinks = [
     { name: "หน้าแรก", href: "/" },
     { name: "เมืองลับแล", href: "/lablae" },
     { name: "รู้จักเรา", href: "/about" },
-    { name: "เมนูอาหาร", href: "/menu" },
+    { name: btnText, href: btnLink },
     { name: "เที่ยวลับแล", href: "/travel" },
     { name: "แวะลับแล", href: "/visit" },
     { name: "ตำราลับแลง", href: "/blog" },
   ];
 
   const isActive = (href: string) => {
-    if (href === "/") return pathname === "/";
+    if (href === "/") return ["/", "/en", "/zh"].includes(pathname);
     return pathname.startsWith(href);
   };
 
   return (
-    <header ref={header} className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <header ref={header} className="site-head sticky top-0 z-50">
       <div ref={headerTop}>
         {announcement?.enabled && Boolean(announcement.text) && (
           <AnnouncementBanner
@@ -140,15 +133,11 @@ export default function Navbar({
         )}
         <nav
           aria-label="เมนูหลัก"
-          className={`w-full transition-all duration-300 ${
-            scrolled || isOpen || pathname.startsWith("/shop")
-              ? "bg-[#1a100a]/90 backdrop-blur-md shadow-lg py-3 border-b border-accent/20"
-              : "bg-transparent py-5"
-          }`}
+          className="site-navigation"
         >
           <div className="max-w-7xl mx-auto px-1 min-[360px]:px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between gap-1 h-16">
-              <div className="flex-shrink-0">
+            <div className="site-navigation-inner">
+              <div className="site-brand">
                 <Link href="/" onClick={() => closeMenu()} className="flex items-center gap-3">
                   {logoUrl && (
                     <Image
@@ -164,17 +153,17 @@ export default function Navbar({
                     />
                   )}
                   <div className="flex flex-col">
-                    <span className="font-thai font-bold text-lg sm:text-xl text-primary tracking-wide leading-none">
-                      บ้าน 100 ปี
-                    </span>
-                    <span className="font-thai text-xs md:text-[10px] text-accent tracking-widest font-medium mt-0.5">
+                    <span className="font-thai font-bold leading-tight">
                       ลำลำลับแล
+                    </span>
+                    <span className="font-thai text-accent leading-tight">
+                      บ้าน 100 ปี
                     </span>
                   </div>
                 </Link>
               </div>
 
-              <div className="flex items-center gap-1 sm:gap-3">
+              <div className="site-actions">
                 <Languages path={pathname} />
                 <div className="hidden xl:flex items-center space-x-4 whitespace-nowrap">
                   {navLinks.map((link) => (
@@ -199,14 +188,6 @@ export default function Navbar({
                   >
                     <Calendar aria-hidden="true" className="w-4 h-4 mr-1.5" />
                     จองโต๊ะ
-                  </Link>
-                  <Link
-                    href={btnLink}
-                    onClick={() => closeMenu()}
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-semibold rounded-full text-[#1c120c] bg-accent hover:bg-accent-dark transition-all duration-300 shadow-md hover:scale-102"
-                  >
-                    <Utensils aria-hidden="true" className="w-4 h-4 mr-2" />
-                    {btnText}
                   </Link>
                 </div>
 
@@ -282,14 +263,6 @@ export default function Navbar({
           >
             <Calendar aria-hidden="true" className="w-4 h-4 mr-2" />
             จองโต๊ะอาหารล่วงหน้า
-          </Link>
-          <Link
-            href={btnLink}
-            onClick={() => closeMenu(true)}
-            className="flex items-center justify-center w-full px-4 py-3 mt-2 text-center text-[#1c120c] bg-accent hover:bg-accent-dark rounded-full font-thai font-bold transition-all shadow-md focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <Utensils aria-hidden="true" className="w-4 h-4 mr-2" />
-            {btnText}
           </Link>
           <Link
             href="/shop"

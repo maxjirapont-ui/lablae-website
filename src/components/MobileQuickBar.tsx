@@ -16,7 +16,7 @@ export default function MobileQuickBar({
   const cleanPhone = phone.replace(/[^0-9]/g, "");
 
   return (
-    <aside aria-label="แถบทางลัดสำหรับมือถือ" className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] bg-[#140c07]/95 backdrop-blur-md border-t border-accent/25 shadow-[0_-8px_25px_rgba(0,0,0,0.6)]">
+    <aside aria-label="แถบทางลัดสำหรับมือถือ" className="quick-links md:hidden fixed bottom-0 left-0 right-0 z-40 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] bg-[#140c07]/95 backdrop-blur-md border-t border-accent/25 shadow-[0_-8px_25px_rgba(0,0,0,0.6)]">
       <div className="max-w-md mx-auto grid grid-cols-4 gap-1.5 font-thai">
         {/* Call Button */}
         <a

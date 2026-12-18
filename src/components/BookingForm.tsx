@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "./Languages";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackWebsiteAction } from "@/lib/website-analytics";
 import {
@@ -49,9 +50,9 @@ const initialFormData: BookingDetails = {
   notes: "",
 };
 
-function formatBookingDate(date: string) {
+function formatBookingDate(date: string, language: string) {
   if (!date) return "";
-  return new Intl.DateTimeFormat("th-TH-u-nu-latn", {
+  return new Intl.DateTimeFormat(language === "th" ? "th-TH-u-nu-latn" : language, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -61,6 +62,7 @@ function formatBookingDate(date: string) {
 }
 
 export default function BookingForm() {
+  const language = useLanguage();
   const [formData, setFormData] = useState<BookingDetails>(initialFormData);
   const [submittedDetails, setSubmittedDetails] = useState<BookingDetails | null>(null);
   const [availability, setAvailability] = useState<AvailabilityResponse | null>(null);
@@ -234,7 +236,7 @@ export default function BookingForm() {
           <dl className="mt-4 grid gap-4 text-base sm:grid-cols-2">
             <div>
               <dt className="text-sm text-cream/55">วันที่</dt>
-              <dd className="mt-1 font-semibold text-cream">{formatBookingDate(submittedDetails.date)}</dd>
+              <dd className="mt-1 font-semibold text-cream">{formatBookingDate(submittedDetails.date, language)}</dd>
             </div>
             <div>
               <dt className="text-sm text-cream/55">เวลา</dt>
@@ -242,11 +244,11 @@ export default function BookingForm() {
             </div>
             <div>
               <dt className="text-sm text-cream/55">จำนวน</dt>
-              <dd className="mt-1 font-semibold text-cream">{submittedDetails.guests} คน</dd>
+              <dd className="mt-1 font-semibold text-cream">{`${submittedDetails.guests} คน`}</dd>
             </div>
             <div>
               <dt className="text-sm text-cream/55">ชื่อผู้จอง</dt>
-              <dd className="mt-1 font-semibold text-cream">{submittedDetails.name}</dd>
+              <dd translate="no" className="mt-1 font-semibold text-cream">{submittedDetails.name}</dd>
             </div>
           </dl>
           <p className="mt-5 border-t border-white/10 pt-4 text-xs text-cream/50">
@@ -325,7 +327,7 @@ export default function BookingForm() {
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 {Array.from({ length: availability?.config.maxOnlineGuests || 20 }, (_, index) => index + 1).map((number) => (
-                  <option key={number} value={number}>{number} คน</option>
+                  <option key={number} value={number}>{`${number} คน`}</option>
                 ))}
               </select>
             </span>
@@ -393,7 +395,7 @@ export default function BookingForm() {
                 autoComplete="tel"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="095-628-3125"
+                placeholder="เบอร์ที่ให้ร้านโทรกลับ"
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-[#f5ece1] placeholder:text-[#f5ece1]/40 focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </span>
@@ -416,7 +418,7 @@ export default function BookingForm() {
         {formData.date && formData.time && (
           <div className="rounded-xl border border-accent/25 bg-accent/10 px-4 py-3 font-thai text-base leading-7 text-cream">
             <span className="text-cream/65">ข้อมูลที่เลือก: </span>
-            <strong>{formatBookingDate(formData.date)} เวลา {formData.time} น. จำนวน {formData.guests} คน</strong>
+            <strong>{formatBookingDate(formData.date, language)} · {formData.time} · {`${formData.guests} คน`}</strong>
           </div>
         )}
 

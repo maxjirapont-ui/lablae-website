@@ -179,7 +179,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
       <div aria-live="polite" aria-atomic="true" className="space-y-3">
         <div className="rounded-xl bg-[#f1e6d5] p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="font-medium">{quantity} แพ็ก · ยอดรวม</p>
+            <p className="font-medium">{`${quantity} แพ็ก`} · ยอดรวม</p>
             <p data-testid="shop-total" className="text-2xl font-bold">{money(estimate.estimatedSubtotalBaht ?? estimate.goodsBaht)} บาท</p>
           </div>
           <p className="mt-1 text-sm text-stone-700">{estimate.shippingBaseBaht === 0 ? "ส่งแช่แข็งฟรี" : estimate.shippingBaseBaht === null ? "ยังไม่รวมค่าส่ง · ร้านจะแจ้งก่อนชำระเงิน" : `รวมค่าส่งแช่แข็ง ${money(estimate.shippingBaseBaht)} บาทแล้ว`}</p>
@@ -187,8 +187,8 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
         <details className="text-sm text-stone-700">
           <summary className="cursor-pointer min-h-11 py-3 underline underline-offset-4">ดูรายละเอียดราคา</summary>
           <dl className="space-y-2 pb-2">
-            <div className="flex justify-between gap-4"><dt>ไส้อั่ว {quantity} แพ็ก</dt><dd className="shrink-0">{money(estimate.goodsBeforeDiscountBaht)} บาท</dd></div>
-            {estimate.discountBaht > 0 && <div className="flex justify-between gap-4"><dt>ส่วนลดโปร {SHOP_PROMOTION.quantity} แพ็ก{estimate.bundleCount > 1 && ` × ${estimate.bundleCount} ชุด`}</dt><dd className="shrink-0">−{money(estimate.discountBaht)} บาท</dd></div>}
+            <div className="flex justify-between gap-4"><dt>ไส้อั่ว {quantity} × {money(SHOP_PRODUCT.priceBaht)} บาท</dt><dd className="shrink-0">{money(estimate.goodsBeforeDiscountBaht)} บาท</dd></div>
+            {estimate.discountBaht > 0 && <div className="flex justify-between gap-4"><dt>ส่วนลดชุด {SHOP_PROMOTION.quantity} แพ็ก{estimate.bundleCount > 1 && ` × ${estimate.bundleCount} ชุด`}</dt><dd className="shrink-0">−{money(estimate.discountBaht)} บาท</dd></div>}
             <div className="flex justify-between gap-4"><dt>ค่าส่งแช่แข็ง</dt><dd className="shrink-0">{estimate.shippingBaseBaht === 0 ? "ส่งฟรี" : estimate.shippingBaseBaht === null ? "รอร้านยืนยัน" : `${money(estimate.shippingBaseBaht)} บาท`}</dd></div>
           </dl>
         </details>
@@ -220,12 +220,12 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
       <div className="grid items-start gap-6 md:grid-cols-[1fr_1.1fr] lg:gap-10">
         <section aria-label="รายละเอียดไส้อั่ว" className="space-y-4 md:sticky md:top-24">
           <div className="rounded-2xl border border-accent/40 bg-[#f1e6d5] p-5 text-[#482a18] sm:p-6">
-            <p className="text-lg font-bold">โปร {SHOP_PROMOTION.quantity} แพ็ก</p>
+            <p className="text-lg font-bold">ชุด {SHOP_PROMOTION.quantity} แพ็ก</p>
             <p className="mt-1 text-5xl font-bold leading-tight tracking-tight sm:text-6xl">{money(SHOP_PROMOTION.priceBaht)} <span className="text-2xl font-medium">บาท</span></p>
             <p className="mt-2 inline-flex rounded-full bg-[#653c20] px-4 py-1.5 text-lg font-bold text-white">ส่งฟรี</p>
-            <p className="mt-3 text-base">แพ็กละ {money(SHOP_PRODUCT.priceBaht)} บาท</p>
+            <p className="mt-3 text-base">เฉลี่ยแพ็กละ {money(SHOP_PROMOTION.priceBaht / SHOP_PROMOTION.quantity)} บาท</p>
           </div>
-          <button type="button" onClick={choosePromotion} disabled={!hydrated || !draftReady || locked} className={`${buttonClass} inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent px-5 py-3 font-bold text-[#261810] hover:bg-accent/85`}>เลือกชุด {SHOP_PROMOTION.quantity} แพ็ก<ArrowRight size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={choosePromotion} disabled={!hydrated || !draftReady || locked} className={`${buttonClass} inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent px-5 py-3 font-bold text-[#261810] hover:bg-accent/85`}>{`เลือก ${SHOP_PROMOTION.quantity} แพ็ก`}<ArrowRight size={18} aria-hidden="true" /></button>
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#f1e6d5]">
             {imageFailed ? <div className="flex h-full items-center justify-center text-stone-700">ไส้อั่วลำลำลับแล · 500 กรัม</div> : (
               <Image src={SHOP_PRODUCT.image} alt={SHOP_PRODUCT.imageAlt} fill sizes="(min-width: 1280px) 489px, (min-width: 768px) 45vw, calc(100vw - 32px)" className="object-contain" loading="eager" onError={() => setImageFailed(true)} />

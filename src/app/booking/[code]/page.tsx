@@ -4,7 +4,7 @@ import { CalendarDays, CheckCircle2, Clock, Phone, Users, XCircle } from "lucide
 import { getDb } from "@/lib/db";
 import { getSetting } from "@/lib/data";
 import type { ReservationRecord } from "@/lib/reservations";
-import BookingStatusRefresh from "@/components/BookingStatusRefresh";
+import BookingStatusRefresh, { BookingDate } from "@/components/BookingStatusRefresh";
 
 export const revalidate = 0;
 
@@ -50,12 +50,9 @@ export default async function BookingStatusPage({ params }: { params: Promise<{ 
   if (!reservation) notFound();
   const phone = (await getSetting("phone")) || "095-628-3125";
   const status = statusDetails(reservation.status);
-  const dateLabel = new Intl.DateTimeFormat("th-TH-u-nu-latn", {
-    day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Bangkok",
-  }).format(new Date(`${reservation.date}T12:00:00+07:00`));
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-12 sm:py-20 font-thai">
+    <div className="max-w-2xl mx-auto px-4 py-12 sm:py-20 font-thai">
       <div className="rounded-3xl border border-stone-300 bg-white text-stone-900 shadow-xl overflow-hidden">
         <div className={`flex items-start gap-4 p-6 sm:p-8 border-b ${status.color}`}>
           {status.icon}
@@ -74,7 +71,7 @@ export default async function BookingStatusPage({ params }: { params: Promise<{ 
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="flex items-center gap-3 rounded-2xl bg-stone-100 p-4">
               <CalendarDays className="w-5 h-5 shrink-0 text-stone-600" aria-hidden="true" />
-              <div><p className="text-sm text-stone-600">วันที่</p><p className="font-bold text-stone-900">{dateLabel}</p></div>
+              <div><p className="text-sm text-stone-600">วันที่</p><p className="font-bold text-stone-900"><BookingDate date={reservation.date}/></p></div>
             </div>
             <div className="flex items-center gap-3 rounded-2xl bg-stone-100 p-4">
               <Clock className="w-5 h-5 text-stone-600" aria-hidden="true" />
@@ -82,7 +79,7 @@ export default async function BookingStatusPage({ params }: { params: Promise<{ 
             </div>
             <div className="flex items-center gap-3 rounded-2xl bg-stone-100 p-4">
               <Users className="w-5 h-5 text-stone-600" aria-hidden="true" />
-              <div><p className="text-sm text-stone-600">จำนวน</p><p className="font-bold text-stone-900">{reservation.guests} คน</p></div>
+              <div><p className="text-sm text-stone-600">จำนวน</p><p className="font-bold text-stone-900">{String(reservation.guests) + " คน"}</p></div>
             </div>
             <div className="flex items-center gap-3 rounded-2xl bg-stone-100 p-4">
               <Clock className="w-5 h-5 text-stone-600" aria-hidden="true" />
@@ -113,6 +110,6 @@ export default async function BookingStatusPage({ params }: { params: Promise<{ 
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

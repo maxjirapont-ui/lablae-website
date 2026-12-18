@@ -55,7 +55,7 @@ export const dishNames: Record<string, [string, string]> = {
   "ส้มโซดา": ["Orange soda","橙味苏打"],
   "แดงโซดามะนาว": ["Red syrup and lime soda","红糖浆青柠苏打"],
   "โซดามะนาว": ["Lime soda","青柠苏打"],
-  "ขันโตกบ้าน 100 ปี": ["House khantoke for two · pork curry, sausage, dips and sticky rice","双人泰北圆盘套餐 · 猪肉咖喱、香肠、蘸酱和糯米饭"],
-  "ชุดขันโตก ชุดใหญ่": ["Family khantoke · beef stew, pork curry, fried chicken and six portions of sticky rice","家庭圆盘套餐 · 炖牛肉、猪肉咖喱、炸鸡和六份糯米饭"],
-  "โตกเล็ก": ["Small khantoke for 1–2 · pork larb, sausage, dips and sticky rice","小份圆盘套餐（1至2人）· 猪肉末、香肠、蘸酱和糯米饭"],
+  "ขันโตกบ้าน 100 ปี": ["House khantoke for two","双人泰北圆盘套餐"],
+  "ชุดขันโตก ชุดใหญ่": ["Family khantoke","家庭圆盘套餐"],
+  "โตกเล็ก": ["Small khantoke for 1–2","小份圆盘套餐（1至2人）"],
 };

@@ -14,7 +14,8 @@ export const metadata = pageMetadata(
   "/menu",
 );
 
-export default async function MenuPage() {
+export default async function MenuPage({searchParams}: {searchParams: Promise<{category?: string}>}) {
+  const {category} = await searchParams;
   const menuItems = await getMenuItems();
 
   const showHeader = (await getSetting("menu_page_header_show")) !== "0"; // default true
@@ -58,7 +59,8 @@ export default async function MenuPage() {
       )}
 
       {/* Interactive Menu List with Filtering */}
-      <MenuList 
+      <MenuList
+        key={category || "ทั้งหมด"}
         initialItems={menuItems} 
         layoutStyle={layoutStyle} 
         showSearch={true} 

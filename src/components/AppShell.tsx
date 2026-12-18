@@ -15,7 +15,6 @@ interface AppShellProps {
   navbar: ComponentProps<typeof Navbar>;
   phone: string;
   googleMapsUrl: string;
-  hasAnnouncement: boolean;
 }
 
 export default function AppShell({
@@ -24,7 +23,6 @@ export default function AppShell({
   navbar,
   phone,
   googleMapsUrl,
-  hasAnnouncement,
 }: AppShellProps) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
@@ -50,7 +48,7 @@ export default function AppShell({
     <div className="public-site restaurant-site contents">
       <Navbar {...navbar} />
       <Localize />
-      <main className={`flex-grow ${hasAnnouncement ? "pt-32" : "pt-24"} pb-16 md:pb-0`}>
+      <main className="flex-grow pb-16 md:pb-0">
         {children}
       </main>
       {footer}

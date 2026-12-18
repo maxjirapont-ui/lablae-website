@@ -95,7 +95,7 @@ export default async function LablaePage() {
   };
 
   return (
-    <main className="font-thai">
+    <div className="font-thai">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageSchema) }}
@@ -312,6 +312,6 @@ export default async function LablaePage() {
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

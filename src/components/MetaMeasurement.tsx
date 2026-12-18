@@ -89,8 +89,8 @@ export default function MetaMeasurement({ pixelId }: { pixelId: string }) {
   }, [pixelId, consent, path, publicPage]);
 
   if (!pixelId || !publicPage || consent === 'server') return null;
-  if (consent !== 'unset') return <button type="button" onClick={() => choose(consent === 'yes' ? 'no' : 'yes')} className="fixed bottom-20 left-3 z-40 rounded bg-stone-900 px-3 py-2 text-xs text-white">{consent === 'yes' ? 'ปิดการวัดผลโฆษณา' : 'อนุญาตการวัดผลโฆษณา'}</button>;
-  return <section aria-label="การวัดผลโฆษณา" className="fixed bottom-20 left-3 right-3 z-50 mx-auto max-w-xl rounded-xl border border-stone-600 bg-stone-950 p-4 text-sm text-white shadow-xl">
+  if (consent !== 'unset') return <button type="button" onClick={() => choose(consent === 'yes' ? 'no' : 'yes')} className="mx-auto mb-24 mt-3 min-h-11 px-3 py-2 text-sm text-white underline md:mb-4">{consent === 'yes' ? 'ปิดการวัดผลโฆษณา' : 'อนุญาตการวัดผลโฆษณา'}</button>;
+  return <section aria-label="การวัดผลโฆษณา" className="mx-auto mb-24 md:mb-4 max-w-xl rounded-xl border border-stone-600 bg-stone-950 p-4 text-sm text-white shadow-xl">
     <p>อนุญาตให้ส่งข้อมูลการดูหน้าเว็บ การกดปุ่ม และการส่งคำขอจองให้ Meta เพื่อวัดผลและปรับโฆษณาบน Facebook/Instagram ไหมครับ? Meta อาจใช้คุกกี้และข้อมูลเบราว์เซอร์เพื่อจับคู่กิจกรรมกับบัญชีของคุณ เราไม่ส่งชื่อ เบอร์โทร หรือข้อความที่กรอกในแบบฟอร์ม คุณเปลี่ยนใจได้ทุกเมื่อ และใช้เว็บหรือจองโต๊ะได้ตามปกติหากไม่อนุญาต</p>
     <p className="mt-2"><a className="underline" href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noreferrer">นโยบายความเป็นส่วนตัวของ Meta</a></p>
     <div className="mt-3 flex gap-3"><button type="button" className="rounded border px-4 py-2" onClick={() => choose('no')}>ไม่อนุญาต</button><button type="button" className="rounded border px-4 py-2" onClick={() => choose('yes')}>อนุญาต</button></div>

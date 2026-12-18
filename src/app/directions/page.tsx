@@ -29,7 +29,7 @@ export default async function DirectionsPage() {
   const phoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <section className="overflow-hidden rounded-3xl border border-accent/25 bg-[#241710] shadow-2xl">
         <div className="p-6 sm:p-8">
           <div className="mb-5 flex items-start gap-3">
@@ -100,7 +100,8 @@ export default async function DirectionsPage() {
           </a>
         </div>
       </section>
+      <p className="leading-8">มีที่จอดรถที่ร้าน <a className="underline text-accent" href="https://www.facebook.com/reel/1149917793384285/" target="_blank" rel="noopener noreferrer">ดูคลิปทางเข้าจากซุ้มประตูเมืองลับแล</a></p>
       <VisitQuestions kind="directions" />
-    </main>
+    </div>
   );
 }

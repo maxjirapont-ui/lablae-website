@@ -1,6 +1,7 @@
 "use client";
 import {useEffect} from "react";
 import {readLanguage} from "./Languages";
+import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
@@ -50,17 +51,27 @@ export default function Localize(){
     const value=n.nodeValue||"";
     const prev=originals.get(n);
     const source=prev?.shown===value?prev.source:value;
-    if(!/[ก-๙]/.test(source))return;
+    if(!/[ก-๛]/.test(source))return;
     const key=source.trim().replace(/\s+/g," ");
-    const translated=dict[key]??key.replace(/(\d[\d,.]*)\s*(บาท|คน|นาที|น\.)/g,(_,num,unit)=>num+" "+(dict[unit]??unit));
+    const packs = /^(\d+) แพ็ก$/.exec(key);
+    const guests = /^(\d+) คน$/.exec(key);
+    const shipping = /^รวมค่าส่งแช่แข็ง ([\d,]+) บาทแล้ว$/.exec(key);
+    const items = /^(\d+) รายการ$/.exec(key);
+    const count = packs || guests;
+    const unit = packs ? "pack" : "guest";
+    const dynamic = items ? items[1] + (lang === "zh" ? " 项" : items[1] === "1" ? " item" : " items")
+      : count ? count[1] + (lang === "zh" ? (packs ? "包" : "人") : " " + unit + (count[1] === "1" ? "" : "s"))
+      : shipping ? (lang === "zh" ? "已含冷冻运费 " + shipping[1] + " 泰铢" : "Includes ฿" + shipping[1] + " frozen delivery")
+      : undefined;
+    const translated=dynamic??dict[key]??key.replace(/(\d[\d,.]*)\s*(บาท|คน|นาที|น\.)/g,(_,num,unit)=>num+" "+(dict[unit]??unit));
     const shown=lang==="th"?source:source.replace(source.trim(),()=>translated);
     originals.set(n,{source,shown});
     if(value!==shown)n.nodeValue=shown;
   }
   function scan(n:Node){
     const el=n instanceof Element?n:n.parentElement;
-    if(!el||el.closest('script,style,textarea,[translate="no"],[contenteditable]'))return;
-    if(n instanceof Text){apply(n);return}
+    if(!el||el.closest('script,style,[translate="no"],[contenteditable]'))return;
+    if(n instanceof Text){if(!el.closest("textarea"))apply(n);return}
     for(const attr of ["title","placeholder","aria-label","alt"]){
       const a=el.getAttributeNode(attr);if(a)apply(a);
     }
@@ -71,7 +82,7 @@ export default function Localize(){
     const data=code==="en"?(await import("@/lib/en.json")).default:code==="zh"?(await import("@/lib/zh-CN.json")).default:{};
     if(!active||version!==v)return;
     lang=code;dict={...data};
-    if(code!=="th")for(const [key,pair] of Object.entries({...labels,...dishNames}))dict[key]=pair[code==="en"?0:1];
+    if(code!=="th")for(const [key,pair] of Object.entries({...labels,...dishNames,...translatedDescriptions}))dict[key]=pair[code==="en"?0:1];
     document.documentElement.lang=code==="zh"?"zh-Hans":code;
     observer.disconnect();
     scan(document.body);
@@ -81,7 +92,6 @@ export default function Localize(){
   const entry=location.pathname.slice(1);
   try{if(entry==="en"||entry==="zh"){
     if(!localStorage.getItem("restaurant-language"))localStorage.setItem("restaurant-language",entry);
-    
   }
   }catch{}
   void change(readLanguage());

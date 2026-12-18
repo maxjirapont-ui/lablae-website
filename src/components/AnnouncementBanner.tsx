@@ -61,7 +61,7 @@ export default function AnnouncementBanner({
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="p-1 rounded-full text-cream/60 hover:text-cream hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+          className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-cream/60 hover:text-cream hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
           title="ปิดประกาศนี้"
           aria-label="ปิดประกาศ"
         >

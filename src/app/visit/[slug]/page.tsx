@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getSetting } from "@/lib/data";
+import {menuDescription, menuPrice} from "@/lib/menu-display";
+import { getMenuItems, getSetting } from "@/lib/data";
 import { pageMetadata, serializeJsonLd, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { getVisitArticle, visitArticles } from "@/lib/visit-articles";
 
@@ -21,7 +22,8 @@ export async function generateMetadata({ params }: Props) {
 export default async function VisitArticlePage({ params }: Props) {
   const article = getVisitArticle((await params).slug);
   if (!article) notFound();
-  const image = article.image || await getSetting("home_about_image");
+  const set = article.slug === "khantoke-for-two" ? (await getMenuItems()).find(item => item.name.trim() === "ขันโตกบ้าน 100 ปี") : undefined;
+  const image = set?.image_url || article.image || await getSetting("home_about_image");
   const url = `${SITE_URL}/visit/${article.slug}`;
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-thai">
@@ -41,6 +43,7 @@ export default async function VisitArticlePage({ params }: Props) {
           <h1 className="text-3xl sm:text-4xl font-bold text-primary leading-relaxed">{article.title}</h1>
           <p className="text-lg text-primary/75 leading-relaxed">{article.excerpt}</p>
         </header>
+        {set && <section className="mb-6 space-y-2"><h2 className="text-xl text-accent font-bold">{set.name} · {set.available ? menuPrice(set.price) : "หมดชั่วคราว"}</h2><p>{menuDescription(set.description || "")}</p></section>}
         {image && <img src={image} alt={article.imageAlt} className="w-full h-auto rounded-2xl mb-8" decoding="async" />}
         <div className="space-y-8">
           {article.sections.map((section) => <section key={section.heading} className="space-y-3">

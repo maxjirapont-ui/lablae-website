@@ -74,7 +74,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
-  return NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-public-entry", rawPath);
+  return NextResponse.next({request:{headers:requestHeaders}});
 }
 
 export const config = {

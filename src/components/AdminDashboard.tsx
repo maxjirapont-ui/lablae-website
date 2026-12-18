@@ -1,5 +1,6 @@
 "use client";
 
+import { needsTranslation } from "@/lib/menu-translations";
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { MenuItem, Article } from "@/lib/data";
@@ -3631,6 +3632,7 @@ export default function AdminDashboard({
                                 <span className="px-2 py-0.5 rounded-full bg-accent/15 text-accent text-[10px] border border-accent/25">
                                   {menu.category}
                                 </span>
+                                {needsTranslation(menu) && <span className="text-xs text-amber-300">รอตรวจชื่อหรือคำบรรยายอังกฤษและจีน</span>}
                               </div>
                               <div className="flex items-center gap-3 mt-1 text-xs">
                                 <span className="font-bold text-accent">฿{menu.price}</span>

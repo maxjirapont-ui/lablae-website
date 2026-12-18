@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sarabun } from "next/font/google";
+import { headers } from "next/headers";
+import { Inter, Sarabun, Noto_Serif_Thai } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import AppShell from "@/components/AppShell";
@@ -19,6 +20,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
+const display = Noto_Serif_Thai({variable:"--font-display", subsets:["thai"], weight:"600", preload:false});
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -124,6 +126,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const entry = (await headers()).get("x-public-entry");
+  const lang = entry === "/zh" ? "zh-Hans" : entry === "/en" ? "en" : "th";
   // Fetch Theme Customizations from SQLite
   const primaryColor = (await getSetting("theme_primary_color")) || "#f7eee3";
   const accentColor = (await getSetting("theme_accent")) || "#d4a373";
@@ -146,8 +150,8 @@ export default async function RootLayout({
   const navbarBtnLink = (await getSetting("navbar_btn_link")) || "/menu";
 
   // Announcement Banner settings
-  const announcementEnabled = (await getSetting("announcement_enabled")) === "1";
   const announcementText = (await getSetting("announcement_text")) || "";
+  const announcementEnabled = (await getSetting("announcement_enabled")) === "1" && announcementText.trim() !== "ยินดีต้อนรับสู่บ้าน 100 ปี ลำลำลับแล เปิดทุกวัน 10.00-20.00 ทุกวันครับ";
   const announcementLink = (await getSetting("announcement_link")) || "";
   const announcementLinkText = (await getSetting("announcement_link_text")) || "อ่านเพิ่มเติม";
   const announcementBadge = (await getSetting("announcement_badge")) || "ประกาศจากทางร้าน";
@@ -199,8 +203,8 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="th"
-      className={`${inter.variable} ${sarabun.variable} h-full antialiased`}
+      lang={lang}
+      className={`${display.variable} ${inter.variable} ${sarabun.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -227,7 +231,6 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-warm-bg text-[#f5ece1] overflow-x-hidden">
         {process.env.WEBSITE_ANALYTICS_ENABLED !== "0" && <WebsiteAnalytics />}
-        {process.env.META_MEASUREMENT_ENABLED === "1" && <MetaMeasurement pixelId={validMetaPixelId(process.env.META_PIXEL_ID)} />}
         <AppShell
           navbar={{
             logoUrl: brandLogo,
@@ -243,11 +246,11 @@ export default async function RootLayout({
           }}
           phone={phone}
           googleMapsUrl={googleMapsUrl}
-          hasAnnouncement={announcementEnabled && Boolean(announcementText)}
           footer={<Footer />}
         >
           {children}
         </AppShell>
+        {process.env.META_MEASUREMENT_ENABLED === "1" && <MetaMeasurement pixelId={validMetaPixelId(process.env.META_PIXEL_ID)} />}
       </body>
     </html>
   );

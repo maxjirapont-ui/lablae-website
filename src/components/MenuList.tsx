@@ -1,4 +1,5 @@
  "use client";
+import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
@@ -23,7 +24,7 @@ export default function MenuList({
   const searchParams = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState<string>(() => {
     const category = searchParams.get("category");
-    return category || (initialItems.some(item => item.is_recommended) ? "เมนูแนะนำ" : "ทั้งหมด");
+    return category || "ทั้งหมด";
   });
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -85,7 +86,7 @@ export default function MenuList({
     return orderedItems.filter((item) => {
       const matchesSearch =
         [item.name,...(dishNames[item.name.trim()]||[])].join(' ').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase()));
+        (item.description && [item.description, ...(translatedDescriptions[menuDescription(item.description).trim()] || [])].join(" ").toLowerCase().includes(searchQuery.trim().toLowerCase()));
 
       if (!matchesSearch) return false;
 
@@ -114,7 +115,7 @@ export default function MenuList({
     orderedItems.forEach((item) => {
       const matchesSearch =
         [item.name,...(dishNames[item.name.trim()]||[])].join(' ').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase()));
+        (item.description && [item.description, ...(translatedDescriptions[menuDescription(item.description).trim()] || [])].join(" ").toLowerCase().includes(searchQuery.trim().toLowerCase()));
 
       if (matchesSearch) {
         const itemGroup = getGroupForCategory(item.category);
@@ -139,7 +140,7 @@ export default function MenuList({
     return (
       <div
         key={item.id}
-        className="flex flex-col overflow-hidden rounded-2xl bg-[#241710] border border-accent/20 hover:border-accent/45 shadow-xs hover:shadow-md transition-all font-thai group"
+        className="menu-row flex flex-col overflow-hidden rounded-2xl bg-[#241710] border border-accent/20 hover:border-accent/45 shadow-xs hover:shadow-md transition-all font-thai group"
       >
         {item.image_url && item.image_url.trim() !== "" ? (
           <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 border-b border-accent/20 bg-[#1a100a]">
@@ -199,7 +200,7 @@ export default function MenuList({
   };
 
   return (
-    <div className="space-y-4 font-thai">
+    <div className="menu-results space-y-4 font-thai">
       {/* Search & Category Filter Controls */}
       {showSearch && (
         <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-[#261810] p-4 border border-accent/20 rounded-2xl">
@@ -221,7 +222,8 @@ export default function MenuList({
           {/* Info */}
           <div className="flex items-center text-xs text-[#f5ece1]/70 gap-1.5 self-end md:self-auto">
             <Info className="w-3.5 h-3.5 text-accent" />
-            <span role="status">พบ {filteredItems.length} รายการ</span>
+            <span role="status">{String(filteredItems.length) + " รายการ"}</span>
+            {(searchQuery || selectedCategory !== "ทั้งหมด") && <button type="button" className="min-h-11 text-accent underline" onClick={() => { setSearchQuery(""); setSelectedCategory("ทั้งหมด"); }}>ดูทั้งหมด ({initialItems.length})</button>}
           </div>
         </div>
       )}
