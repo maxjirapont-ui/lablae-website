@@ -5,6 +5,21 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "ดูขันโตก":["See the khantoke","查看双人套餐"], "๑":["1","1"], "๒":["2","2"], "๓":["3","3"],
+ "สารคดี":["Photo essay","影像故事"], "บันทึกจากบ้าน 100 ปี":["Notes from the 100-Year House","百年木屋手记"],
+ "บ้านของตาเงินกับยายจัน":["Grandpa Ngern and Grandma Chan’s House","外公外婆的家"],
+ "อาหารล้านนาผสมสุโขทัย ใต้ถุนบ้านไม้ร้อยปี":["Lanna and Sukhothai cooking beneath our century-old wooden house","在百年木屋楼下，品尝兰纳与素可泰的家常菜"],
+ "บ้านไม้ของครอบครัวเรา หลังวัดป่ายาง":["Our wooden house behind Wat Pa Yang","芭央寺后面的木屋，我们一家人的家"],
+ "ตอนเด็ก ๆ พวกเรากินข้าวที่ตาเงินกับยายจันทำแทบทุกวัน":["When we were children, Grandpa Ngern and Grandma Chan cooked for us almost every day.","小时候，我们几乎每天都吃外公外婆做的饭。"],
+ "พอตากับยายไม่อยู่ บ้านก็เงียบลง พวกเราเลยช่วยกันซ่อมบ้าน แล้วเปิดใต้ถุนเป็นร้านอาหาร":["After they passed away, the house fell quiet. We repaired it together and opened a restaurant on the ground floor.","外公外婆去世后，家里安静了下来。我们一起修缮了木屋，在楼下开了这家餐馆。"],
+ "เตรียมกับข้าวในครัว":["Preparing a meal in our kitchen","在厨房准备饭菜"],
+ "ลูกสาวของตากับยาย":["Their daughters","外公外婆的女儿"],
+ "ทุกวันนี้ป้าชุมกับป้าชิดเป็นคนทำกับข้าวให้พวกเรากิน ป้าทั้งสองยังตำพริกแกงเองทุกวัน":["Today our aunts Chum and Chid, Ngern and Chan’s daughters, do the cooking. They still pound the curry paste by hand every day.","如今掌勺的是外公外婆的两个女儿，琼姨和吉姨。她们每天都亲手捣咖喱酱。"],
+ "อ่านเรื่องครอบครัวเรา":["Read our family story","读读我们家的故事"],
+ "กินข้าวด้วยกันที่ใต้ถุนบ้าน":["A shared meal beneath the house","在木屋楼下一起吃饭"],
+ "มากันสองคน สั่งขันโตกชุดเดียวก็พอครับ มีแกงฮังเล ไส้อั่ว สามชั้นทอด ลาบหมู แล้วก็ข้าวเหนียวไว้จิ้มกับน้ำพริกหนุ่มและน้ำพริกอ่อง":["One khantoke serves two. Share hang lay curry, sai ua sausage, fried pork belly and pork larb, with sticky rice to dip in green chilli and tomato-pork relishes.","两个人点一份圆盘套餐就够了。有杭莱咖喱、北泰香肠、炸五花肉和猪肉末拌香草，还有糯米饭，可以蘸青辣椒酱和番茄肉末酱吃。"],
+ "เราเขียนเรื่องคนในบ้าน วิธีทำกับข้าว และเรื่องเมืองลับแลไว้ให้อ่านกันครับ":["We’ve written about our family, the way we cook and life in Laplae.","这里写着家人的故事、家常菜的做法和拉普莱的日常。"],
+ "อ่านเรื่องจากลับแล":["Read the stories","阅读拉普莱的故事"],
  "หน้าบ้าน":["At the door","正门"], "สำรับของบ้าน":["At our table","家里的菜"],
  "สำหรับ 2 คน":["For two","双人份"], "ดูรายละเอียดขันโตก":["Explore the set","查看套餐详情"],
  "พริกย่างบนเตา":["Chillies roasting over coals","炭火上烤的辣椒"],
