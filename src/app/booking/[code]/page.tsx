@@ -93,7 +93,7 @@ export default async function BookingStatusPage({ params }: { params: Promise<{ 
           {reservation.notes && (
             <div className="rounded-2xl border border-stone-300 p-4">
               <p className="text-sm text-stone-600">หมายเหตุ</p>
-              <p className="mt-1 text-base text-stone-900 whitespace-pre-wrap">{reservation.notes}</p>
+              <p translate="no" className="mt-1 text-base text-stone-900 whitespace-pre-wrap">{reservation.notes}</p>
             </div>
           )}
 

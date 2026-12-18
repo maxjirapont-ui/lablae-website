@@ -27,7 +27,7 @@ export default async function OrderPage({params}: {params:Promise<{token:string}
     <div className="space-y-2">
       <p>ยอดที่ต้องโอน</p>
       <p className="text-4xl font-bold">{total} บาท</p>
-      {paymentQr ? <p className="break-words">ผู้รับเงิน: <span className="font-bold">{paymentQr.recipient}</span></p> : <p className="whitespace-pre-wrap break-words text-lg">{order.payment_instructions}</p>}
+      {paymentQr ? <p className="break-words">ผู้รับเงิน: <span translate="no" className="font-bold">{paymentQr.recipient}</span></p> : <p className="whitespace-pre-wrap break-words text-lg">{order.payment_instructions}</p>}
     </div>
     {paymentQr && <>
       <div className="mx-auto w-full max-w-[17rem]">
@@ -85,7 +85,7 @@ export default async function OrderPage({params}: {params:Promise<{token:string}
       <p>ค่าสินค้า {order.goods_baht.toLocaleString("th-TH")} บาท · {order.shipping_baht === 0 ? "ส่งฟรี" : `ค่าจัดส่ง ${order.shipping_baht === null ? "รอร้านยืนยัน" : `${order.shipping_baht} บาท`}`}</p>
       {order.shipping_baht !== null && <p className="text-2xl font-bold text-accent">ยอดรวม {total} บาท</p>}
       </section>
-      <section className="space-y-2"><h2 className="font-bold text-xl">ส่งถึง</h2><p>{address.name} · {address.phone}</p><p className="whitespace-pre-wrap break-words">{address.address}<br/>{address.subdistrict} · {address.district}<br/>{address.province} {address.postcode}</p>{address.note && <p className="break-words">หมายเหตุ: {address.note}</p>}</section>
+      <section className="space-y-2"><h2 className="font-bold text-xl">ส่งถึง</h2><p translate="no">{address.name} · {address.phone}</p><p translate="no" className="whitespace-pre-wrap break-words">{address.address}<br/>{address.subdistrict} · {address.district}<br/>{address.province} {address.postcode}</p>{address.note && <p className="break-words">หมายเหตุ: <span translate="no">{address.note}</span></p>}</section>
       </div>
     </details>
     <div className="space-y-3">

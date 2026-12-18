@@ -1,10 +1,19 @@
-export default function Languages({path}:{path:string}) {
-  const section = path === "/menu" ? "#menu" : path === "/directions" ? "#visit" : "";
-  return <div aria-label="Language" role="group" className="flex items-center text-sm rounded-full border border-accent/50">
-    {([["/","ไทย","th"],["/en","EN","en"],["/zh","中文","zh-Hans"]] as const).map(([url,label,lang])=>{
-      const current = url === "/" ? !["/en","/zh"].includes(path) : path === url;
-      return <a key={url} href={current ? path : url+section} lang={lang} hrefLang={lang} aria-current={current?"true":undefined}
-        className={"px-2 py-2 rounded-full whitespace-nowrap "+(current?"bg-accent text-wood-dark":"text-cream hover:underline")}>{label}</a>
-    })}
+"use client";
+import {useEffect,useState} from "react";
+export function readLanguage(){
+  try {return localStorage.getItem("restaurant-language") || "th"} catch {return "th"}
+}
+export default function Languages({path}:{path:string}){
+  const [language,setLanguage]=useState("th");
+  useEffect(()=>{try{setLanguage(localStorage.getItem("restaurant-language")?readLanguage():path==="/en"||path==="/zh"?path.slice(1):"th")}catch{}},[path]);
+  return <div translate="no" role="group" aria-label="Language" className="flex items-center rounded-full border border-accent/50 text-sm">
+    {Object.entries({th:"ไทย",en:"EN",zh:"中文"}).map(([code,label])=>
+      <button type="button" key={code} lang={code} aria-pressed={language===code}
+        className={"rounded-full px-2 py-2 whitespace-nowrap "+(language===code?"bg-accent text-wood-dark":"text-cream hover:underline")}
+        onClick={()=>{
+          try{localStorage.setItem("restaurant-language",code)}catch{}
+          setLanguage(code);
+          window.dispatchEvent(new CustomEvent("restaurant-language",{detail:code}));
+        }}>{label}</button>)}
   </div>
 }

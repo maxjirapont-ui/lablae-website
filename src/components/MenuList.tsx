@@ -1,4 +1,5 @@
-"use client";
+ "use client";
+import {dishNames} from "@/lib/dishNames";
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -83,7 +84,7 @@ export default function MenuList({
   const filteredItems = useMemo(() => {
     return orderedItems.filter((item) => {
       const matchesSearch =
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        [item.name,...(dishNames[item.name.trim()]||[])].join(' ').toLowerCase().includes(searchQuery.toLowerCase()) ||
         (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase()));
 
       if (!matchesSearch) return false;
@@ -112,7 +113,7 @@ export default function MenuList({
 
     orderedItems.forEach((item) => {
       const matchesSearch =
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        [item.name,...(dishNames[item.name.trim()]||[])].join(' ').toLowerCase().includes(searchQuery.toLowerCase()) ||
         (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase()));
 
       if (matchesSearch) {

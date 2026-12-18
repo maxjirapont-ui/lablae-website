@@ -1,0 +1,80 @@
+"use client";
+import {useEffect} from "react";
+import {readLanguage} from "./Languages";
+import {dishNames} from "@/lib/dishNames";
+
+const labels:Record<string,string[]> = {
+ "ประกาศสำคัญ":["Notice","公告"],
+ "กับข้าวของตาเงินยายจัน ใต้ถุนเรือนไม้ไร้ตะปู":["Grandpa Ngern and Grandma Chan’s cooking, served beneath a wooden house built without nails","在不用铁钉搭建的木屋下，品尝外公外婆传下来的家常菜"],
+ "อาหารพื้นเมืองลับแลดั้งเดิม ล้านนาผสมสุโขทัย พริกแกงทำเองผักสมุนไพรปลูกเองโดยลูกหลานและคนในชุมชน":["Laplae cooking brings together Lanna and Sukhothai flavours. We make our curry pastes by hand and grow vegetables and herbs with our neighbours.","拉普莱家常菜融合兰纳与素可泰风味。我们自制咖喱酱，和邻里一起种植蔬菜与香草。"],
+ "ดูเมนูอาหารทั้งหมด":["See the full menu","查看完整菜单"],"รู้จักบ้านและเรื่องเล่าลับแล":["Our house and Laplae stories","老屋与拉普莱的故事"],
+ "บ้าน 100 ปี ลำลำลับแลอยู่ในอำเภอลับแล จังหวัดอุตรดิตถ์ เสิร์ฟอาหารล้านนาผสมสุโขทัย ทั้งสำรับขันโตกและกับข้าวของครอบครัว ใต้ถุนบ้านไม้ที่เรายังดูแลกันอยู่":["At Lum Lum Laplae in Uttaradit, we serve khantoke sharing sets and family dishes beneath our century-old wooden house.","我们在程逸府拉普莱县的百年木屋下供应泰北圆盘套餐和家常菜。"],
+ "แดชบอร์ดหลังบ้าน":["Staff login","员工登录"],"จองโต๊ะล่วงหน้าได้ที่นี่":["Book a table","预订餐桌"],
+ "ดูเมนูอาหาร":["View menu","查看菜单"],"ยินดีต้อนรับสู่บ้าน 100 ปี ลำลำลับแล แนะนำจองโต๊ะและสั่งอาหารล่วงหน้าช่วงวันหยุดครับ":["Please reserve ahead on holidays.","节假日建议提前订位和点菜。"],
+ "บ้าน 100 ปี ลำลำลับแล":["Lum Lum Laplae · 100-Year House","百年木屋 · Lum Lum Laplae"],
+ "บ้าน 100 ปี":["100-Year House","百年木屋"],"ลำลำลับแล":["Lum Lum Laplae","Lum Lum Laplae"],
+ "เมืองลับแล":["Laplae","拉普莱"],"เที่ยวลับแล":["Explore","景点"],"แวะลับแล":["Visit","到访指南"],
+ "รู้จักเรา":["Our story","关于我们"],"ตำราลับแลง":["Stories","家乡故事"],"หน้าแรก":["Home","首页"],
+ "เมนูอาหาร":["Menu","菜单"],"จองโต๊ะ":["Book","订位"],"โทรจอง":["Call","致电"],
+ "นำทาง":["Map","导航"],"สั่งไส้อั่ว":["Shop","网购"],"เพิ่มเติม":["More","更多"],
+ "เปิดทุกวัน 10.00 - 20.00 น.":["Open daily 10:00–20:00","每日营业 10:00–20:00"],
+ "ยินดีต้อนรับสู่บ้าน 100 ปี ลำลำลับแล เปิดทุกวัน 10.00-20.00 ทุกวันครับ":["Welcome to Lum Lum Laplae · Open daily 10:00–20:00","欢迎光临百年木屋 · 每日营业 10:00–20:00"],
+ "คน":["guests","人"],"บาท":["THB","泰铢"],"น.":["",""],"ส่งคำขอจองโต๊ะ":["Request a table","提交订位申请"],
+ "วันที่จะมา":["Visit date","到店日期"],"เวลาที่สะดวก":["Arrival time","到店时间"],"ชื่อผู้จอง":["Your name","姓名"],
+ "จำนวนคน":["Party size","人数"],"เบอร์โทรศัพท์":["Phone number","电话号码"],"หมายเหตุ":["Notes","备注"],
+};
+const originals=new WeakMap<Node,{source:string;shown:string}>();
+export default function Localize(){
+ useEffect(()=>{
+  let active=true,version=0;
+  const observer=new MutationObserver(records=>{
+    for(const r of records){
+      if(r.type==="childList")r.addedNodes.forEach(scan);
+      else scan(r.target);
+    }
+  });
+  let dict:Record<string,string>={},lang="th";
+  function apply(n:Text|Attr){
+    const value=n.nodeValue||"";
+    const prev=originals.get(n);
+    const source=prev?.shown===value?prev.source:value;
+    if(!/[ก-๙]/.test(source))return;
+    const key=source.trim().replace(/\s+/g," ");
+    const translated=dict[key]??key.replace(/(\d[\d,.]*)\s*(บาท|คน|นาที|น\.)/g,(_,num,unit)=>num+" "+(dict[unit]??unit));
+    const shown=lang==="th"?source:source.replace(source.trim(),()=>translated);
+    originals.set(n,{source,shown});
+    if(value!==shown)n.nodeValue=shown;
+  }
+  function scan(n:Node){
+    const el=n instanceof Element?n:n.parentElement;
+    if(!el||el.closest('script,style,textarea,[translate="no"],[contenteditable]'))return;
+    if(n instanceof Text){apply(n);return}
+    for(const attr of ["title","placeholder","aria-label","alt"]){
+      const a=el.getAttributeNode(attr);if(a)apply(a);
+    }
+    n.childNodes.forEach(scan);
+  }
+  async function change(code:string){
+    const v=++version;
+    const data=code==="en"?(await import("@/lib/en.json")).default:code==="zh"?(await import("@/lib/zh-CN.json")).default:{};
+    if(!active||version!==v)return;
+    lang=code;dict={...data};
+    if(code!=="th")for(const [key,pair] of Object.entries({...labels,...dishNames}))dict[key]=pair[code==="en"?0:1];
+    document.documentElement.lang=code==="zh"?"zh-Hans":code;
+    observer.disconnect();
+    scan(document.body);
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["title","placeholder","aria-label","alt"]});
+  }
+  const handle=(e:Event)=>{void change((e as CustomEvent).detail)};
+  const entry=location.pathname.slice(1);
+  try{if(entry==="en"||entry==="zh"){
+    if(!localStorage.getItem("restaurant-language"))localStorage.setItem("restaurant-language",entry);
+    
+  }
+  }catch{}
+  void change(readLanguage());
+  window.addEventListener("restaurant-language",handle);
+  return ()=>{active=false;observer.disconnect();window.removeEventListener("restaurant-language",handle);document.documentElement.lang="th"};
+ },[]);
+ return null;
+}

@@ -1,5 +1,5 @@
-import Visitor from "@/components/Visitor";
+import Home from "../page";
 const title="Lum Lum Laplae | Northern Thai food in Uttaradit";
 const description="Explore our menu, prices, directions and table reservations in Laplae.";
 export const metadata={title:{absolute:title},description,openGraph:{title,description,url:"/en"},alternates:{canonical:"/en",languages:{th:"/",en:"/en","zh-Hans":"/zh"}}};
-export default function Page(){return <Visitor />}
+export default function Page(){return <Home />}
