@@ -239,7 +239,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
   const mealImage = showFeatured && sections.includes("featured") ? house?.image_url : undefined;
   const sequence = ["intro","featured","seasonal","contact","booking","book","social"];
   const orderedSections = book
-    ? ["featured","seasonal","book","contact","booking","social"].filter(key=>sections.includes(key))
+    ? ["featured","seasonal","book","contact","social","booking"].filter(key=>sections.includes(key))
     : home ? sequence.filter(key=>sections.includes(key)) : sections;
   return (
     <div className={book ? "restaurant-home table-edition book-edition" : home ? "restaurant-home table-edition homeplace" : table ? "restaurant-home table-edition" : "restaurant-home"}>

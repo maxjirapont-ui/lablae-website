@@ -233,6 +233,7 @@ export default async function RootLayout({
         {process.env.WEBSITE_ANALYTICS_ENABLED !== "0" && <WebsiteAnalytics />}
         <AppShell
           navbar={{
+            previewNavigation: process.env.HOME_DESIGN_PREVIEW === "1",
             logoUrl: brandLogo,
             btnText: navbarBtnText,
             btnLink: navbarBtnLink,

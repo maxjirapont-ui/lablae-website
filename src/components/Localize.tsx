@@ -5,10 +5,10 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
- "ดูขันโตก":["See the khantoke","查看双人套餐"], "๑":["1","1"], "๒":["2","2"], "๓":["3","3"],
+ "ดูขันโตก":["See the khantoke","查看双人套餐"], "๑":["1","1"], "๒":["2","2"], "๓":["3","3"], "๔":["4","4"],
  "สารคดี":["Photo essay","影像故事"], "บันทึกจากบ้าน 100 ปี":["Notes from the 100-Year House","百年木屋手记"],
- "บ้านของตาเงินกับยายจัน":["Grandpa Ngern and Grandma Chan’s House","外公外婆的家"],
- "อาหารล้านนาผสมสุโขทัย ใต้ถุนบ้านไม้ร้อยปี":["Lanna and Sukhothai cooking beneath our century-old wooden house","在百年木屋楼下，品尝兰纳与素可泰的家常菜"],
+ "บ้านของตาเงิน":["Grandpa Ngern","外公外婆"], "กับยายจัน":[" and Grandma Chan’s House","的家"],
+ "อาหารล้านนาผสมสุโขทัย":["Lanna and Sukhothai cooking","在百年木屋楼下"], "ใต้ถุนบ้านไม้ร้อยปี":["beneath our century-old wooden house","品尝兰纳与素可泰的家常菜"],
  "บ้านไม้ของครอบครัวเรา หลังวัดป่ายาง":["Our wooden house behind Wat Pa Yang","芭央寺后面的木屋，我们一家人的家"],
  "ตอนเด็ก ๆ พวกเรากินข้าวที่ตาเงินกับยายจันทำแทบทุกวัน":["When we were children, Grandpa Ngern and Grandma Chan cooked for us almost every day.","小时候，我们几乎每天都吃外公外婆做的饭。"],
  "พอตากับยายไม่อยู่ บ้านก็เงียบลง พวกเราเลยช่วยกันซ่อมบ้าน แล้วเปิดใต้ถุนเป็นร้านอาหาร":["After they passed away, the house fell quiet. We repaired it together and opened a restaurant on the ground floor.","外公外婆去世后，家里安静了下来。我们一起修缮了木屋，在楼下开了这家餐馆。"],

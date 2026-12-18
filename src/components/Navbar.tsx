@@ -9,6 +9,7 @@ import { Menu, X, Calendar, ChevronDown } from "lucide-react";
 import AnnouncementBanner, { AnnouncementBannerProps } from "./AnnouncementBanner";
 
 interface NavbarProps {
+  previewNavigation?: boolean;
   logoUrl?: string;
   btnText?: string;
   btnLink?: string;
@@ -16,6 +17,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({
+  previewNavigation,
   logoUrl,
   btnText = "ดูเมนูอาหาร",
   btnLink = "/menu",
@@ -63,7 +65,7 @@ export default function Navbar({
 
     const desktop = window.matchMedia("(min-width: 1280px)");
     const activeMenu = desktop.matches ? desktopMenu.current : mobileMenu.current;
-    activeMenu?.querySelector<HTMLAnchorElement>("a")?.focus();
+    Array.from(activeMenu?.querySelectorAll("a") ?? []).find(link => link.getClientRects().length)?.focus();
 
     const bodyOverflow = document.body.style.overflow;
     const pageOverflow = document.documentElement.style.overflow;
@@ -216,6 +218,12 @@ export default function Navbar({
                     hidden={!isOpen}
                     className={`${isOpen ? "hidden xl:block" : "hidden"} absolute right-0 top-full mt-3 w-64 rounded-xl bg-[#261810] border border-accent/30 p-2 shadow-xl`}
                   >
+                    {previewNavigation && navLinks.filter(({href}) => ["/lablae", "/travel", "/visit"].includes(href)).map(link => (
+                      <Link key={link.href} href={link.href} onClick={() => closeMenu(true)}
+                        className="book-more-link hidden px-3 py-3 text-accent hover:bg-accent/10">
+                        {link.name}
+                      </Link>
+                    ))}
                     <Link
                       href="/shop"
                       onClick={() => closeMenu(true)}

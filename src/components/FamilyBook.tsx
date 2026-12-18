@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import HouseDrawing from "./HouseDrawing";
 import { menuPrice } from "@/lib/menu-display";
 import type { MenuItem } from "@/lib/data";
 import "./family-book.css";
@@ -38,22 +39,21 @@ export default function FamilyBook({cover, stories, portrait, cook, house, intro
   const phoneLink = "tel:" + phone.replace(/[^0-9+]/g, "");
   return <article className="family-book">
     <header className="title-page">
-      <div className="running-head">
-        <span>ลับแล · อุตรดิตถ์</span>
-        <span className="imprint">บันทึกจากบ้าน 100 ปี</span>
-        {house?.image_url && <a href="#khantoke">ดูขันโตก <ArrowUpRight aria-hidden size={16}/></a>}
-        <a href="#booking">จองโต๊ะ <ArrowUpRight aria-hidden size={16}/></a>
-      </div>
-      <h1>บ้านของตาเงินกับยายจัน</h1>
-      <p>อาหารล้านนาผสมสุโขทัย ใต้ถุนบ้านไม้ร้อยปี</p>
-      <figure>
-        <div className="frontispiece">
-          <Image src={cover} alt="บ้าน 100 ปี ลำลำลับแล" fill
-            sizes="(max-width: 760px) 100vw, (max-width: 1580px) 92vw, 1450px"
-            unoptimized={!cover.startsWith("/") || cover.startsWith("//")}
-            loading="eager" fetchPriority="high"/>
+      <div className="cover-type">
+        <div className="imprint"><HouseDrawing/><span>ลับแล · อุตรดิตถ์</span></div>
+        <h1><span>บ้านของตาเงิน</span><span>กับยายจัน</span></h1>
+        <p><span>อาหารล้านนาผสมสุโขทัย</span> <span>ใต้ถุนบ้านไม้ร้อยปี</span></p>
+        <div className="cover-links">
+          {house?.image_url && <a href="#khantoke">ดูขันโตก <ArrowRight aria-hidden size={16}/></a>}
+          <a href="#booking">จองโต๊ะ <ArrowRight aria-hidden size={16}/></a>
         </div>
-        <figcaption><span>บ้านไม้ของครอบครัวเรา หลังวัดป่ายาง</span><i aria-hidden>๑</i></figcaption>
+      </div>
+      <figure>
+        <Image className="frontispiece" src={cover} alt="บ้าน 100 ปี ลำลำลับแล"
+          width={1600} height={1067} sizes="(max-width: 800px) 90vw, (max-width: 1440px) 56vw, 800px"
+          unoptimized={!cover.startsWith("/") || cover.startsWith("//")}
+          loading="eager" fetchPriority="high"/>
+        <figcaption><i aria-hidden>๑</i><span>บ้านไม้ของครอบครัวเรา หลังวัดป่ายาง</span></figcaption>
       </figure>
     </header>
 
@@ -65,24 +65,24 @@ export default function FamilyBook({cover, stories, portrait, cook, house, intro
     </nav>
 
     {intro && <section className="book-memory" id="family">
-      <div className="book-prose">
-        <p>ตอนเด็ก ๆ พวกเรากินข้าวที่ตาเงินกับยายจันทำแทบทุกวัน</p>
-        <p>พอตากับยายไม่อยู่ บ้านก็เงียบลง พวกเราเลยช่วยกันซ่อมบ้าน แล้วเปิดใต้ถุนเป็นร้านอาหาร</p>
+      <div className="book-byline">
+        <div>
+          <h2 id="local-restaurant-title">ลูกสาวของตากับยาย</h2>
+          <Link prefetch={false} href={aboutHref}>อ่านเรื่องครอบครัวเรา <ArrowRight aria-hidden size={16}/></Link>
+        </div>
+        <div className="book-prose">
+          <p>ตอนเด็ก ๆ พวกเรากินข้าวที่ตาเงินกับยายจันทำแทบทุกวัน</p>
+          <p>พอตากับยายไม่อยู่ บ้านก็เงียบลง พวกเราเลยช่วยกันซ่อมบ้าน แล้วเปิดใต้ถุนเป็นร้านอาหาร</p>
+          <p>ทุกวันนี้ป้าชุมกับป้าชิดเป็นคนทำกับข้าวให้พวกเรากิน ป้าทั้งสองยังตำพริกแกงเองทุกวัน</p>
+        </div>
       </div>
       {(portrait || cook) && <figure>
         <div className="book-portraits">
-          {portrait && <Print src={portrait} alt="คนทำครัวบ้าน 100 ปี" sizes="(max-width:700px) 92vw, (max-width:1440px) 61vw, 875px"/>}
-          {cook && <Print src={cook} alt="เตรียมกับข้าวในครัว" shape="tall" sizes="(max-width:700px) 65vw, (max-width:1440px) 27vw, 390px"/>}
+          {portrait && <Print src={portrait} alt="คนทำครัวบ้าน 100 ปี" sizes="(max-width:700px) 90vw, (max-width:1440px) 62vw, 890px"/>}
+          {cook && <Print src={cook} alt="เตรียมกับข้าวในครัว" shape="tall" sizes="(max-width:700px) 70vw, (max-width:1440px) 28vw, 400px"/>}
         </div>
-        <figcaption><span>ป้าชุมกับป้าชิด</span><i aria-hidden>๒</i></figcaption>
+        <figcaption><i aria-hidden>๒</i><span>ป้าชุมกับป้าชิด</span></figcaption>
       </figure>}
-      <div className="book-byline">
-        <h2 id="local-restaurant-title">ลูกสาวของตากับยาย</h2>
-        <div>
-          <p>ทุกวันนี้ป้าชุมกับป้าชิดเป็นคนทำกับข้าวให้พวกเรากิน ป้าทั้งสองยังตำพริกแกงเองทุกวัน</p>
-          <Link prefetch={false} href={aboutHref}>อ่านเรื่องครอบครัวเรา</Link>
-        </div>
-      </div>
     </section>}
 
     {house?.image_url && <section className="book-meal" id="khantoke">
@@ -90,15 +90,15 @@ export default function FamilyBook({cover, stories, portrait, cook, house, intro
         <h2>กินข้าวด้วยกันที่ใต้ถุนบ้าน</h2>
         <p>มากันสองคน สั่งขันโตกชุดเดียวก็พอครับ มีแกงฮังเล ไส้อั่ว สามชั้นทอด ลาบหมู แล้วก็ข้าวเหนียวไว้จิ้มกับน้ำพริกหนุ่มและน้ำพริกอ่อง</p>
         {room && <figure>
-          <Print src={room} alt="โต๊ะอาหารใต้ถุนบ้าน" sizes="(max-width:700px) 84vw, (max-width:1440px) 37vw, 530px"/>
-          <figcaption>โต๊ะอาหารใต้ถุนบ้าน</figcaption>
+          <Print src={room} alt="โต๊ะอาหารใต้ถุนบ้าน" sizes="(max-width:800px) 90vw, (max-width:1440px) 41vw, 590px"/>
+          <figcaption><i aria-hidden>๓</i><span>โต๊ะอาหารใต้ถุนบ้าน</span></figcaption>
         </figure>}
       </div>
       <figure>
         <Link prefetch={false} href="/visit/khantoke-for-two">
-          <Print src={house.image_url} shape="tray" alt={house.name} sizes="(max-width:700px) 90vw, (max-width:1440px) 43vw, 620px"/>
+          <Print src={house.image_url} shape="tray" alt={house.name} sizes="(max-width:800px) 90vw, (max-width:1440px) 44vw, 630px"/>
         </Link>
-        <figcaption><span>{house.name}</span><i aria-hidden>๓</i></figcaption>
+        <figcaption><i aria-hidden>๔</i><span>{house.name}</span></figcaption>
         <div className="book-price">
           <span>สำหรับ 2 คน</span>
           <strong>{house.available ? menuPrice(house.price) : "หมดชั่วคราว"}</strong>
