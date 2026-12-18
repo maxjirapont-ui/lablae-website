@@ -252,14 +252,12 @@ export default function Navbar({
                 </div>
               </div>
             </div>
-            {previewNavigation && !isOpen && (
+            {previewNavigation && !menuPage && !isOpen && (
               <div className="book-shortcuts xl:hidden">
-                {menuPage ? <Link href="/">หน้าแรก</Link> : (
-                  <Link className="tablet-menu-link" href={btnLink}>{menuLabel}</Link>
-                )}
-                <Link className={menuPage ? undefined : "mobile-story-link"} href="/about" aria-current={isActive("/about") ? "page" : undefined}>รู้จักเรา</Link>
+                <Link className="tablet-menu-link" href={btnLink}>{menuLabel}</Link>
+                <Link className="mobile-story-link" href="/about" aria-current={isActive("/about") ? "page" : undefined}>รู้จักเรา</Link>
                 <Link href="/directions" aria-current={isActive("/directions") ? "page" : undefined}>ทางมาร้าน</Link>
-                {!menuPage && <Link href={bookingHref}>จองโต๊ะ</Link>}
+                <Link href={bookingHref}>จองโต๊ะ</Link>
               </div>
             )}
           </div>

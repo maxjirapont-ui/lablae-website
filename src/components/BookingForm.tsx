@@ -1,5 +1,6 @@
 "use client";
 
+import type { AvailabilityDay } from "@/lib/reservations";
 import { useLanguage } from "./Languages";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackWebsiteAction } from "@/lib/website-analytics";
@@ -16,12 +17,6 @@ import {
   Users,
 } from "lucide-react";
 
-type SlotStatus = "available" | "few" | "full";
-type AvailabilityDay = {
-  date: string;
-  status: SlotStatus;
-  slots: Array<{ time: string; status: SlotStatus; maxGuests: number }>;
-};
 type AvailabilityResponse = {
   config: { maxOnlineGuests: number; durationMinutes: number };
   days: AvailabilityDay[];
@@ -147,6 +142,23 @@ export default function BookingForm() {
     ) || [],
     [guestCount, selectedDay],
   );
+
+  const noTimes = !loadingAvailability && !availabilityError && selectedDay && !availableSlots.length;
+  const tomorrow = selectedDay?.tomorrow;
+  const emptyMessage = selectedDay?.unavailableReason === "cutoff"
+    ? "หมดเวลารับจองสำหรับวันนี้แล้วครับ"
+    : selectedDay?.unavailableReason === "closed"
+      ? "วันที่เลือกไม่เปิดรับจองออนไลน์ กรุณาเลือกวันอื่นครับ"
+      : selectedDay?.unavailableReason === "full"
+        ? "โต๊ะเต็มทุกรอบที่เปิดรับจองแล้วครับ ลองเลือกวันอื่นได้เลย"
+        : "ที่นั่งไม่พอสำหรับจำนวนคนที่เลือก ลองเปลี่ยนวันหรือโทรสอบถามร้านครับ";
+
+  const changeDate = (date: string) => {
+    setSelectionNotice("");
+    setError("");
+    setFormData(previous => ({ ...previous, date, time: "" }));
+    if (date) void loadAvailability(date);
+  };
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
@@ -305,12 +317,7 @@ export default function BookingForm() {
                 min={minimumDate || undefined}
                 disabled={loadingAvailability}
                 value={formData.date}
-                onChange={(event) => {
-                  const date = event.target.value;
-                  setSelectionNotice("");
-                  setFormData((previous) => ({ ...previous, date, time: "" }));
-                  if (date) void loadAvailability(date);
-                }}
+                onChange={event => changeDate(event.target.value)}
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </span>
@@ -334,36 +341,47 @@ export default function BookingForm() {
           </label>
         </div>
 
-        <label className="visit-time block font-thai text-base font-bold text-cream">
-          เวลาที่สะดวก
-          <span className="relative block mt-2">
-            <Clock className="absolute left-4 top-4 w-5 h-5 text-accent pointer-events-none" aria-hidden="true" />
-            <select
-              required
-              value={formData.time}
-              disabled={loadingAvailability || !selectedDay || availableSlots.length === 0}
-              onChange={(event) => {
-                setSelectionNotice("");
-                setFormData((previous) => ({ ...previous, time: event.target.value }));
-              }}
-              className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55"
-            >
-              <option value="">
-                {loadingAvailability
-                  ? "กำลังดูเวลาว่าง..."
-                  : availableSlots.length > 0
-                    ? "กดเพื่อเลือกเวลา"
-                    : "ไม่มีเวลาว่างสำหรับจำนวนนี้"}
-              </option>
-              {availableSlots.map((slot) => (
-                <option key={slot.time} value={slot.time}>{slot.time} น.</option>
-              ))}
-            </select>
-          </span>
-          {selectionNotice && (
-            <span className="mt-2 block text-sm font-normal leading-6 text-amber-300" role="alert">{selectionNotice}</span>
-          )}
-        </label>
+        {noTimes ? (
+          <div className="visit-empty flex flex-wrap items-center justify-between gap-2 text-cream" role="status">
+            <span>{emptyMessage}</span>
+            {tomorrow && (
+              <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => changeDate(tomorrow)}>
+                ดูรอบพรุ่งนี้
+              </button>
+            )}
+          </div>
+        ) : (
+          <label className="visit-time block font-thai text-base font-bold text-cream">
+            เวลาที่สะดวก
+            <span className="relative block mt-2">
+              <Clock className="absolute left-4 top-4 w-5 h-5 text-accent pointer-events-none" aria-hidden="true" />
+              <select
+                required
+                value={formData.time}
+                disabled={loadingAvailability || !selectedDay || availableSlots.length === 0}
+                onChange={(event) => {
+                  setSelectionNotice("");
+                  setFormData((previous) => ({ ...previous, time: event.target.value }));
+                }}
+                className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55"
+              >
+                <option value="">
+                  {loadingAvailability
+                    ? "กำลังดูเวลาว่าง..."
+                    : availableSlots.length > 0
+                      ? "กดเพื่อเลือกเวลา"
+                      : "กรุณาเลือกวันที่"}
+                </option>
+                {availableSlots.map((slot) => (
+                  <option key={slot.time} value={slot.time}>{slot.time} น.</option>
+                ))}
+              </select>
+            </span>
+            {selectionNotice && (
+              <span className="mt-2 block text-sm font-normal leading-6 text-amber-300" role="alert">{selectionNotice}</span>
+            )}
+          </label>
+        )}
 
         <div className="visit-contact grid gap-5 sm:grid-cols-2">
           <label className="block font-thai text-base font-bold text-cream">
@@ -436,7 +454,7 @@ export default function BookingForm() {
 
         <button
           type="submit"
-          disabled={loading || !formData.date || !formData.time}
+          disabled={loading || loadingAvailability || !formData.date || !formData.time}
           className="flex min-h-14 w-full items-center justify-center rounded-xl bg-gradient-to-r from-accent to-[#e6b87d] px-5 py-3.5 font-thai text-base font-bold text-[#1a100a] shadow-md transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (

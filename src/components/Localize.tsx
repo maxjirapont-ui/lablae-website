@@ -5,6 +5,13 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "มา 8 คนขึ้นไป แนะนำให้จองก่อนครับ":["For groups of 8 or more, please book ahead","8 人及以上建议提前预订，"],
+ "เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน":["so we can seat you together.","方便我们安排大家坐在一起。"],
+ "หมดเวลารับจองสำหรับวันนี้แล้วครับ":["Online booking has ended for today.","今天的在线预订已截止。"],
+ "วันที่เลือกไม่เปิดรับจองออนไลน์ กรุณาเลือกวันอื่นครับ":["Online booking is closed for this date. Please choose another day.","所选日期不开放在线预订，请选择其他日期。"],
+ "โต๊ะเต็มทุกรอบที่เปิดรับจองแล้วครับ ลองเลือกวันอื่นได้เลย":["All remaining times are fully booked. Please choose another day.","可预订的时段均已订满，请选择其他日期。"],
+ "ที่นั่งไม่พอสำหรับจำนวนคนที่เลือก ลองเปลี่ยนวันหรือโทรสอบถามร้านครับ":["There aren’t enough seats for your group. Please try another date or call us.","当天余位不足，请另选日期或致电餐厅。"],
+ "ดูรอบพรุ่งนี้":["Check tomorrow’s times","查看明天的时段"], "กรุณาเลือกวันที่":["Choose a date","请选择日期"],
  "เมนูและราคา":["Menu & prices","菜单和价格"],"ทางมาร้าน":["Directions","到店路线"],
  "ปิด":["Close","关闭"],"เพิ่มเติม · ปิดเมนู":["More · Close menu","更多 · 关闭菜单"],
  "จากรีวิวบน Google Maps":["Google Maps review, translated from Thai","谷歌地图评价，译自泰语"],
@@ -129,7 +136,8 @@ export default function Localize(){
     const unit = packs ? "pack" : "guest";
     // Keep the full dish description in the list and a shorter name in the category picker and heading.
     const category = lang === "en" && key === "ข้าวพันผัก" && n.parentElement?.closest(".menu-tools option, .menu-section h3");
-    const dynamic = category ? "Khao phan phak · rice rolls"
+    const dynamic = lang === "en" && key === "เมนูแนะนำ" && n.parentElement?.closest(".menu-tools option") ? "Our picks"
+      : category ? "Khao phan phak · rice rolls"
       : items ? items[1] + (lang === "zh" ? " 项" : items[1] === "1" ? " item" : " items")
       : count ? count[1] + (lang === "zh" ? (packs ? "包" : "人") : " " + unit + (count[1] === "1" ? "" : "s"))
       : shipping ? (lang === "zh" ? "已含冷冻运费 " + shipping[1] + " 泰铢" : "Includes ฿" + shipping[1] + " frozen delivery")

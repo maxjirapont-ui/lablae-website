@@ -49,6 +49,27 @@ async function main() {
   }
   assert(ready, 'Isolated server started');
   const tomorrow = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+86400000));
+  const availability = async date => (await (await request('/api/reservations/availability?days=1' + (date ? '&date='+date : ''))).json()).days[0];
+  const lead = await db.get("SELECT value FROM settings WHERE key='booking_minimum_lead_minutes'");
+  await db.run("INSERT OR REPLACE INTO settings(key,value) VALUES ('booking_minimum_lead_minutes','1440')");
+  const past = await availability();
+  assert.equal(past.unavailableReason, 'cutoff');
+  assert.equal(past.tomorrow, tomorrow);
+  assert(past.slots.every(slot => slot.maxGuests === 0));
+  if (lead) await db.run("UPDATE settings SET value=? WHERE key='booking_minimum_lead_minutes'",lead.value);
+  else await db.run("DELETE FROM settings WHERE key='booking_minimum_lead_minutes'");
+  const openDay = await availability(tomorrow);
+  assert.equal(openDay.unavailableReason, undefined);
+  assert(openDay.slots.some(slot => slot.maxGuests >= 2));
+  await db.run("INSERT INTO booking_blocks(date,time) VALUES (?, '*')", tomorrow);
+  assert.equal((await availability(tomorrow)).unavailableReason, 'closed');
+  await db.run("DELETE FROM booking_blocks WHERE date=? AND time='*'",tomorrow);
+  for (const slot of openDay.slots) {
+    await db.run("INSERT INTO reservations(name, phone, date, time, guests, tables_required, status) VALUES ('Capacity test','',?,?,500,100,'confirmed')", tomorrow, slot.time);
+  }
+  assert.equal((await availability(tomorrow)).unavailableReason, 'full');
+  await db.run("DELETE FROM reservations WHERE name='Capacity test'");
+  pass('Booking cutoff, closed dates, capacity and tomorrow are distinct');
   const input = {name:'ทดสอบ ห้ามจัดโต๊ะ',phone:'๐๘๖๑๑๑๒๒๓๓',date:tomorrow,time:'12:00',guests:2,notes:'ข้อมูลสมมติ ไม่แจ้งเตือน LINE',requestKey:randomUUID()};
   const first = await post(input); assert.equal(first.status,200);
   const receipt = await first.json(); assert.match(receipt.statusUrl,/^\/booking\/\d{6}$/);
@@ -151,6 +172,7 @@ async function main() {
   pass('Sold-out and hidden sets preserve the original house cover');
   const menu=await (await request('/menu')).text(); assert(menu.includes('aria-label="ค้นหาเมนูอาหาร"')); assert(menu.includes('เลือกหมวดอาหาร'));
   const menuPage = parse(menu);
+  assert(!menuPage.querySelector('.book-shortcuts'));
   assert.equal(menuPage.querySelectorAll('a[href="/#booking"]').length,2);
   assert(menuPage.querySelector('.menu-tools a[href="/#booking"]'));
   assert(menuPage.querySelector('aside.quick-links a[href="/#booking"]'));

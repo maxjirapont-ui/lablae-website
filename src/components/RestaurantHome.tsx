@@ -16,6 +16,7 @@ import "./table.css";
 import HouseEntrance, { HousePhoto, FamilyAlbum } from "./HouseEntrance";
 import "./homeplace.css";
 import FamilyBook from "./FamilyBook";
+import HouseDrawing from "./HouseDrawing";
 
 const HOMEPAGE_FEATURED_LIMIT = 4;
 
@@ -346,8 +347,8 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
       </section>;
       if(key==="booking")return <section id="booking" key={key} className="reserve">
         <div className="chapter reservation-layout">
-          <div>{table && !home && !book && <div className="book-table">{photo("/images/table/seating.webp","โต๊ะอาหารใต้ถุนบ้าน")}</div>}<h2>จองโต๊ะ</h2>
-            {book ? <p>มา 8 คนขึ้นไป แนะนำให้จองก่อนครับ ร้านจะโทรกลับเพื่อยืนยันโต๊ะ</p> : <>
+          <div>{book && <HouseDrawing/>}{table && !home && !book && <div className="book-table">{photo("/images/table/seating.webp","โต๊ะอาหารใต้ถุนบ้าน")}</div>}<h2>จองโต๊ะ</h2>
+            {book ? <p><span>มา 8 คนขึ้นไป แนะนำให้จองก่อนครับ</span> <span>เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</span></p> : <>
               <p>มากันไม่กี่คน แวะมาได้เลยครับ ถ้ามา 8 คนขึ้นไป แนะนำให้จองก่อน เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</p>
               <p>หลังส่งคำขอ ร้านจะโทรกลับเพื่อยืนยันโต๊ะครับ</p>
             </>}

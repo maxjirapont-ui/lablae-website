@@ -50,6 +50,8 @@ export interface AvailabilityDay {
   date: string;
   status: "available" | "few" | "full";
   slots: AvailabilitySlot[];
+  unavailableReason?: "cutoff" | "closed" | "full";
+  tomorrow?: string;
 }
 
 const DEFAULT_CONFIG: BookingConfig = {
@@ -187,7 +189,8 @@ function slotCapacity(
 export async function getAvailability(days?: number, requestedStartDate?: string): Promise<{ config: BookingConfig; days: AvailabilityDay[] }> {
   const db = await getDb();
   const config = await getBookingConfig(db);
-  const today = bangkokNow().date;
+  const now = bangkokNow();
+  const today = now.date;
   const startDate = requestedStartDate && isIsoDate(requestedStartDate) && requestedStartDate >= today
     ? requestedStartDate
     : today;
@@ -203,14 +206,14 @@ export async function getAvailability(days?: number, requestedStartDate?: string
     [startDate, lastDate],
   );
   const slots = buildBookingSlots(config);
-  const now = bangkokNow();
 
   const availabilityDays = Array.from({ length: dayCount }, (_, index) => {
     const date = addDays(startDate, index);
     const dayReservations = reservations.filter((reservation) => reservation.date === date);
     const dayBlocks = new Set(blocks.filter((block) => block.date === date).map((block) => block.time));
+    const cutoff = date === today ? now.minute + config.minimumLeadMinutes : 0;
     const daySlots = slots.map<AvailabilitySlot>((time) => {
-      const unavailableByTime = date === now.date && timeToMinutes(time) < now.minute + config.minimumLeadMinutes;
+      const unavailableByTime = timeToMinutes(time) < cutoff;
       const blocked = dayBlocks.has("*") || dayBlocks.has(time) || unavailableByTime;
       const remaining = slotCapacity(time, config, dayReservations);
       const maxGuests = blocked ? 0 : Math.min(remaining.guests, remaining.tables * 4, config.maxOnlineGuests);
@@ -227,7 +230,15 @@ export async function getAvailability(days?: number, requestedStartDate?: string
       : openSlots.every((slot) => slot.status === "few")
         ? "few"
         : "available";
-    return { date, status, slots: daySlots };
+    const day: AvailabilityDay = { date, status, slots: daySlots };
+    if (status === "full") {
+      const future = slots.filter(time => timeToMinutes(time) >= cutoff);
+      if (dayBlocks.has("*") || !slots.length) day.unavailableReason = "closed";
+      else if (!future.length) day.unavailableReason = "cutoff";
+      else day.unavailableReason = future.every(time => dayBlocks.has(time)) ? "closed" : "full";
+      if (date === today) day.tomorrow = addDays(today, 1);
+    }
+    return day;
   });
 
   return { config, days: availabilityDays };

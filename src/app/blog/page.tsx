@@ -1,6 +1,7 @@
 import React from "react";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import HouseDrawing from "@/components/HouseDrawing";
 import { getArticles, Article } from "@/lib/data";
 import { ChevronRight, Bookmark, ArrowUpRight } from "lucide-react";
 
@@ -27,6 +28,7 @@ export default async function BlogListingPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-12 sm:px-6 lg:px-8 space-y-12">
       <div className="text-center space-y-3">
+        {process.env.HOME_DESIGN_PREVIEW === "1" && <HouseDrawing/>}
         <h1 className="text-3xl sm:text-5xl font-bold font-thai text-primary">ตำราลับแลง</h1>
         <p className="text-base font-thai text-accent">เรื่องบ้านเรา อาหาร และเมืองลับแล</p>
         <nav aria-label="เลือกเรื่องที่อยากอ่าน" className="chapter-index flex flex-wrap items-center justify-center gap-x-6">
