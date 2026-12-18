@@ -16,6 +16,7 @@ import "./table.css";
 import HouseEntrance, { HousePhoto, FamilyAlbum } from "./HouseEntrance";
 import "./homeplace.css";
 import FamilyBook from "./FamilyBook";
+import { familyPhotosFromAlbum } from "@/lib/family-photos";
 import HouseDrawing from "./HouseDrawing";
 
 const HOMEPAGE_FEATURED_LIMIT = 4;
@@ -211,9 +212,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
   const mainPhoto = house?.image_url || heroImage;
   // The preview and live galleries can have different orders. Only use photos
   // still present in the restaurant’s public album, with their original framing.
-  const family: {url:string}[] = customStoriesData?.family?.photos ?? [];
-  const portrait = family.find(p => p.url?.endsWith("/1788592002037_zb5jkf.jpg"))?.url;
-  const cook = family.find(p => p.url?.endsWith("/1788592023714_iolkch.jpg"))?.url;
+  const {portrait, cook} = familyPhotosFromAlbum(rawCustomStories);
   const chili = (customStoriesData?.kitchen?.photos as {url:string}[] | undefined)
     ?.find(p=>p.url?.endsWith("/1788593112009_sukue8.jpg"))?.url;
   const front = aboutImage;
@@ -348,7 +347,7 @@ export default async function RestaurantHome({entry, preview}: {entry: Language;
       if(key==="booking")return <section id="booking" key={key} className="reserve">
         <div className="chapter reservation-layout">
           <div>{book && <HouseDrawing/>}{table && !home && !book && <div className="book-table">{photo("/images/table/seating.webp","โต๊ะอาหารใต้ถุนบ้าน")}</div>}<h2>จองโต๊ะ</h2>
-            {book ? <p><span>มา 8 คนขึ้นไป แนะนำให้จองก่อนครับ</span> <span>เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</span></p> : <>
+            {book ? <p><span>มา 2 คนก็จองได้ครับ</span> <span>ถ้ามา 8 คนขึ้นไป แนะนำให้จองล่วงหน้า</span> <span>เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</span></p> : <>
               <p>มากันไม่กี่คน แวะมาได้เลยครับ ถ้ามา 8 คนขึ้นไป แนะนำให้จองก่อน เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</p>
               <p>หลังส่งคำขอ ร้านจะโทรกลับเพื่อยืนยันโต๊ะครับ</p>
             </>}

@@ -5,7 +5,11 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
- "มา 8 คนขึ้นไป แนะนำให้จองก่อนครับ":["For groups of 8 or more, please book ahead","8 人及以上建议提前预订，"],
+ "มา 2 คนก็จองได้ครับ":["You can book a table for two.","两位也可以订桌。"],
+ "ถ้ามา 8 คนขึ้นไป แนะนำให้จองล่วงหน้า":["For groups of 8 or more, please book ahead","8 人及以上建议提前预订，"],
+ "มาสองคน สั่งอะไรดี":["What should we order for two?","两个人吃什么好？"],
+ "ขันโตกบ้าน 100 ปี มีอะไรบ้าง":["What’s in the house khantoke?","百年木屋双人套餐里有什么？"],
+ "แผนที่เที่ยวลับแล":["Map of Laplae sights","拉普莱旅游地图"],
  "เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน":["so we can seat you together.","方便我们安排大家坐在一起。"],
  "หมดเวลารับจองสำหรับวันนี้แล้วครับ":["Online booking has ended for today.","今天的在线预订已截止。"],
  "วันที่เลือกไม่เปิดรับจองออนไลน์ กรุณาเลือกวันอื่นครับ":["Online booking is closed for this date. Please choose another day.","所选日期不开放在线预订，请选择其他日期。"],

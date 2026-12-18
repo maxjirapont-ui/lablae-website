@@ -52,8 +52,10 @@ export default function AppShell({
 
   const paper = navbar.previewNavigation;
   const section = pathname.split("/")[1];
-  const chapter = paper && <RunningHead section={section}/>;
   const page = paper ? (pathname.split("/")[2] ? section+"-detail" : section) : undefined;
+
+  const chapter = paper && page === section && !["visit", "menu", "shop", "directions"].includes(section)
+    ? <RunningHead section={section}/> : null;
 
   if (isShop) return <div className={paper ? "public-site contents paper-site paper-shop" : "public-site contents"} data-page={page}>
     <Localize />

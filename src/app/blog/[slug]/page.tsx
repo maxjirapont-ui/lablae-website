@@ -101,9 +101,9 @@ export default async function BlogDetailPage({ params }: PageProps) {
           <ArrowLeft className="w-3.5 h-3.5" />
           กลับสู่สารบัญตำราลับแลง
         </Link>
-        <span className="text-sm text-primary/75">
+        {process.env.HOME_DESIGN_PREVIEW !== "1" && <span className="text-sm text-primary/75">
           ตอนที่ {currentIndex + 1} จาก {allArticles.length}
-        </span>
+        </span>}
       </div>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
@@ -133,7 +133,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
       <article className="wood-card bg-[#241710] rounded-3xl p-6 sm:p-12 border border-accent/20 shadow-md space-y-8">
         {/* Chapter Header */}
         <div className="space-y-3 border-b border-accent/15 pb-6 text-center">
-          {article.part_title && (
+          {process.env.HOME_DESIGN_PREVIEW !== "1" && article.part_title && (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-accent uppercase tracking-wider">
               <Bookmark className="w-3.5 h-3.5" />
               {article.part_title}

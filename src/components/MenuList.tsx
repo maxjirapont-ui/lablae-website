@@ -144,6 +144,7 @@ export default function MenuList({
     return (
       <div
         key={item.id}
+        data-set={item.category.includes("ขันโตก") || undefined}
         className="menu-row flex flex-col overflow-hidden rounded-2xl bg-[#241710] border border-accent/20 hover:border-accent/45 shadow-xs hover:shadow-md transition-all font-thai group"
       >
         {photo && !failedPhotos.has(photo) ? (

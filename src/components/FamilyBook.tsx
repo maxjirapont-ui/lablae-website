@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import BookPortraits from "./BookPortraits";
 import { menuDescription, menuPrice } from "@/lib/menu-display";
+import { SHOP_PRODUCT, SHOP_PROMOTION } from "@/lib/shop";
+import { shopIsPublic } from "@/lib/shop-orders";
 import type { MenuItem } from "@/lib/data";
 import "./family-book.css";
 
@@ -26,6 +28,22 @@ type BookProps = {
 // Only reference photographs still present in the site's curated albums.
 function albumPhoto(story: Story | undefined, filename: string) {
   return story?.photos?.find(p => p.url?.endsWith("/" + filename))?.url;
+}
+
+function Delivery() {
+  const {quantity, priceBaht, freeShippingMinPacks} = SHOP_PROMOTION;
+  return <section className="book-delivery" aria-labelledby="delivery-title">
+    <Image src={SHOP_PRODUCT.image} alt={SHOP_PRODUCT.imageAlt} width={1122} height={1402}
+      loading="lazy" sizes="(max-width: 600px) 35vw, 240px" />
+    <div>
+      <h2 id="delivery-title">{SHOP_PRODUCT.name}</h2>
+      <p>แพ็กละ 500 กรัม · ปรุงสุก · ซีลสูญญากาศ</p>
+      <p className="delivery-price"><strong>{`${quantity} แพ็ก`}</strong> <strong>{`${priceBaht} บาท`}</strong>
+        {quantity >= freeShippingMinPacks && <span>ส่งฟรี</span>}
+      </p>
+      <Link href="/shop" prefetch={false}>สั่งไส้อั่วส่งถึงบ้าน <ArrowRight size={17} aria-hidden/></Link>
+    </div>
+  </section>;
 }
 
 function SetContents({description}: {description: string}) {
@@ -88,7 +106,10 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
         loading="lazy"/>
       <div id="set-contents">
         {house.description && <SetContents description={house.description}/>}
-        <Link prefetch={false} href="/visit/khantoke-for-two">ดูรายละเอียดขันโตก <ArrowRight size={16} aria-hidden/></Link>
+        <div className="set-actions">
+          <a href="#booking">จองโต๊ะ</a>
+          <Link prefetch={false} href="/visit/khantoke-for-two">ดูรายละเอียดขันโตก <ArrowRight size={16} aria-hidden/></Link>
+        </div>
       </div>
     </section>}
 
@@ -113,6 +134,7 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
     </section>}
 
     {menu}
+    {shopIsPublic() && <Delivery/>}
 
     {reviewsUrl && <section className="guestbook chapter" aria-label="ลูกค้าที่แวะมากินข้าว">
       {room && <figure>

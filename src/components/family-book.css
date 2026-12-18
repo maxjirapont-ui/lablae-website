@@ -356,3 +356,29 @@ html:lang(th) .book-edition .visit-once span{display:inline-block;max-width:100%
  .book-edition .booking-fields .visit-summary{line-height:1.45}
  .book-edition .reserve .reservation-layout>div:first-child{margin-bottom:12px}
 }
+
+.set-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px}
+#set-contents .set-actions a:first-child,.book-delivery a{
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;
+ background:var(--teak);color:var(--sheet);padding:7px 22px;text-decoration:none;font-weight:600;border-radius:26px
+}
+#set-contents .set-actions a:first-child:hover,.book-delivery a:hover{background:var(--brown);color:#fff}
+.book-delivery{width:var(--spread);margin:auto;padding-block:var(--chapter-gap);display:flex;align-items:center;justify-content:center;gap:6%;border-bottom:1px solid var(--hairline)}
+.book-delivery>div{max-width:32em}
+.book-delivery img{width:min(32%,230px);height:auto}
+.book-delivery h2{color:var(--teak)}
+.book-delivery p{color:var(--muted);margin-top:6px;line-height:1.6}
+.book-delivery .delivery-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;color:var(--price);font-size:21px;margin-block:12px}
+.book-delivery .delivery-price span{color:var(--teak);font-size:16px}
+@media(max-width:600px){
+ .set-actions{gap:4px 15px}
+ #set-contents .set-actions a{font-size:15px}
+ #set-contents .set-actions a:first-child{padding-inline:18px}
+ .book-delivery{display:grid;grid-template-columns:34% 1fr;column-gap:5%;row-gap:8px;align-items:center}
+ .book-delivery>div{display:contents}
+ .book-delivery img{width:100%;grid-row:1/4}
+ .book-delivery p{font-size:15px;margin:0}
+ .book-delivery .delivery-price{margin:0;font-size:18px}
+ .book-delivery a{grid-column:1/-1;margin-top:12px}
+ .book-delivery h2{font-size:22px}
+}

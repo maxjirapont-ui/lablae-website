@@ -148,7 +148,12 @@ async function main() {
   assert.equal(set.querySelectorAll('#set-contents li').length,tray.description.split(',').length);
   assert(set.querySelector('#set-contents').text.includes('ข้าวเหนียว 2 ที่'));
   assert(set.querySelector('#set-contents a[href="/visit/khantoke-for-two"]'));
-  assert(home.querySelector('#khantoke + .book-memory + .table-menu + .guestbook'));
+  assert(set.querySelector('.set-actions a[href="#booking"]'));
+  assert(home.querySelector('#booking').text.includes('มา 2 คนก็จองได้ครับ'));
+  const delivery = home.querySelector('#khantoke + .book-memory + .table-menu + .book-delivery');
+  assert(delivery.querySelector('a[href="/shop"]'));
+  assert.match(delivery.text,/3 แพ็ก\s*999 บาท/);
+  assert(home.querySelector('.book-delivery + .guestbook'));
   assert.equal(home.querySelectorAll('.guestbook blockquote').length,1);
   assert.equal(home.querySelectorAll('.family-book #khantoke').length,1);
   assert(home.querySelector('aside.quick-links a[href="/menu"]'));
@@ -170,6 +175,17 @@ async function main() {
     await db.run('UPDATE menus SET available=?, is_visible=?, description=? WHERE id=?',tray.available,tray.is_visible,tray.description,tray.id);
   }
   pass('Sold-out and hidden sets preserve the original house cover');
+  const [family, visit, chapter] = await Promise.all(['/about','/visit','/blog/chapter-1-mountains-came-first']
+    .map(async url => parse(await (await request(url)).text())));
+  const frames = family.querySelectorAll('.family-cover img').map(img => decodeURIComponent(img.getAttribute('src')));
+  assert.equal(frames.length, 2);
+  assert(frames[0].includes('1788592002037_zb5jkf.jpg') && frames[1].includes('1788592023714_iolkch.jpg'));
+  assert(visit.querySelector('main .visit-lead[href="/visit/khantoke-for-two"]'));
+  assert(visit.querySelector('main a[href="/travel"]'));
+  assert(!chapter.querySelector('.page-imprint'));
+  assert(!chapter.querySelector('main').text.includes('ตอนที่ 2 จาก'));
+  assert(chapter.querySelector('main a[href="/blog"]'));
+  pass('The family portraits, first visitor question and simplified article navigation are present');
   const menu=await (await request('/menu')).text(); assert(menu.includes('aria-label="ค้นหาเมนูอาหาร"')); assert(menu.includes('เลือกหมวดอาหาร'));
   const menuPage = parse(menu);
   assert(!menuPage.querySelector('.book-shortcuts'));

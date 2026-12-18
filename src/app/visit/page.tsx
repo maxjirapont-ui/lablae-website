@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { getSetting } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { visitArticles } from "@/lib/visit-articles";
@@ -7,6 +9,26 @@ export const revalidate = 3600;
 export const metadata = pageMetadata("แวะลับแล เรื่องกินและเรื่องน่ารู้ก่อนมาร้าน", "เรื่องกิน ที่เที่ยว และเรื่องน่ารู้ก่อนมาหาเรา อ่านเรื่องจากเพจลำลำลับแล เลือกอาหาร วางแผนเดินทาง และเตรียมมาทานกับครอบครัว", "/visit");
 
 export default async function VisitPage() {
+  if (process.env.HOME_DESIGN_PREVIEW === "1") {
+    const lead = visitArticles.find(article => article.slug === "khantoke-for-two");
+    return <div className="visit-index">
+      <h1>ก่อนแวะมาที่ร้าน</h1>
+      {lead && <Link href={`/visit/${lead.slug}`} className="visit-lead">
+        <div>
+          <h2>มาสองคน สั่งอะไรดี</h2>
+          <p>ขันโตกบ้าน 100 ปี มีอะไรบ้าง <ArrowRight aria-hidden size={17}/></p>
+        </div>
+        <Image src={lead.image} alt={lead.imageAlt} width={2033} height={2125}
+          sizes="(max-width: 700px) 88vw, 410px" loading="eager"/>
+      </Link>}
+      {visitArticles.filter(article => article !== lead).map(article =>
+        <Link className="visit-question" key={article.slug} href={`/visit/${article.slug}`}>
+          {article.title}<ArrowRight aria-hidden size={18}/>
+        </Link>)}
+      <Link className="visit-question" href="/travel">แผนที่เที่ยวลับแล <ArrowRight aria-hidden size={18}/></Link>
+      <Link className="visit-question" href="/blog">เปิดตำราลับแลง <ArrowRight aria-hidden size={18}/></Link>
+    </div>;
+  }
   const houseImage = await getSetting("home_about_image");
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-thai">
