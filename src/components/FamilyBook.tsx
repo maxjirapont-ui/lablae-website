@@ -44,7 +44,7 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
   return <article className="family-book">
     <header className="title-page">
       <div className="cover-type">
-        <div className="imprint"><HouseDrawing/><span>ลับแล · อุตรดิตถ์</span></div>
+        <div className="imprint"><HouseDrawing/><span>ร้านอาหารลับแล · อุตรดิตถ์</span></div>
         <h1><span>บ้านของตาเงิน</span><span>กับยายจัน</span></h1>
         <p><span>อาหารล้านนาผสมสุโขทัย</span> <span>ใต้ถุนบ้านไม้ร้อยปี</span></p>
       </div>
@@ -75,10 +75,7 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
       <span id="home-opening-hours"><Clock3 size={18} aria-hidden/>{hours}</span>
       <Link prefetch={false} href="/directions"><MapPin size={18} aria-hidden/>แผนที่และที่จอดรถ</Link>
       <a href={phoneLink}><Phone size={17} aria-hidden/>{phone}</a>
-      <div className="cover-links">
-        <Link prefetch={false} href={menuHref}>ดูเมนูและราคา <ArrowRight size={16} aria-hidden/></Link>
-        <a href="#booking">จองโต๊ะ</a>
-      </div>
+      <Link className="cover-menu" prefetch={false} href={menuHref}>ดูเมนูและราคา <ArrowRight size={16} aria-hidden/></Link>
     </nav>
 
     {menu}

@@ -5,6 +5,9 @@ import { translatedDescriptions } from "@/lib/menu-translations";
 import {dishNames} from "@/lib/dishNames";
 
 const labels:Record<string,string[]> = {
+ "ร้านอาหารลับแล · อุตรดิตถ์":["Restaurant in Laplae, Uttaradit","程逸府拉普莱餐馆"],
+ "เมนูและราคา":["Menu & prices","菜单和价格"],"ทางมาร้าน":["Directions","到店路线"],
+ "ปิด":["Close","关闭"],"เพิ่มเติม · ปิดเมนู":["More · Close menu","更多 · 关闭菜单"],
  "บางส่วนจากรีวิวบน Google Maps":["Selected Google Maps reviews, translated from Thai","摘自 Google 地图评价，译自泰语"],
  "ลูกค้าที่แวะมากินข้าว":["From our guests","食客留言"],
  "“น้ำพริกหนุ่มอร่อยจริงค่ะ”":["“The green chilli dip is really delicious.”","“青辣椒酱真的很好吃。”"],

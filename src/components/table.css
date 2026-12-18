@@ -21,14 +21,14 @@
 .restaurant-site:has(.table-edition) .site-brand span:first-child {
   font-family:var(--font-display),Georgia,serif;font-weight:600
 }
-.restaurant-site:has(.table-edition) .site-navigation :is(.site-brand span+span, .site-actions>div:nth-child(2)>a,.site-actions button) {
+.restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation :is(.site-brand span+span, .site-actions>div:nth-child(2)>a,.site-actions button) {
   color:#3f2c20
 }
-.restaurant-site:has(.table-edition) .site-navigation .site-actions>div:nth-child(2)>a:is([aria-current],:hover),
-.restaurant-site:has(.table-edition) .site-navigation .language-switch button[aria-pressed=true] {
+.restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation .site-actions>div:nth-child(2)>a:is([aria-current],:hover),
+.restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation .language-switch button[aria-pressed=true] {
   border-color:#ae431c;color:#a53912
 }
-.restaurant-site:has(.table-edition) .site-navigation .site-actions>div:nth-child(2)>a[href$="#booking"] {
+.restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation .site-actions>div:nth-child(2)>a[href$="#booking"] {
   background:#973c1c;border-radius:2px;color:#fff8f0;border:0
 }
 .table-edition .design-options{background:#efe8db;border-bottom:0;gap:24px;font-size:13px}

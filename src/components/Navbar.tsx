@@ -5,7 +5,7 @@ import Link from "next/link";
 import Languages from "./Languages";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, Calendar, ChevronDown } from "lucide-react";
+import { Menu, X, Calendar, ChevronDown, MapPin, UtensilsCrossed } from "lucide-react";
 import AnnouncementBanner, { AnnouncementBannerProps } from "./AnnouncementBanner";
 
 interface NavbarProps {
@@ -122,8 +122,9 @@ export default function Navbar({
     {name:"แผนที่และที่เที่ยว", href:"/travel"},
     {name:"เรื่องกินและเรื่องน่ารู้", href:"/visit"},
   ];
+  const menuLabel = btnLink === "/menu" && btnText === "ดูเมนูอาหาร" ? "เมนูและราคา" : btnText;
   const primaryLinks = previewNavigation ? [
-    {name:"หน้าแรก",href:"/"}, {name:btnText,href:btnLink}, {name:"รู้จักเรา",href:"/about"},
+    {name:"หน้าแรก",href:"/"}, {name:menuLabel,href:btnLink}, {name:"รู้จักเรา",href:"/about"},
     {name:"แผนที่และที่จอดรถ",href:"/directions"}
   ] : navLinks;
 
@@ -152,7 +153,7 @@ export default function Navbar({
         )}
         <nav
           aria-label="เมนูหลัก"
-          className="site-navigation"
+          className={previewNavigation ? "site-navigation book-navigation" : "site-navigation"}
         >
           <div className="max-w-7xl mx-auto px-1 min-[360px]:px-4 sm:px-6 lg:px-8">
             <div className="site-navigation-inner">
@@ -162,6 +163,7 @@ export default function Navbar({
                     <Image
                       src={logoUrl}
                       alt="บ้าน 100 ปี ลำลำลับแล"
+                      aria-hidden={previewNavigation || undefined}
                       width={40}
                       height={40}
                       sizes="40px"
@@ -218,10 +220,11 @@ export default function Navbar({
                     aria-expanded={isOpen}
                     aria-controls="restaurant-mobile-menu restaurant-desktop-menu"
                     className="inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-xl text-accent hover:text-[#fff7ed] bg-[#241710]/80 border border-accent/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent cursor-pointer shadow-xs active:scale-95 transition-all"
-                    aria-label={isOpen ? "ปิดเมนู" : "เปิดเมนู"}
+                    aria-label={previewNavigation ? (isOpen ? "เพิ่มเติม · ปิดเมนู" : "เพิ่มเติม") : (isOpen ? "ปิดเมนู" : "เปิดเมนู")}
                   >
                     <span className="xl:hidden">
                       {isOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
+                      {previewNavigation && <span className="more-label">{isOpen ? "ปิด" : "เพิ่มเติม"}</span>}
                     </span>
                     <span className="hidden xl:inline-flex items-center gap-1 font-thai text-sm font-medium">
                       เพิ่มเติม
@@ -248,6 +251,17 @@ export default function Navbar({
                 </div>
               </div>
             </div>
+            {previewNavigation && !isOpen && (
+              <div className="book-shortcuts xl:hidden">
+                <Link href={btnLink} aria-current={isActive(btnLink) ? "page" : undefined}>
+                  <UtensilsCrossed size={16} aria-hidden />{menuLabel}
+                </Link>
+                <Link href="/directions" aria-current={isActive("/directions") ? "page" : undefined}>
+                  <MapPin size={16} aria-hidden />ทางมาร้าน
+                </Link>
+                <Link href={bookingHref}><Calendar size={16} aria-hidden />จองโต๊ะ</Link>
+              </div>
+            )}
           </div>
         </nav>
       </div>
