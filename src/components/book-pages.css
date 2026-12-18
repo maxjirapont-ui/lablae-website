@@ -103,6 +103,7 @@ body:has(.paper-site) { background:#faf7ef; }
 .paper-site .menu-results{scroll-margin-top:0;--gutter:16px}
 .paper-site .menu-results .menu-tools{
   background:var(--sand);border-block:1px solid var(--hairline);top:0;gap:10px;
+  grid-template-columns:minmax(0,1fr) minmax(0,.85fr) auto;
   padding:9px var(--gutter);margin:0 calc(-1 * var(--gutter))
 }
 .paper-site .menu-results .menu-tools select{min-width:0;max-width:100%}
@@ -146,16 +147,25 @@ body:has(.paper-site) { background:#faf7ef; }
 .paper-site .travel-tools{top:0;color:var(--leaf);background:var(--sand);padding-inline:12px}
 .paper-site .laplae-guide #places{scroll-margin-top:12px}
 @media(max-width:800px){
- .menu-results .menu-tools,.paper-site .menu-results .menu-tools{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:6px}
+ .menu-results .menu-tools{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:6px}
+ .paper-site .menu-results .menu-tools{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px}
  .menu-results .menu-tools a{padding:0 12px;font-size:15px}
  .menu-tools select{padding-left:6px}
  .menu-tools input{padding-right:3px}
  .paper-site .menu-row:has(img)>div:last-child>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
  .paper-site .menu-results:not([data-picks]) .menu-section .menu-row:first-child:has(img){grid-template-columns:32% minmax(0,1fr)}
 }
+@media(max-width:639px){
+ /* Keep the full category name visible, including longer English translations. */
+ .paper-site .menu-results .menu-tools{grid-template-columns:minmax(0,1fr) auto;padding-block:6px}
+ .paper-site .menu-tools>div+label{grid-column:1/-1;grid-row:2}
+ .paper-site .menu-tools select{padding-inline:10px}
+}
 @media(max-width:370px){
  .menu-tools input[type=search]{padding-left:9px}
  .menu-tools svg{display:none}
+ .paper-site .menu-tools input[type=search]{padding-left:36px}
+ .paper-site .menu-tools svg{display:block}
  .menu-results .menu-tools a{padding:0 8px}
 }
 .paper-site:is([data-page="about"],[data-page="blog"],[data-page="visit"]) main>div:not(.page-imprint){max-width:1120px}

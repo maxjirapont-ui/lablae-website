@@ -25,6 +25,7 @@ export default function MenuList({
 }: MenuListProps) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [failedPhotos, setFailedPhotos] = useState<Set<string>>(() => new Set());
 
   const orderedItems = useMemo(() => [...initialItems].sort((a, b) => {
     const isHouseKhantoke = (name: string) => /ขันโตก\s*บ้าน\s*100\s*ปี/.test(name);
@@ -139,19 +140,21 @@ export default function MenuList({
   // Render method for classic items
   const renderClassicItem = (item: MenuItem) => {
     const isOutOfStock = item.available === 0;
+    const photo = item.image_url?.trim();
     return (
       <div
         key={item.id}
         className="menu-row flex flex-col overflow-hidden rounded-2xl bg-[#241710] border border-accent/20 hover:border-accent/45 shadow-xs hover:shadow-md transition-all font-thai group"
       >
-        {item.image_url && item.image_url.trim() !== "" ? (
+        {photo && !failedPhotos.has(photo) ? (
           <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 border-b border-accent/20 bg-[#1a100a]">
             <Image
-              src={item.image_url}
+              src={photo}
+              onError={() => setFailedPhotos(previous => new Set(previous).add(photo))}
               fill sizes={picks
                 ? "(max-width: 767px) 92vw, (max-width: 1240px) 46vw, 560px"
                 : "(max-width: 767px) 32vw, (max-width: 1180px) 18vw, 205px"}
-              unoptimized={!item.image_url.startsWith("/") || item.image_url.startsWith("//")}
+              unoptimized={!photo.startsWith("/") || photo.startsWith("//")}
               alt={item.name}
               loading={/ขันโตก\s*บ้าน\s*100\s*ปี/.test(item.name) ? "eager" : "lazy"}
               decoding="async"

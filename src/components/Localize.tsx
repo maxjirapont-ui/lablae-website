@@ -107,7 +107,10 @@ export default function Localize(){
     const items = /^(\d+) รายการ$/.exec(key);
     const count = packs || guests;
     const unit = packs ? "pack" : "guest";
-    const dynamic = items ? items[1] + (lang === "zh" ? " 项" : items[1] === "1" ? " item" : " items")
+    // Keep the full dish description in the list and a shorter name in the category picker and heading.
+    const category = lang === "en" && key === "ข้าวพันผัก" && n.parentElement?.closest(".menu-tools option, .menu-section h3");
+    const dynamic = category ? "Khao phan phak · rice rolls"
+      : items ? items[1] + (lang === "zh" ? " 项" : items[1] === "1" ? " item" : " items")
       : count ? count[1] + (lang === "zh" ? (packs ? "包" : "人") : " " + unit + (count[1] === "1" ? "" : "s"))
       : shipping ? (lang === "zh" ? "已含冷冻运费 " + shipping[1] + " 泰铢" : "Includes ฿" + shipping[1] + " frozen delivery")
       : undefined;
