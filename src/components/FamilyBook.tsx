@@ -69,6 +69,8 @@ function Print({src, alt, sizes, shape="wide"}: {
 
 export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, cook, house, intro, hours, title, subtitle, menuHref, aboutHref}: BookProps) {
   const room = albumPhoto(stories?.wood, "1788591739608_i63q00.jpg");
+  // Use the table photograph only for the original menu image. A new upload wins.
+  const onTable = house?.image_url === "/images/menu/khantoke_100years.jpg";
   const price = house && (house.available ? menuPrice(house.price) : "หมดชั่วคราว");
   const cooks = <><span>ป้าชุมกับป้าชิด ลูกสาวของตากับยาย</span> <span>ทำกับข้าวที่นี่ พริกแกงก็ตำเองทุกวัน</span></>;
 
@@ -100,8 +102,12 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
         <p className="set-cost"><b>{price}</b><span className="set-serving">สำหรับ 2 คน</span></p>
         {house.description && <a href="#set-contents">ดูของในชุด <ArrowDown size={16} aria-hidden/></a>}
       </header>
-      <Image src={house.image_url} width={2033} height={2125} alt={house.name}
-        sizes="(max-width: 510px) 90vw, (max-width: 800px) 460px, (max-width: 1440px) 40vw, 540px"
+      <Image src={onTable ? "/images/table/khantoke-on-wood.webp" : house.image_url}
+        width={onTable ? 1440 : 2033} height={onTable ? 960 : 2125} alt={house.name}
+        className={onTable ? "tray-on-wood" : undefined}
+        sizes={onTable
+          ? "(max-width: 555px) 108vw, (max-width: 800px) 600px, (max-width: 1440px) 48vw, 648px"
+          : "(max-width: 510px) 90vw, (max-width: 800px) 460px, (max-width: 1440px) 40vw, 540px"}
         unoptimized={!house.image_url.startsWith("/") || house.image_url.startsWith("//")}
         loading="lazy"/>
       <div id="set-contents">

@@ -86,6 +86,7 @@ html:lang(en) .imprint{font-size:clamp(18px,1.6vw,27px);margin-top:14px;max-widt
  padding-block:clamp(30px,3vw,48px)
 }
 .book-set img{grid-area:1/1/5/2;max-width:540px;align-self:center}
+.book-set .tray-on-wood{aspect-ratio:5/4;object-fit:cover;object-position:49% center}
 .book-set .set-heading{grid-area:2/2}
 .set-cost{display:flex;align-items:baseline;gap:0 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-top:6px}
 .set-cost b{color:var(--rust);font-weight:600;font-size:clamp(21px,1.9vw,27px);line-height:1.5}
@@ -134,9 +135,9 @@ html:has(.portrait-viewer[open]){overflow:hidden}
 .portrait-viewer img{max-width:68%;max-height:77dvh;object-fit:contain}
 .portrait-viewer img+img{max-width:31%}
 .book-edition .table-menu,.book-edition #contact{border-top:none}
-.book-edition .table-menu figure div{aspect-ratio:auto}
+.book-edition .table-menu figure div{aspect-ratio:3/2;max-height:480px}
 .book-edition .table-menu figcaption{display:block;text-align:left}
-.book-edition .table-menu figure img{position:static!important;width:100%!important;height:auto!important;max-height:480px;object-fit:contain}
+.book-edition .table-menu figure img{object-fit:contain}
 .book-edition .table-kicker,.book-edition #contact .rubric{display:none}
 .book-edition .journal{display:block;text-align:start;padding-block:var(--chapter-gap);border-top:1px solid var(--rule)}
 .book-edition .journal>div{display:grid;grid-template-columns:1fr auto;column-gap:6%;align-items:baseline}
@@ -186,7 +187,7 @@ html:has(.portrait-viewer[open]){overflow:hidden}
  .family-book :is(.family-portraits,.guestbook) figcaption{font-size:14px;margin-top:8px}
  .portrait-viewer>div{display:block}
  .portrait-viewer img,.portrait-viewer img+img{max-width:100%;max-height:none}
- .book-edition .table-menu figure img{max-height:380px}
+ .book-edition .table-menu figure div{max-height:min(380px,48svh)}
  .book-edition .house-photo{margin:24px 0 0}
  .book-edition .reservation-layout>div:first-child{margin-bottom:27px}
  .book-edition .networks{gap:12px 20px}
@@ -341,7 +342,6 @@ html:lang(th) .book-edition .visit-once span{display:inline-block;max-width:100%
  .book-edition #chosen-dish{padding:0 0 14px}
  .book-edition #chosen-dish figcaption{padding-top:6px}
  .book-edition #chosen-dish figcaption strong{display:none}
- .book-edition #chosen-dish img{max-height:48svh}
  .book-edition .table-menu-index .table-arrow{margin-bottom:0}
 }
 @media(max-width:620px){

@@ -147,7 +147,18 @@ async function main() {
   assert(home.querySelector('#booking'));
   const set = home.querySelector('.title-page + #khantoke');
   assert.equal(set.querySelector('img').getAttribute('alt'),tray.name);
-  assert(decodeURIComponent(set.querySelector('img').getAttribute('src')).includes(tray.image_url));
+  const imagePath = image => decodeURIComponent(image.getAttribute('src'));
+  assert(imagePath(set.querySelector('img')).includes('/images/table/khantoke-on-wood.webp'));
+  assert(imagePath(home.querySelector('#chosen-dish img')).includes('/images/table/hang-le-at-table.webp'));
+  const menuPhotos = parse(await (await request('/menu')).text());
+  assert(menuPhotos.querySelectorAll('main img').some(img => imagePath(img).includes(tray.image_url)));
+  try {
+    await db.run('UPDATE menus SET image_url=? WHERE id=?','/uploads/new-tray.jpg',tray.id);
+    assert(imagePath((await getHome()).querySelector('#khantoke img')).includes('/uploads/new-tray.jpg'));
+  } finally {
+    await db.run('UPDATE menus SET image_url=? WHERE id=?',tray.image_url,tray.id);
+  }
+  pass('Home photos leave the menu intact and respect replacement uploads');
   assert.equal(set.querySelector('img').getAttribute('loading'),'lazy');
   assert.equal(set.querySelector('h2').text,tray.name);
   assert.equal(set.querySelector('.set-heading b').text,tray.price + ' บาท');

@@ -164,7 +164,9 @@ export default async function RestaurantHome() {
 
   const highlights = ["แกงฮังเล", "หมูทอดลับแลพริกข่า", "ลาบหมูคั่วสุก"]
     .map(name => all.find(item => item.name === name))
-    .filter((item):item is MenuItem => !!item?.image_url);
+    .filter((item):item is MenuItem => !!item?.image_url)
+    .map(item => item.name === "แกงฮังเล" && item.image_url === "/uploads/1788430228958_oifzk6.JPG"
+      ? {...item, image_url: "/images/table/hang-le-at-table.webp"} : item);
   const menuIndex = showFeatured && sections.includes("featured") && highlights.length > 0
     ? <TableMenu book items={[...highlights, ...featured.filter(d => d.image_url && !highlights.some(item => item.id === d.id))].slice(0,5)} menuHref={heroBtn1Link}/>
     : null;
