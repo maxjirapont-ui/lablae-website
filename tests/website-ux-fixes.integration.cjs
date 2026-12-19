@@ -118,6 +118,18 @@ async function main() {
   const tray = await db.get('SELECT * FROM menus WHERE name=?','ขันโตกบ้าน 100 ปี');
   const selectedHouse = await db.get("SELECT value FROM settings WHERE key='home_about_image'");
   const home = await getHome();
+  const notice = await db.get("SELECT value FROM settings WHERE key='announcement_text'");
+  const dismissNotice = '.site-head button[aria-label="ปิดประกาศ"]';
+  try {
+    await db.run("UPDATE settings SET value=? WHERE key='announcement_text'",
+      'ยินดีต้อนรับสู่บ้าน 100 ปี ลำลำลับแล  เปิดทุกวัน 10.00-20.00 ทุกวันครับ');
+    assert(!(await getHome()).querySelector(dismissNotice));
+    await db.run("UPDATE settings SET value=? WHERE key='announcement_text'", 'วันหยุดนี้แนะนำให้จองโต๊ะล่วงหน้า');
+    assert((await getHome()).querySelector(dismissNotice));
+  } finally {
+    await db.run("UPDATE settings SET value=? WHERE key='announcement_text'", notice.value);
+  }
+  pass('Extra spaces in the duplicate hours do not add a banner, and custom notices remain visible');
   for (const [path, language] of [['/', 'th'], ['/?view=kitchen', 'th'], ['/en', 'en'], ['/zh', 'zh'], ['/shop', 'th']]) {
     const page = path === '/' ? home : parse(await (await request(path)).text());
     if (path !== '/shop') {

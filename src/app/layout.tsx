@@ -127,7 +127,9 @@ export default async function RootLayout({
 
   // Announcement Banner settings
   const announcementText = (await getSetting("announcement_text")) || "";
-  const announcementEnabled = (await getSetting("announcement_enabled")) === "1" && announcementText.trim() !== "ยินดีต้อนรับสู่บ้าน 100 ปี ลำลำลับแล เปิดทุกวัน 10.00-20.00 ทุกวันครับ";
+  const repeatsCoverHours = announcementText.trim().replace(/\s+/g, " ") ===
+    "ยินดีต้อนรับสู่บ้าน 100 ปี ลำลำลับแล เปิดทุกวัน 10.00-20.00 ทุกวันครับ";
+  const announcementEnabled = (await getSetting("announcement_enabled")) === "1" && !repeatsCoverHours;
   const announcementLink = (await getSetting("announcement_link")) || "";
   const announcementLinkText = (await getSetting("announcement_link_text")) || "อ่านเพิ่มเติม";
   const announcementBadge = (await getSetting("announcement_badge")) || "ประกาศจากทางร้าน";
