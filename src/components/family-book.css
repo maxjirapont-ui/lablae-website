@@ -95,7 +95,9 @@ html:lang(en) .imprint{font-size:clamp(18px,1.6vw,27px);margin-top:14px;max-widt
 }
 .book-set-feature img{
  aspect-ratio:1.05;object-fit:cover;object-position:50% 46%;
- mask-image:linear-gradient(to bottom,transparent 1px,#0005 6%,#000c 13%,#000 23%)
+ mask-image:linear-gradient(to bottom,
+   transparent 1px,#0005 6%,#000c 13%,#000 23%,
+   #000 84%,#000e 89%,#0007 95%,transparent calc(100% - 1px))
 }
 @media(min-width:801px){
  .book-set-feature{
