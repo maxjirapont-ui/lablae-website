@@ -87,24 +87,39 @@ html:lang(en) .imprint{font-size:clamp(18px,1.6vw,27px);margin-top:14px;max-widt
  padding-block:clamp(30px,3vw,48px)
 }
 .book-set img{grid-area:1/1/5/2;max-width:540px;align-self:center}
-/* Fade both photographs into the same brown at the fold, beneath the cover links. */
-.title-page:has(+ .book-set-feature)::after{
- content:"";position:absolute;inset:auto 0 0;z-index:-1;pointer-events:none;
- height:clamp(84px,18svh,180px);
- background:linear-gradient(to top,var(--dark-paper) 1px,#301b11a6 32%,#301b1133 69%,transparent)
+/* Overlap the photos. Only the house fades out, so the tray shows through directly. */
+.family-book{--photo-overlap:clamp(64px,min(24vw,13svh),140px)}
+.title-page:has(+ .book-set-feature){
+ z-index:1;background:transparent;margin-bottom:calc(-.55 * var(--photo-overlap))
+}
+.title-page:has(+ .book-set-feature) .cover-house{
+ bottom:calc(-.45 * var(--photo-overlap));pointer-events:none;
+ mask-image:linear-gradient(to top,
+   transparent,#0001 calc(.16 * var(--photo-overlap)),#0008 calc(.5 * var(--photo-overlap)),
+   #000e calc(.82 * var(--photo-overlap)),#000 var(--photo-overlap))
+}
+.title-page:has(+ .book-set-feature) .cover-house::after{
+ mask-image:linear-gradient(to top,transparent,#000 calc(1.5 * var(--photo-overlap)))
 }
 .book-set-feature img{
  aspect-ratio:1.05;object-fit:cover;object-position:50% 46%;
- mask-image:linear-gradient(to bottom,
-   transparent 1px,#0005 6%,#000c 13%,#000 23%,
-   #000 84%,#000e 89%,#0007 95%,transparent calc(100% - 1px))
+ --tray-bottom:linear-gradient(to bottom,#000 84%,#000e 89%,#0007 95%,transparent calc(100% - 1px));
+ mask-image:var(--tray-bottom)
+}
+/* Feather only the sides that meet the brown page instead of the screen edge. */
+@media(min-width:541px){
+ .book-set-feature img{
+  --edge:min(8%,max(0px,50vw - 270px));
+  mask-image:var(--tray-bottom),linear-gradient(to right,transparent,#000 var(--edge),#000 92%,transparent);
+  mask-composite:intersect
+ }
 }
 @media(min-width:801px){
  .book-set-feature{
   width:min(100%,1350px);grid-template-columns:48% minmax(0,1fr);column-gap:6%;
-  padding-block:0;grid-template-rows:minmax(28px,1fr) auto auto minmax(28px,1fr)
+  padding-block:0;grid-template-rows:minmax(var(--photo-overlap),1fr) auto auto minmax(28px,1fr)
  }
- .book-set-feature img{max-width:none;align-self:stretch;min-height:100%}
+ .book-set-feature img{--edge:clamp(0px,50vw - 675px,8%);max-width:none;align-self:stretch;min-height:100%}
  .book-set-feature :is(.set-heading,#set-contents){margin-right:10%}
 }
 .book-set+.book-memory{border-top:0}

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import Languages from "./Languages";
 import {getMenuItems,getSetting} from "@/lib/data";
 import {dishNames} from "@/lib/dishNames";
@@ -21,7 +22,7 @@ export default async function Visitor({zh=false}:{zh?:boolean}) {
  <section id="visit" className="py-6 leading-7">
  <h2 className="text-xl font-bold">{(hours||"เปิดทุกวัน 10.00 - 20.00 น.").replace("เปิดทุกวัน",t("Open daily","每日营业")).replace(/(\d{2})\.(\d{2})/g,"$1:$2").replace("น.","")}</h2>
  <p>{t("Si Phanom Mat, Laplae, Uttaradit. Call to reserve a table or use the Thai form. Staff will call back to confirm online requests.","位于程逸府拉普莱县 Si Phanom Mat。可致电订位，也可填写泰文表格，提交后店员会回电确认。")}</p>
- <div className="mt-4 flex flex-wrap items-center gap-4"><a className={button} href={map||"https://maps.app.goo.gl/8xsKvMFqaAMfE3K87"}>Google Maps ↗</a><a className="underline" href={"tel:"+number}>{t("Call","电话")} {number}</a><a className="underline" href="/#booking">{t("Booking form (Thai)","订位表格（泰文）")}</a></div>
+ <div className="mt-4 flex flex-wrap items-center gap-4"><a className={button} href={map||"https://maps.app.goo.gl/8xsKvMFqaAMfE3K87"}>Google Maps ↗</a><a className="underline" href={"tel:"+number}>{t("Call","电话")} {number}</a><Link className="underline" href="/#booking">{t("Booking form (Thai)","订位表格（泰文）")}</Link></div>
  </section>
  <section id="menu" className="border-t border-accent/30 pt-6">
  <h2 className="text-2xl font-bold">{t("Menu · Thai baht","菜单 · 泰铢")}</h2>
