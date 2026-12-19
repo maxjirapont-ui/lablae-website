@@ -86,7 +86,6 @@ html:lang(en) .imprint{font-size:clamp(18px,1.6vw,27px);margin-top:14px;max-widt
  padding-block:clamp(30px,3vw,48px)
 }
 .book-set img{grid-area:1/1/5/2;max-width:540px;align-self:center}
-.book-set .tray-on-wood{aspect-ratio:5/4;object-fit:cover;object-position:49% center}
 .book-set .set-heading{grid-area:2/2}
 .set-cost{display:flex;align-items:baseline;gap:0 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-top:6px}
 .set-cost b{color:var(--rust);font-weight:600;font-size:clamp(21px,1.9vw,27px);line-height:1.5}

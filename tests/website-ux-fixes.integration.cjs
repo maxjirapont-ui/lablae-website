@@ -148,7 +148,10 @@ async function main() {
   const set = home.querySelector('.title-page + #khantoke');
   assert.equal(set.querySelector('img').getAttribute('alt'),tray.name);
   const imagePath = image => decodeURIComponent(image.getAttribute('src'));
-  assert(imagePath(set.querySelector('img')).includes('/images/table/khantoke-on-wood.webp'));
+  const trayPhoto = set.querySelector('img');
+  assert(imagePath(trayPhoto).includes('/images/table/khantoke-bamboo.webp'));
+  assert.equal(trayPhoto.getAttribute('width'), '1440');
+  assert.equal(trayPhoto.getAttribute('height'), '1080');
   assert(imagePath(home.querySelector('#chosen-dish img')).includes('/images/table/hang-le-at-table.webp'));
   const menuPhotos = parse(await (await request('/menu')).text());
   assert(menuPhotos.querySelectorAll('main img').some(img => imagePath(img).includes(tray.image_url)));
