@@ -87,7 +87,16 @@ html:lang(en) .imprint{font-size:clamp(18px,1.6vw,27px);margin-top:14px;max-widt
  padding-block:clamp(30px,3vw,48px)
 }
 .book-set img{grid-area:1/1/5/2;max-width:540px;align-self:center}
-.book-set-feature img{aspect-ratio:1.05;object-fit:cover;object-position:50% 46%}
+/* Fade both photographs into the same brown at the fold, beneath the cover links. */
+.title-page:has(+ .book-set-feature)::after{
+ content:"";position:absolute;inset:auto 0 0;z-index:-1;pointer-events:none;
+ height:clamp(84px,18svh,180px);
+ background:linear-gradient(to top,var(--dark-paper) 1px,#301b11a6 32%,#301b1133 69%,transparent)
+}
+.book-set-feature img{
+ aspect-ratio:1.05;object-fit:cover;object-position:50% 46%;
+ mask-image:linear-gradient(to bottom,transparent 1px,#0005 6%,#000c 13%,#000 23%)
+}
 @media(min-width:801px){
  .book-set-feature{
   width:min(100%,1350px);grid-template-columns:48% minmax(0,1fr);column-gap:6%;
