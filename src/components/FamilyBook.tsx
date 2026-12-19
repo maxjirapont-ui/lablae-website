@@ -96,15 +96,17 @@ export default function FamilyBook({reviewsUrl, menu, cover, stories, portrait, 
       </div>
     </header>
 
-    {house?.image_url && <section id="khantoke" className="book-set" aria-labelledby="set-title">
+    {house?.image_url && <section id="khantoke" className={useHomePhoto ? "book-set book-set-feature" : "book-set"} aria-labelledby="set-title">
       <header className="set-heading">
         <h2 id="set-title">{house.name}</h2>
         <p className="set-cost"><b>{price}</b><span className="set-serving">สำหรับ 2 คน</span></p>
         {house.description && <a href="#set-contents">ดูของในชุด <ArrowDown size={16} aria-hidden/></a>}
       </header>
-      <Image src={useHomePhoto ? "/images/table/khantoke-bamboo.webp" : house.image_url}
-        width={useHomePhoto ? 1440 : 2033} height={useHomePhoto ? 1080 : 2125} alt={house.name}
-        sizes="(max-width: 555px) 90vw, (max-width: 800px) 500px, (max-width: 1380px) 39vw, 540px"
+      <Image src={useHomePhoto ? "/images/table/khantoke-hang-le.webp" : house.image_url}
+        width={useHomePhoto ? 1296 : 2033} height={useHomePhoto ? 1728 : 2125} alt={house.name}
+        sizes={useHomePhoto
+          ? "(max-width: 540px) 100vw, (max-width: 800px) 540px, (max-width: 1350px) 48vw, 648px"
+          : "(max-width: 555px) 90vw, (max-width: 800px) 500px, (max-width: 1380px) 39vw, 540px"}
         unoptimized={!house.image_url.startsWith("/") || house.image_url.startsWith("//")}
         loading="lazy"/>
       <div id="set-contents">

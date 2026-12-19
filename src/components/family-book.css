@@ -86,6 +86,16 @@ html:lang(en) .imprint{font-size:clamp(18px,1.6vw,27px);margin-top:14px;max-widt
  padding-block:clamp(30px,3vw,48px)
 }
 .book-set img{grid-area:1/1/5/2;max-width:540px;align-self:center}
+.book-set-feature img{aspect-ratio:1.05;object-fit:cover;object-position:50% 46%}
+@media(min-width:801px){
+ .book-set-feature{
+  width:min(100%,1350px);grid-template-columns:48% minmax(0,1fr);column-gap:6%;
+  padding-block:0;grid-template-rows:minmax(28px,1fr) auto auto minmax(28px,1fr)
+ }
+ .book-set-feature img{max-width:none;align-self:stretch;min-height:100%}
+ .book-set-feature :is(.set-heading,#set-contents){margin-right:10%}
+ .book-set-feature+.book-memory{border-top:0}
+}
 .book-set .set-heading{grid-area:2/2}
 .set-cost{display:flex;align-items:baseline;gap:0 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-top:6px}
 .set-cost b{color:var(--rust);font-weight:600;font-size:clamp(21px,1.9vw,27px);line-height:1.5}
@@ -152,7 +162,7 @@ html:has(.portrait-viewer[open]){overflow:hidden}
 .book-edition #visit-questions{border-top:1px solid #69533c;padding-top:44px}
 .book-edition .networks{justify-content:flex-start;padding:12px 0 32px}
 @media(min-width:801px) and (max-height:800px){
- .book-set{padding-top:28px}
+ .book-set:not(.book-set-feature){padding-top:28px}
 }
 @media(min-width:801px) and (max-width:1100px){
  .restaurant-site:has(.book-edition){--page-width:91%}
@@ -177,6 +187,11 @@ html:has(.portrait-viewer[open]){overflow:hidden}
  html:not(:lang(th)) .set-heading h2{grid-column:1/-1}
  html:not(:lang(th)) .set-heading a{grid-row:2}
  .book-set img{margin-top:14px}
+ .book-set-feature{
+   display:flex;flex-direction:column;width:100%;max-width:540px;padding-top:0
+ }
+ .book-set-feature img{order:-1;margin:0 0 18px}
+ .book-set-feature :is(.set-heading,#set-contents){margin-inline:5%}
  #set-contents{margin-top:14px}
  #set-contents ul{padding-block:14px;gap:5px 16px;margin-bottom:2px}
  .book-edition h2{font-size:clamp(24px,6.8vw,33px)}
@@ -238,8 +253,13 @@ html:has(.portrait-viewer[open]){overflow:hidden}
  .cover-visit{font-size:14px}
 }
 @media(max-width:800px) and (max-height:730px){
- .book-set{padding-top:14px}
- .book-set img{margin-top:10px}
+ .book-set:not(.book-set-feature){padding-top:14px}
+ .book-set:not(.book-set-feature) img{margin-top:10px}
+}
+@media(max-width:480px) and (max-height:790px) and (orientation:portrait){
+ .book-set-feature img{max-height:43svh;margin-bottom:12px}
+ .book-set-feature #set-contents{margin-top:8px}
+ .book-set-feature #set-contents ul{gap:2px 14px;padding-block:8px}
 }
 @media(max-width:480px) and (max-height:730px){
  html:lang(en) .book-set h2{font-size:clamp(17px,5vw,22px)}
