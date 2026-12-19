@@ -7,6 +7,7 @@
 }
 .restaurant-home.book-edition{
   --paper:var(--sheet);
+  --dark-paper:#301b11;
   --ink:var(--type);
   --spice:var(--brown);
   --line:var(--rule);
@@ -94,8 +95,8 @@ html:lang(en) .imprint{font-size:clamp(18px,1.6vw,27px);margin-top:14px;max-widt
  }
  .book-set-feature img{max-width:none;align-self:stretch;min-height:100%}
  .book-set-feature :is(.set-heading,#set-contents){margin-right:10%}
- .book-set-feature+.book-memory{border-top:0}
 }
+.book-set+.book-memory{border-top:0}
 .book-set .set-heading{grid-area:2/2}
 .set-cost{display:flex;align-items:baseline;gap:0 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-top:6px}
 .set-cost b{color:var(--rust);font-weight:600;font-size:clamp(21px,1.9vw,27px);line-height:1.5}
@@ -280,14 +281,20 @@ html:has(.portrait-viewer[open]){overflow:hidden}
  .book-edition #chosen-dish{grid-column:2;grid-row:1/-1;align-self:center}
 }
 .book-edition .table-menu button{scroll-margin-top:14px}
-/* Let the chapter colour run to the page edge without changing the photo width. */
-.book-edition .table-menu{
-  background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)
+/* Extend both food sections to the page edges while keeping the text measure. */
+.book-edition :is(.book-set,.table-menu){
+  --spice:var(--gold);--rust:var(--gold);--muted:#d9c3ab;
+  --rule:#77543a;--line:var(--rule);--ink:#fff7eb;
+  background:var(--dark-paper);color:#f3e6d5;
+  box-shadow:0 0 0 100vmax var(--dark-paper);clip-path:inset(0 -100vmax)
 }
-.book-edition .table-menu{--band:var(--parchment);--line:#d2b997}
-.book-edition .table-menu h2{color:var(--teak)}
-.book-edition .dish-choice button[aria-expanded=true]{background:#fdf6e9;box-shadow:inset 3px 0 var(--brass);padding-inline:12px}
-.book-edition .dish-choice b{color:var(--price);font-weight:600}
+.book-edition :is(.book-set,.table-menu) :is(h2,a:hover){color:var(--ink)}
+.book-edition :is(.book-set,.table-menu) :focus-visible{outline-color:var(--gold)}
+.book-edition .dish-choice button[aria-expanded=true]{
+  background:#4b2c1a;box-shadow:inset 3px 0 var(--gold);padding-inline:12px
+}
+.book-edition .dish-choice button[aria-expanded=false] svg{color:var(--gold);opacity:.8}
+.book-edition .dish-choice b{color:var(--gold);font-weight:600}
 .book-edition .table-menu figcaption{color:var(--muted)}
 .book-edition .guestbook{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,44fr);gap:8%;align-items:center}
 .guest-note:only-child{grid-column:1/-1}
@@ -298,7 +305,7 @@ html:has(.portrait-viewer[open]){overflow:hidden}
  .guest-note a{margin-top:6px}
 }
 .paper-site .book-edition .reserve{
- --paper:#28170e;background:var(--paper);color:var(--sheet);border-top:2px solid var(--brass)
+ --paper:var(--dark-paper);background:var(--paper);color:var(--sheet);border-top:2px solid var(--brass)
 }
 .book-edition .reserve .house-drawing{width:136px;color:var(--gold);margin:0 0 20px}
 .book-edition .reserve h2{color:var(--sheet)}
@@ -377,9 +384,12 @@ html:lang(th) .book-edition .visit-once span{display:inline-block;max-width:100%
 .set-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px}
 #set-contents .set-actions a:first-child,.book-delivery a{
  display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;
- background:var(--teak);color:var(--sheet);padding:7px 22px;text-decoration:none;font-weight:600;border-radius:26px
+ padding:7px 22px;text-decoration:none;font-weight:600;border-radius:26px
 }
-#set-contents .set-actions a:first-child:hover,.book-delivery a:hover{background:var(--brown);color:#fff}
+#set-contents .set-actions a:first-child{background:var(--gold);color:var(--night)}
+#set-contents .set-actions a:first-child:hover{background:#f9d9ae}
+.family-book .book-delivery a{background:var(--teak);color:var(--sheet)}
+.family-book .book-delivery a:hover{background:var(--brown);color:#fff}
 .book-delivery{width:var(--spread);margin:auto;padding-block:var(--chapter-gap);display:flex;align-items:center;justify-content:center;gap:6%;border-bottom:1px solid var(--hairline)}
 .book-delivery>div{max-width:32em}
 .book-delivery img{width:min(32%,230px);height:auto}
