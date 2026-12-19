@@ -50,14 +50,13 @@ export default function AppShell({
     return <main className="min-h-screen flex-grow">{children}</main>;
   }
 
-  const paper = navbar.previewNavigation;
   const section = pathname.split("/")[1];
-  const page = paper ? (pathname.split("/")[2] ? section+"-detail" : section) : undefined;
+  const page = pathname.split("/")[2] ? section+"-detail" : section;
 
-  const chapter = paper && page === section && !["visit", "menu", "shop", "directions"].includes(section)
+  const chapter = page === section && !["visit", "menu", "shop", "directions"].includes(section)
     ? <RunningHead section={section}/> : null;
 
-  if (isShop) return <div className={paper ? "public-site contents paper-site paper-shop" : "public-site contents"} data-page={page}>
+  if (isShop) return <div className="public-site contents paper-site paper-shop" data-page={page}>
     <Localize />
     <header className="sticky top-0 z-50 border-b border-accent/20 bg-[#1a100a]/95 backdrop-blur-md">
       <nav aria-label="เมนูสั่งซื้อ" className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-2 sm:min-h-16 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
@@ -70,7 +69,7 @@ export default function AppShell({
     <footer className="border-t border-accent/20 px-4 py-6 text-center text-sm text-primary/70">บ้าน 100 ปี ลำลำลับแล · <Link href="/" className="inline-flex min-h-11 items-center text-accent underline">กลับหน้าร้าน</Link></footer>
   </div>;
   return (
-    <div className={paper ? "public-site restaurant-site contents paper-site" : "public-site restaurant-site contents"} data-page={page}>
+    <div className="public-site restaurant-site contents paper-site" data-page={page}>
       <Navbar {...navbar} />
       <Localize />
       <main className="flex-grow pb-16 md:pb-0">
@@ -78,7 +77,7 @@ export default function AppShell({
         {children}
       </main>
       {footer}
-      {!isShop && <MobileQuickBar phone={phone} googleMapsUrl={googleMapsUrl} book={paper} onMenu={page === "menu"}/>}
+      {!isShop && <MobileQuickBar phone={phone} googleMapsUrl={googleMapsUrl} book onMenu={page === "menu"}/>}
     </div>
   );
 }

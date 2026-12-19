@@ -18,6 +18,7 @@ const zoneLabels: Record<string, string> = {
   'ดอนสัก–ฝายหลวง–แม่พูล': 'ฝายหลวง–แม่พูล • ล้านนา',
 };
 export default function Guide() {
+  const mapImage = "/travel/laplae-map-v65.webp";
   const [zone, setZone] = useState('ทั้งหมด');
   const [query, setQuery] = useState('');
   const term = query.trim().toLowerCase();
@@ -37,12 +38,14 @@ export default function Guide() {
       <nav aria-label="ส่วนต่าง ๆ ในคู่มือ" className="travel-actions"><a href="#illustration">ดูภาพรวม</a><a href="#places">เลือกที่เที่ยว</a><a href="#real-map">ดูในแผนที่</a></nav>
     </header>
     <section id="illustration" aria-label="ภาพแนะนำสถานที่" className="travel-section">
-      <div className="travel-heading"><h2>ลับแลมีอะไรให้แวะบ้าง</h2><a href="/travel/laplae-map-v65.webp" target="_blank" rel="noreferrer">เปิดภาพใหญ่ ↗</a></div>
+      <div className="travel-heading"><h2>ลับแลมีอะไรให้แวะบ้าง</h2><a href={mapImage} className="map-enlarge" target="_blank" rel="noreferrer">เปิดภาพใหญ่ ↗</a></div>
       <div className="travel-poster">
-        <Image sizes="(max-width:760px) 96vw, (max-width:1200px) 60vw, 690px" loading="eager" src="/travel/laplae-map-v65.webp" width="3600" height="1800" alt="ภาพแนะนำที่เที่ยวลับแล แบ่งโซนทุ่งยั้ง • สุโขทัย ย่านประตูเมือง และฝายหลวง–แม่พูล • ล้านนา" fetchPriority="high" />
+        <a className="map-image" href={mapImage} target="_blank" rel="noreferrer" aria-label="เปิดภาพใหญ่ ↗">
+          <Image sizes="(max-width:760px) 96vw, (max-width:1200px) 60vw, 690px" loading="eager" src={mapImage} width="3600" height="1800" alt="ภาพแนะนำที่เที่ยวลับแล แบ่งโซนทุ่งยั้ง • สุโขทัย ย่านประตูเมือง และฝายหลวง–แม่พูล • ล้านนา" fetchPriority="high" />
+        </a>
         {data.places.map(p => <a key={p.id} href={`#${p.id}`} onClick={reveal} aria-label={`ดูรายละเอียด ${p.name}`} title={p.name} className="travel-hotspot" style={{ left: `${p.hotspot[0]}%`, top: `${p.hotspot[1]}%` }} />)}
       </div>
-      <p className="travel-note">แตะหมายเลขในภาพเพื่ออ่านต่อ ภาพนี้ใช้แนะนำสถานที่ ไม่ได้แสดงระยะทางจริง บนมือถือเลือกจากรายชื่อด้านล่างจะอ่านง่ายกว่าครับ</p>
+      <p className="travel-note">แตะภาพเพื่อขยาย หรือเลือกสถานที่จากรายชื่อด้านล่าง แผนที่นี้ไม่ได้แสดงระยะทางจริง</p>
     </section>
     </div>
     <section id="places" className="travel-section">

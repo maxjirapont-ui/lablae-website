@@ -114,7 +114,6 @@ html:not(:lang(th)) .homeplace .set-price span{display:none}
 .homeplace .journal .rubric{justify-content:center}
 .homeplace .reserve,.homeplace>section[aria-labelledby="visit-questions"]{background:#28211a}
 .homeplace .networks{justify-content:center}
-.homeplace .design-options,.restaurant-home .design-options{flex-wrap:wrap;row-gap:0}
 @media(max-width:1100px){
  .homeplace .house-story .house-pair,.homeplace .shared-meal{grid-template-columns:51% 1fr;gap:5%}
  .visiting{gap:4vw;font-size:16px}
@@ -148,8 +147,6 @@ html:not(:lang(th)) .homeplace .set-price span{display:none}
  .set-price{font-size:16px;margin:8px 0}
  .family-album{gap:4px}
  .homeplace .house-pair .house-copy p.rubric{font-size:15px;margin:0 0 9px}
- .restaurant-home .design-options,.table-edition .design-options{font-size:12px;column-gap:5px}
- .restaurant-home .design-options a{padding-inline:4px}
 }
 @media(max-width:374px){
  .homeplace .veranda{padding-inline:5%}

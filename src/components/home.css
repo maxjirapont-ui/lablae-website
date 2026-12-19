@@ -77,10 +77,6 @@ html:lang(zh) .opening h1{font-size:clamp(38px,4.5vw,80px);line-height:1.24}
 }
 @media(max-width:355px){.opening-copy{padding:17px 15px 24px}.intro-line{font-size:15px}.visit-strip{grid-template-columns:auto;justify-content:start}.dining-links{gap:12px}.dining-links .menu-link{padding:11px 12px}}
 
-/* The options are available only in a local design preview. */
-.design-options{display:flex;justify-content:center;gap:clamp(12px,3vw,52px);background:#fffdf7;border-bottom:1px solid #dcd4c2;font-size:14px}
-.design-options a{padding:8px 6px;border-bottom:2px solid transparent}
-.design-options a[aria-current]{font-weight:700;color:#923c1f;border-color:currentColor}
 .house-opening,.cook-opening{position:relative}
 .house-opening{background:#211810;color:#fffaf0;isolation:isolate}
 .house-opening .opening-scene,.house-opening:after{position:absolute;inset:0;z-index:-1}

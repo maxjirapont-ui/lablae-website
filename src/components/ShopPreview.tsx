@@ -3,7 +3,7 @@
 import ShopContactButtons from "./ShopContactButtons";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 import { SHOP_DRAFT_KEY, clearRecentShopOrder, finishShopDraft, readRecentShopOrder, readShopDraft, saveShopDraft, type ShopAttempt } from "@/lib/shop-draft";
 import { trackWebsiteAction } from "@/lib/website-analytics";
@@ -28,12 +28,12 @@ const buttonClass = "rounded-xl focus-visible:outline-2 focus-visible:outline-of
 const emptyAddress: ShopAddress = {
   name: "", phone: "", address: "", subdistrict: "", district: "", province: "", postcode: "", note: "",
 };
-const subscribeToHydration = () => () => {};
 
 export default function ShopPreview({testing = true}: {testing?:boolean}) {
   const pendingRef = useRef<ShopAttempt | null>(null);
   const completed = useRef(false);
   const [pendingAttempt, setPendingAttempt] = useState<ShopAttempt | null>(null);
+  const [chooseDraft, setChooseDraft] = useState(false);
   const [draftReady, setDraftReady] = useState(false);
   const [recentOrder, setRecentOrder] = useState<{url:string;number:string} | null>(null);
   const started = useRef(false);
@@ -69,11 +69,10 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
       setSubmitError(controller.signal.aborted ? "รอนานกว่าปกติ ยังตรวจผลไม่ได้ กดลองส่งรายการเดิมอีกครั้งได้โดยไม่สั่งซ้ำ" : "เชื่อมต่อไม่สำเร็จ กดลองอีกครั้งได้ ระบบจะตรวจรายการเดิมให้โดยไม่สั่งซ้ำ"); setSending(false);
     } finally { clearTimeout(timeout); }
   }
-  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [quantityText, setQuantityText] = useState(String(SHOP_PROMOTION.quantity));
   const [address, setAddress] = useState<ShopAddress>(emptyAddress);
   const [errors, setErrors] = useState<ShopAddressErrors>({});
-  const locked = sending || Boolean(pendingAttempt);
+  const locked = !draftReady || chooseDraft || sending || Boolean(pendingAttempt);
   const [imageFailed, setImageFailed] = useState(false);
   const quantity = /^\d+$/.test(quantityText) ? Number(quantityText) : NaN;
   const estimate = estimateShopOrder(quantity);
@@ -92,7 +91,16 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
       if (restored) {
         setQuantityText(restored.quantityText); setAddress(restored.address);
         pendingRef.current=restored.pending; setPendingAttempt(restored.pending);
-        if (location.hash === "#review" || restored.pending) {
+        const reviewing = location.hash === "#review";
+        const saved = /^\d+$/.test(restored.quantityText) && estimateShopOrder(Number(restored.quantityText));
+        if (!reviewing && !restored.pending && saved && saved.quantity !== SHOP_PROMOTION.quantity) {
+          setChooseDraft(true);
+          // A reload may restore the scroll position halfway down the locked form.
+          requestAnimationFrame(() => {
+            if (active) document.getElementById("draft-title")?.scrollIntoView({block:"nearest", behavior:"instant"});
+          });
+        }
+        if (reviewing || restored.pending) {
           requestAnimationFrame(() => {
             const summary = document.getElementById("shop-summary");
             summary?.focus({ preventScroll: true });
@@ -121,6 +129,14 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
     field?.scrollIntoView({ block: "center", behavior: "instant" });
   }
 
+  function resumeDraft(useOffer: boolean) {
+    if (!chooseDraft || pendingRef.current || sending) return;
+    markStarted();
+    if (useOffer) setQuantityText(String(SHOP_PROMOTION.quantity));
+    setChooseDraft(false);
+    requestAnimationFrame(() => document.getElementById("shop-quantity-heading")?.focus());
+  }
+
   function choosePromotion() {
     if (locked) return;
     markStarted();
@@ -134,7 +150,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
 
   function order(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending) return;
+    if (sending || !draftReady || chooseDraft) return;
     // An uncertain request must be retried with its original saved payload.
     if (pendingAttempt) { void submitOrder(); return; }
     if (!estimate) {
@@ -217,6 +233,20 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
         <p className="mt-2 text-base text-primary/80">แพ็กละ 500 กรัม · ปรุงสุก · ซีลสูญญากาศ</p>
       </div>
 
+      {chooseDraft && estimate && (
+        <section className="draft-choice" aria-labelledby="draft-title">
+          <h2 id="draft-title" className="font-bold text-xl">ครั้งก่อนเลือกไว้ {quantity + " แพ็ก"}</h2>
+          <p className="mt-1">เลือกจำนวนได้เลยครับ ไม่ต้องกรอกที่อยู่ซ้ำ</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => resumeDraft(true)}>
+              ใช้โปร {SHOP_PROMOTION.quantity + " แพ็ก"} · {money(SHOP_PROMOTION.priceBaht)} บาท
+            </button>
+            <button type="button" onClick={() => resumeDraft(false)}>
+              ใช้จำนวนเดิม {quantity + " แพ็ก"} · {money(estimate.estimatedSubtotalBaht ?? estimate.goodsBaht)} บาท
+            </button>
+          </div>
+        </section>
+      )}
       {recentOrder && <div className="mb-5 rounded-xl border border-accent/40 px-4 py-2">
         <a href={recentOrder.url} className="block min-h-11 py-2 font-bold text-accent underline">ดูออเดอร์ล่าสุด {recentOrder.number}</a>
         <details className="text-sm text-primary/80">
@@ -239,7 +269,6 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
               </> : <p className="mt-2">{estimate.shippingBaseBaht === null ? "ยังไม่รวมค่าส่ง · ร้านจะแจ้งก่อนชำระเงิน" : `รวมค่าส่งแช่แข็ง ${money(estimate.shippingBaseBaht)} บาทแล้ว`}</p>}
             </> : <p>กรุณาใส่จำนวนแพ็กเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป</p>}
           </div>
-          <button type="button" onClick={continueToShipping} disabled={!hydrated || !draftReady || locked} className={`${buttonClass} inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent px-5 py-3 font-bold text-[#261810] hover:bg-accent/85`}>{estimate ? "กรอกที่อยู่จัดส่ง" : "เลือกจำนวน"}<ArrowRight size={18} aria-hidden="true" /></button>
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#f1e6d5]">
             {imageFailed ? <div className="flex h-full items-center justify-center text-stone-700">ไส้อั่วลำลำลับแล · 500 กรัม</div> : (
               <Image src={SHOP_PRODUCT.image} alt={SHOP_PRODUCT.imageAlt} fill sizes="(min-width: 1280px) 489px, (min-width: 768px) 45vw, calc(100vw - 32px)" className="object-contain" loading="eager" onError={() => setImageFailed(true)} />
@@ -260,7 +289,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
                     return (
                       <label key={bundle.quantity} className={`block min-w-0 cursor-pointer rounded-xl border-2 px-2 py-3 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-amber-800 ${selected ? "border-[#653c20] bg-[#f1e6d5]" : "border-stone-300 bg-white hover:border-stone-500"}`}>
                         <input id={`shop-bundle-${bundle.quantity}`} type="radio" name="shop-bundle" value={bundle.quantity} checked={selected} onChange={() => { markStarted(); setQuantityText(String(bundle.quantity)); }} aria-label={`${bundle.quantity} แพ็ก`} aria-describedby={`shop-bundle-price-${bundle.quantity}`} className="sr-only" />
-                        <span className="block text-lg font-bold">{bundle.quantity} แพ็ก</span>
+                        <span className="block text-lg font-bold">{bundle.quantity + " แพ็ก"}</span>
                         <span id={`shop-bundle-price-${bundle.quantity}`} className="mt-1 block text-lg font-bold tracking-tight text-[#653c20] sm:text-xl">{money(bundle.estimatedSubtotalBaht)} <span className="block text-sm font-normal">บาท · ส่งฟรี</span></span>
                       </label>
                     );
@@ -279,8 +308,10 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
                 </div>
               </div>
               {!estimate && <p id="shop-quantity-hint" role="status" className="mt-2 text-sm text-red-800">กรุณาใส่จำนวนเต็มตั้งแต่ 1 ขึ้นไปและไม่มากเกินกว่าระบบจะคำนวณได้</p>}
-              {bundleSuggestion && <p className="mt-3 text-sm text-stone-700">เพิ่มอีก {bundleSuggestion.extraPacks} แพ็ก จ่ายเพิ่ม {money(bundleSuggestion.extraTotalBaht)} บาท ส่งฟรี <button type="button" onClick={choosePromotion} className={`${buttonClass} min-h-11 px-2 py-2 font-bold text-[#653c20] underline underline-offset-4`}>เลือก 3 แพ็ก</button></p>}
+              {bundleSuggestion && <p className="mt-3 text-sm text-stone-700">{`เพิ่มอีก ${bundleSuggestion.extraPacks} แพ็ก จ่ายเพิ่ม ${money(bundleSuggestion.extraTotalBaht)} บาท ส่งฟรี`} <button type="button" onClick={choosePromotion} className={`${buttonClass} min-h-11 px-2 py-2 font-bold text-[#653c20] underline underline-offset-4`}>เลือก 3 แพ็ก</button></p>}
             </section>
+
+            <button type="button" onClick={continueToShipping} disabled={locked} className={`${buttonClass} inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent px-5 py-3 font-bold text-[#261810] hover:bg-accent/85`}>{estimate ? "กรอกที่อยู่จัดส่ง" : "เลือกจำนวน"}<ArrowRight size={18} aria-hidden="true" /></button>
 
             <section aria-labelledby="shop-address-heading" className="space-y-3 border-t border-stone-200 pt-5">
               <h2 id="shop-address-heading" className="text-xl font-bold">ข้อมูลจัดส่ง</h2>
@@ -307,7 +338,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
           {pendingAttempt && !sending && <p className="text-sm text-stone-700">ยังตรวจผลการสั่งไม่ได้ กดลองรายการเดิมก่อนแก้ข้อมูล</p>}
           {submitError && <p role="alert" className="text-red-800">{submitError}</p>}
           {Object.values(errors).some(Boolean) && <p role="alert" className="text-sm text-red-800">กรุณาตรวจช่องที่มีข้อความสีแดง</p>}
-          <button type="submit" disabled={!hydrated || !draftReady || sending} className={`${buttonClass} flex w-full items-center justify-center gap-2 bg-[#653c20] px-4 py-4 text-base font-bold text-white hover:bg-[#4b2c18]`}>{sending ? "กำลังบันทึก…" : pendingAttempt ? "ลองส่งรายการเดิมอีกครั้ง" : "สั่งซื้อ · ไปชำระเงิน"}<ArrowRight size={18} aria-hidden="true" /></button>
+          <button type="submit" disabled={!draftReady || sending || chooseDraft} className={`${buttonClass} flex w-full items-center justify-center gap-2 bg-[#653c20] px-4 py-4 text-base font-bold text-white hover:bg-[#4b2c18]`}>{sending ? "กำลังบันทึก…" : pendingAttempt ? "ลองส่งรายการเดิมอีกครั้ง" : "สั่งซื้อ · ไปชำระเงิน"}<ArrowRight size={18} aria-hidden="true" /></button>
           <p className="text-center text-sm leading-relaxed text-stone-600">ชำระผ่าน QR แล้วแนบสลิป ร้านตรวจเงินแล้วโทรนัดวันส่ง</p>
           <details className="text-sm text-stone-700">
             <summary className="cursor-pointer min-h-11 py-3">ถามวันส่ง / ติดต่อร้าน</summary>

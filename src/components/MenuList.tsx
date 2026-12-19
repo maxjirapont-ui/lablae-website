@@ -100,7 +100,7 @@ export default function MenuList({
       if (list) list.push(item);
       else groups.set(label, [item]);
     };
-    const tiers = ["ตรงกับชื่อเมนู", "ชื่อเมนูใกล้เคียง", "มีในชุดนี้ด้วย", "พบในคำอธิบาย"];
+    const tiers = ["ตรงกับชื่อเมนู", "ชื่อเมนูที่มีคำว่า", "พบในรายละเอียดชุด", "พบในคำอธิบาย"];
     for (const item of orderedItems) {
       const group = getGroupForCategory(item.category);
       if (query) {
@@ -144,7 +144,7 @@ export default function MenuList({
     return (
       <div
         key={item.id}
-        data-set={item.category.includes("ขันโตก") || undefined}
+        data-set={getGroupForCategory(item.category) === "เซตขันโตก" || undefined}
         className="menu-row flex flex-col overflow-hidden rounded-2xl bg-[#241710] border border-accent/20 hover:border-accent/45 shadow-xs hover:shadow-md transition-all font-thai group"
       >
         {photo && !failedPhotos.has(photo) ? (
@@ -190,7 +190,7 @@ export default function MenuList({
             </h4>
             <div className="flex-grow border-b border-dotted border-accent/25 min-w-[12px] h-1 self-center" style={{ transform: 'translateY(4px)' }} />
             <span className="font-bold text-base sm:text-lg text-accent shrink-0">
-              {menuPrice(item.price)}{item.category.includes("ขันโตก") && " / ชุด"}
+              {menuPrice(item.price)}{getGroupForCategory(item.category) === "เซตขันโตก" && " / ชุด"}
             </span>
           </div>
           {item.description && (
@@ -234,7 +234,7 @@ export default function MenuList({
             {sections.map(({label, items}) => (
               <div key={label} className="menu-section space-y-3">
                 <div className="flex items-center gap-4">
-                  <h3 className="font-bold text-lg text-accent"><span role={picks ? "status" : undefined}>{label} ({items.length})</span></h3>
+                  <h3 className="font-bold text-lg text-accent"><span role={picks ? "status" : undefined}>{label} {query && label === "ชื่อเมนูที่มีคำว่า" && <bdi translate="no">“{searchQuery.trim()}” </bdi>}({items.length})</span></h3>
                   <div className="flex-grow h-px bg-accent/20" />
                   {picks && allButton}
                 </div>

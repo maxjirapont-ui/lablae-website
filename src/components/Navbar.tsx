@@ -5,11 +5,11 @@ import Link from "next/link";
 import Languages from "./Languages";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, Calendar, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import AnnouncementBanner, { AnnouncementBannerProps } from "./AnnouncementBanner";
 
 interface NavbarProps {
-  previewNavigation?: boolean;
+  shopEnabled: boolean;
   logoUrl?: string;
   btnText?: string;
   btnLink?: string;
@@ -17,7 +17,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({
-  previewNavigation,
+  shopEnabled,
   logoUrl,
   btnText = "ดูเมนูอาหาร",
   btnLink = "/menu",
@@ -25,8 +25,8 @@ export default function Navbar({
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-  const menuPage = previewNavigation && pathname === "/menu";
-  const bookingHref = pathname === "/" || (previewNavigation && ["/en","/zh"].includes(pathname)) ? "#booking" : "/#booking";
+  const menuPage = pathname === "/menu";
+  const bookingHref = ["/", "/en", "/zh"].includes(pathname) ? "#booking" : "/#booking";
   const header = useRef<HTMLElement>(null);
   const headerTop = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -108,33 +108,26 @@ export default function Navbar({
     };
   }, [isOpen, closeMenu]);
 
-  const navLinks = [
-    { name: "หน้าแรก", href: "/" },
-    { name: "เมืองลับแล", href: "/lablae" },
-    { name: "รู้จักเรา", href: "/about" },
-    { name: btnText, href: btnLink },
-    { name: "เที่ยวลับแล", href: "/travel" },
-    { name: "แวะลับแล", href: "/visit" },
-    { name: "ตำราลับแลง", href: "/blog" },
-  ];
-
   const travelLinks = [
     {name:"ประวัติเมืองลับแล", href:"/lablae"},
     {name:"แผนที่และที่เที่ยว", href:"/travel"},
-    {name:"เรื่องกินและเรื่องน่ารู้", href:"/visit"},
   ];
   const menuLabel = btnLink === "/menu" && btnText === "ดูเมนูอาหาร" ? "เมนูและราคา" : btnText;
-  const primaryLinks = previewNavigation ? [
+  const primaryLinks = [
     {name:"หน้าแรก",href:"/"}, {name:menuLabel,href:btnLink}, {name:"รู้จักเรา",href:"/about"},
     {name:"แผนที่และที่จอดรถ",href:"/directions"}
-  ] : navLinks;
+  ];
 
   const isActive = (href: string) => {
     if (href === "/") return ["/", "/en", "/zh"].includes(pathname);
     return pathname.startsWith(href);
   };
 
-  const guide = previewNavigation && <details className="guide-links">
+  const readingLinks = <>
+    <Link href="/visit" onClick={() => closeMenu(true)} aria-current={isActive("/visit") ? "page" : undefined}>ก่อนมาร้าน</Link>
+    <Link href="/blog" onClick={() => closeMenu(true)} aria-current={isActive("/blog") ? "page" : undefined}>ตำราลับแลง</Link>
+  </>;
+  const guide = <details className="guide-links">
     <summary>เที่ยวเมืองลับแล <ChevronDown aria-hidden size={17}/></summary>
     {travelLinks.map(link => <Link key={link.href} href={link.href} onClick={() => closeMenu(true)}
       aria-current={isActive(link.href) ? "page" : undefined}>{link.name}</Link>)}
@@ -154,7 +147,7 @@ export default function Navbar({
         )}
         <nav
           aria-label="เมนูหลัก"
-          className={previewNavigation ? "site-navigation book-navigation" : "site-navigation"}
+          className="site-navigation book-navigation"
         >
           <div className="max-w-7xl mx-auto px-1 min-[360px]:px-4 sm:px-6 lg:px-8">
             <div className="site-navigation-inner">
@@ -164,7 +157,7 @@ export default function Navbar({
                     <Image
                       src={logoUrl}
                       alt="บ้าน 100 ปี ลำลำลับแล"
-                      aria-hidden={previewNavigation || undefined}
+                      aria-hidden="true"
                       width={40}
                       height={40}
                       sizes="40px"
@@ -208,7 +201,6 @@ export default function Navbar({
                     onClick={() => closeMenu()}
                     className="inline-flex items-center px-4 py-2 border border-accent/70 text-sm font-semibold rounded-full text-accent hover:bg-accent hover:text-[#1c120c] transition-all duration-300 shadow-md hover:scale-102"
                   >
-                    {!previewNavigation && <Calendar aria-hidden="true" className="w-4 h-4 mr-1.5" />}
                     จองโต๊ะ
                   </Link>}
                 </div>
@@ -221,11 +213,11 @@ export default function Navbar({
                     aria-expanded={isOpen}
                     aria-controls="restaurant-mobile-menu restaurant-desktop-menu"
                     className="inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-xl text-accent hover:text-[#fff7ed] bg-[#241710]/80 border border-accent/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent cursor-pointer shadow-xs active:scale-95 transition-all"
-                    aria-label={previewNavigation ? (isOpen ? "เพิ่มเติม · ปิดเมนู" : "เพิ่มเติม") : (isOpen ? "ปิดเมนู" : "เปิดเมนู")}
+                    aria-label={isOpen ? "เพิ่มเติม · ปิดเมนู" : "เพิ่มเติม"}
                   >
                     <span className="xl:hidden">
                       {isOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
-                      {previewNavigation && <span className="more-label">{isOpen ? "ปิด" : "เพิ่มเติม"}</span>}
+                      <span className="more-label">{isOpen ? "ปิด" : "เพิ่มเติม"}</span>
                     </span>
                     <span className="hidden xl:inline-flex items-center gap-1 font-thai text-sm font-medium">
                       เพิ่มเติม
@@ -238,21 +230,21 @@ export default function Navbar({
                     hidden={!isOpen}
                     className={`${isOpen ? "hidden xl:block" : "hidden"} absolute right-0 top-full mt-3 w-64 rounded-xl bg-[#261810] border border-accent/30 p-2 shadow-xl`}
                   >
-                    {previewNavigation && <Link href="/blog" onClick={() => closeMenu(true)}>ตำราลับแลง</Link>}
+                    {readingLinks}
                     {guide}
-                    <Link
+                    {shopEnabled && <Link
                       href="/shop"
                       onClick={() => closeMenu(true)}
                       aria-current={isActive("/shop") ? "page" : undefined}
                       className="block px-3 py-3 rounded-lg text-accent font-thai font-semibold hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent"
                     >
                       สั่งไส้อั่วส่งถึงบ้าน
-                    </Link>
+                    </Link>}
                   </div>
                 </div>
               </div>
             </div>
-            {previewNavigation && !menuPage && !isOpen && (
+            {!menuPage && !isOpen && (
               <div className="book-shortcuts xl:hidden">
                 <Link className="tablet-menu-link" href={btnLink}>{menuLabel}</Link>
                 <Link className="mobile-story-link" href="/about" aria-current={isActive("/about") ? "page" : undefined}>รู้จักเรา</Link>
@@ -289,24 +281,23 @@ export default function Navbar({
               {link.name}
             </Link>
           ))}
-          {previewNavigation && <Link href="/blog" onClick={() => closeMenu(true)}>ตำราลับแลง</Link>}
+          {readingLinks}
           {guide}
           {!menuPage && <Link
             href={bookingHref}
             onClick={() => closeMenu(true)}
             className="flex items-center justify-center w-full px-4 py-3 mt-4 text-center text-accent border border-accent/50 bg-accent/10 hover:bg-accent hover:text-[#1c120c] rounded-full font-thai font-bold transition-all shadow-md focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {!previewNavigation && <Calendar aria-hidden="true" className="w-4 h-4 mr-2" />}
             จองโต๊ะอาหารล่วงหน้า
           </Link>}
-          <Link
+          {shopEnabled && <Link
             href="/shop"
             onClick={() => closeMenu(true)}
             aria-current={isActive("/shop") ? "page" : undefined}
             className="block px-4 py-3 text-center text-accent font-thai font-semibold rounded-xl hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent"
           >
             สั่งไส้อั่วส่งถึงบ้าน
-          </Link>
+          </Link>}
         </div>
       </div>
     </header>

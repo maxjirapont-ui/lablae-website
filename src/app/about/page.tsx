@@ -27,7 +27,7 @@ export default async function AboutPage() {
     aboutData = DEFAULT_ABOUT_DATA;
   }
 
-  if (process.env.HOME_DESIGN_PREVIEW === "1" && aboutData.header_title === DEFAULT_ABOUT_DATA.header_title) {
+  if (aboutData.header_title === DEFAULT_ABOUT_DATA.header_title) {
     aboutData = {
       ...aboutData,
       header_title: "บ้านไม้หลังเดียวของคนสี่รุ่น",
@@ -41,9 +41,8 @@ export default async function AboutPage() {
   const address = (await getSetting("address")) || "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์";
   const googleMapsUrl = (await getSetting("google_maps_url")) || "https://maps.app.goo.gl/8xsKvMFqaAMfE3K87";
 
-  const {portrait, cook} = process.env.HOME_DESIGN_PREVIEW === "1"
-    ? familyPhotosFromAlbum(await getSetting("custom_stories_data")) : {};
-  const house = process.env.HOME_DESIGN_PREVIEW === "1" && !portrait && !cook && await getSetting("home_about_image");
+  const {portrait, cook} = familyPhotosFromAlbum(await getSetting("custom_stories_data"));
+  const house = !portrait && !cook && await getSetting("home_about_image");
   return (
     <AboutClientView
       cover={portrait || cook ? <figure className="family-cover">

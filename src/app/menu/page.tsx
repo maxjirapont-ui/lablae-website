@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getMenuItems, getSetting } from "@/lib/data";
 import MenuList from "@/components/MenuList";
 import VisitQuestions from "@/components/VisitQuestions";
-import { FileText, AlertCircle, Calendar, MapPin } from "lucide-react";
+import { FileText, AlertCircle, MapPin } from "lucide-react";
 
 export const revalidate = 0; // Disable static cache for menu, so dashboard updates show instantly
 
@@ -17,12 +17,10 @@ export const metadata = pageMetadata(
 export default async function MenuPage({searchParams}: {searchParams: Promise<{category?: string}>}) {
   const {category} = await searchParams;
   const menuItems = await getMenuItems();
-  const book = process.env.HOME_DESIGN_PREVIEW === "1";
-  const startWithPicks = book && menuItems.some(item => item.is_recommended);
+  const startWithPicks = menuItems.some(item => item.is_recommended);
   const initialCategory = category || (startWithPicks ? "เมนูแนะนำ" : "ทั้งหมด");
 
   const showHeader = (await getSetting("menu_page_header_show")) !== "0"; // default true
-  const layoutStyle = (await getSetting("menu_page_layout")) || "grid"; // default grid
   const categoriesOrder = (await getSetting("menu_categories_order")) || "เซตขันโตก,ของทอด/ย่าง,ลาบ/แกง,น้ำพริก / เครื่องเคียง,ส้มตำบ้าน 100 ปี,ข้าวพันผัก,เครื่องดื่มและน้ำสมุนไพร,ข้าวและเส้น,อาหารพื้นบ้าน,จานเดียว,กับข้าว,เครื่องดื่ม";
 
   // Dynamic texts and PDF URL
@@ -42,11 +40,11 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
       {/* Header */}
       {!showHeader && <h1 className="sr-only">เมนูอาหารและราคา บ้าน 100 ปี ลำลำลับแล</h1>}
       {showHeader && (
-        <div className={book ? "menu-heading" : "text-center space-y-3"}>
+        <div className="menu-heading">
           <h1 className="text-3xl sm:text-4xl font-bold font-thai text-primary">
             {title}
           </h1>
-          <p className={book ? "menu-subtitle" : "font-thai text-sm text-primary/85 max-w-xl mx-auto leading-relaxed"}>
+          <p className="menu-subtitle">
             ราคาขันโตกต่อชุด · ดูอาหารที่รวมในแต่ละชุดด้านล่าง
           </p>
 
@@ -66,7 +64,7 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
         key={initialCategory}
         initialCategory={initialCategory}
         initialItems={menuItems}
-        layoutStyle={book ? "classic" : layoutStyle}
+        layoutStyle="classic"
         showSearch={true}
         categoriesOrder={categoriesOrder}
       />
@@ -75,13 +73,6 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
         <p className="font-thai text-base font-semibold text-accent">{badge}</p>
         <p className="font-thai text-base text-primary/75">{subtitle}</p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
-            {!book && <Link
-              href="/#booking"
-              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-accent hover:bg-accent-dark text-primary-dark font-thai font-bold text-base transition-all hover:scale-[1.02] shadow-sm"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>จองโต๊ะอาหารล่วงหน้า</span>
-            </Link>}
 
             <Link
               href="/directions"
@@ -105,7 +96,7 @@ export default async function MenuPage({searchParams}: {searchParams: Promise<{c
           </div>
       </section>
 
-      <VisitQuestions kind="menu" showBookingLink={!book} />
+      <VisitQuestions kind="menu" showBookingLink={false} />
 
       <section className="border-t border-accent/20 pt-8 font-thai space-y-3">
         <h2 className="text-xl font-bold text-primary">เรื่องอาหารและบ้านของเรา</h2>

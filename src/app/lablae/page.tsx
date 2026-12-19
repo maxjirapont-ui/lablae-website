@@ -112,7 +112,7 @@ export default async function LablaePage() {
             อำเภอลับแล จังหวัดอุตรดิตถ์
           </p>
           <h1 className="text-4xl font-bold leading-tight text-primary sm:text-6xl">
-            ลับแล เมืองที่เรื่องเล่ายังอยู่ในอาหาร
+            ลับแล <span className="whitespace-nowrap">เมืองที่เรื่องเล่า</span>ยังอยู่ในอาหาร
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-primary/80 sm:text-lg">
             ลับแลเป็นอำเภอหนึ่งของจังหวัดอุตรดิตถ์ มีทั้งตำนานเมืองลับแล
@@ -136,11 +136,11 @@ export default async function LablaePage() {
             </Link>
           </div>
         </div>
-        {process.env.HOME_DESIGN_PREVIEW === "1" && <figure className="chapter-print">
+        <figure className="chapter-print">
           <Image src="/travel/LPL-003.webp" alt="ซุ้มประตูเมืองลับแล" width={1000} height={667}
             sizes="(max-width:760px) 90vw, 570px"/>
           <figcaption>ซุ้มประตูเมืองลับแล</figcaption>
-        </figure>}
+        </figure>
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-5 px-4 py-14 sm:px-6 md:grid-cols-3">

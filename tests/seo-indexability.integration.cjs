@@ -44,11 +44,11 @@ async function check(enabled, port) {
     assert(home.includes('id="local-restaurant-title"'));
     assert(home.includes('อาหารล้านนาผสมสุโขทัย'));
     assert.equal((home.match(/<h1\b/g) || []).length, 1);
-    const hero = (home.match(/<img\b[^>]+>/g) || []).find(tag => tag.includes('object-cover object-center'));
+    const hero = home.match(/<figure class="cover-house">\s*(<img\b[^>]+>)/)?.[1];
     assert(hero?.includes('loading="eager"') && hero.includes('fetchPriority="high"'));
     const fontPreloads = (homeResponse.headers.get('link') || '').split(',').filter(link => link.includes('as="font"'));
     assert.equal(fontPreloads.length, 5, 'Only Inter and four Thai Sarabun weights should be preloaded');
-    const logo = (home.match(/<img\b[^>]+>/g) || []).find(tag => tag.includes('alt="บ้าน 100 ปี ลำลำลับแล"'));
+    const logo = (home.match(/<img\b[^>]+>/g) || []).find(tag => tag.includes('alt="บ้าน 100 ปี ลำลำลับแล"') && tag.includes('aria-hidden="true"'));
     if (logo) assert(logo.includes('sizes="40px"') && logo.includes('width="40"'));
     const trackedHome = await (await request('/?utm_source=google')).text();
     assert(trackedHome.includes('<link rel="canonical" href="https://www.lablae.net"'));
@@ -69,6 +69,7 @@ async function check(enabled, port) {
     assert.equal(sitemapResponse.status, 200);
     const sitemap = await sitemapResponse.text();
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    assert.equal(home.includes('href="/shop"'), enabled);
     assert.equal(urls.includes('https://www.lablae.net/shop'), enabled);
     assert.equal(new Set(urls).size, urls.length);
     assert(!urls.some(url => /\/admin|\/shop\/orders|\/booking\//.test(url)));

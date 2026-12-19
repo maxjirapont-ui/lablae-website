@@ -129,6 +129,19 @@ async function main() {
   }
   await customer.locator('#shop-quantity').fill('2');
   assert.equal(await customer.getByTestId('shop-total').innerText(),'878 บาท');
+  await customer.locator('#shop-address').fill('ทดสอบการเก็บที่อยู่');
+  await customer.goto(base+'/');
+  await customer.locator('.book-delivery a').click();
+  await customer.getByRole('heading',{name:'ครั้งก่อนเลือกไว้ 2 แพ็ก'}).waitFor();
+  assert(await customer.locator('button[type=submit]').isDisabled());
+  await customer.getByRole('button',{name:/ใช้จำนวนเดิม 2 แพ็ก/}).click();
+  assert.equal(await customer.getByTestId('shop-total').innerText(),'878 บาท');
+  await customer.reload();
+  await customer.getByRole('button',{name:/ใช้โปร 3 แพ็ก/}).click();
+  assert.equal(await customer.locator('#shop-address').inputValue(),'ทดสอบการเก็บที่อยู่');
+  assert.equal(await customer.getByTestId('shop-total').innerText(),'999 บาท');
+  await customer.locator('#shop-address').fill('');
+  await customer.locator('#shop-quantity').fill('2');
   await customer.getByRole('button',{name:'เลือก 3 แพ็ก',exact:true}).click();
   assert.equal(await customer.locator('#shop-quantity').inputValue(),'3');
   assert.equal(await customer.getByTestId('shop-total').innerText(),'999 บาท');
@@ -145,6 +158,7 @@ async function main() {
   await customer.setViewportSize({width:390,height:844});
   // A customer's click flow creates a separate request and a reload preserves it.
   await customer.goto(base+'/shop');
+  await customer.getByRole('button',{name:/ใช้จำนวนเดิม 9 แพ็ก/}).click();
   await customer.getByRole('radio',{name:'3 แพ็ก',exact:true}).locator('..').click();
   await customer.getByRole('radio',{name:'9 แพ็ก',exact:true}).locator('..').click();
   await customer.getByRole('button',{name:'เพิ่มจำนวน 1 แพ็ก',exact:true}).click();
@@ -475,13 +489,13 @@ async function main() {
   assert.equal(await page.locator('section[id^="order-"]').count(),expectedReview);
   const ui=await browser.newPage({viewport:{width:390,height:844}});
   await ui.goto(base+'/');
-  await ui.getByRole('button',{name:'เปิดเมนู',exact:true}).focus();
+  await ui.getByRole('button',{name:'เพิ่มเติม',exact:true}).focus();
   await ui.keyboard.press('Tab');
   assert.equal(await ui.evaluate(()=>!!document.activeElement.closest('#restaurant-mobile-menu')),false);
-  await ui.getByRole('button',{name:'เปิดเมนู',exact:true}).click();
-  assert.equal(await ui.getByRole('button',{name:'ปิดเมนู',exact:true}).getAttribute('aria-expanded'),'true');
+  await ui.getByRole('button',{name:'เพิ่มเติม',exact:true}).click();
+  assert.equal(await ui.getByRole('button',{name:'เพิ่มเติม · ปิดเมนู',exact:true}).getAttribute('aria-expanded'),'true');
   await ui.keyboard.press('Escape');
-  assert.equal(await ui.getByRole('button',{name:'เปิดเมนู',exact:true}).getAttribute('aria-expanded'),'false');
+  assert.equal(await ui.getByRole('button',{name:'เพิ่มเติม',exact:true}).getAttribute('aria-expanded'),'false');
   const layout=[];
   for(const [width,height] of [[320,740],[390,844],[768,1024],[1440,1000]]) {
     await ui.setViewportSize({width,height}); await ui.goto(base+'/shop');

@@ -1,4 +1,3 @@
-/* Under the house — preview only. */
 .table-edition {
   --paper:#faf6ed;
   --ink:#36271e;
@@ -31,8 +30,6 @@
 .restaurant-site:has(.table-edition:not(.book-edition)) .site-navigation .site-actions>div:nth-child(2)>a[href$="#booking"] {
   background:#973c1c;border-radius:2px;color:#fff8f0;border:0
 }
-.table-edition .design-options{background:#efe8db;border-bottom:0;gap:24px;font-size:13px}
-.table-edition .design-options a{padding-block:6px}
 .table-cover {
   width:var(--spread);margin:auto;display:grid;align-content:center;
   grid-template-columns:38% minmax(0,1fr);grid-template-rows:1fr 1fr;
@@ -136,7 +133,6 @@
 @media(max-width:760px){
  .table-edition{--spread:90%}
  .restaurant-site:has(.table-edition) .site-navigation-inner{min-height:62px;padding:0}
- .table-edition .design-options{gap:12px;font-size:12px}
  .table-cover{display:flex;flex-direction:column;padding:22px 0 30px}
  .invitation{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
  .house-drawing{order:2;width:28%;margin:0;color:#9b512f}

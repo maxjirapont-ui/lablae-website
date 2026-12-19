@@ -1,4 +1,4 @@
-/* Customer pages only, enabled by the site's existing design preview flag. */
+/* Public restaurant pages. */
 body:has(.paper-site) { background:#faf7ef; }
 .paper-site {
   --sheet:#faf7ef;
@@ -361,7 +361,6 @@ body:has(.paper-site) { background:#faf7ef; }
  .paper-shop>header nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 6px}
  .paper-shop>header nav>div:last-child{grid-column:1/-1}
  .paper-site[data-page="shop"] main .shop-feature{display:grid;grid-template-columns:43% 1fr;gap:12px;align-items:center}
- .paper-site[data-page="shop"] main .shop-feature button{grid-column:1/-1}
  .paper-site[data-page="shop"] main .shop-feature>div:first-child{padding-block:0}
  .paper-site[data-page="shop"] main .shop-feature .text-5xl{font-size:34px}
  .paper-site[data-page="shop"] main .shop-feature p{margin-block:1px;line-height:1.45}
@@ -453,6 +452,22 @@ body:has(.paper-site) { background:#faf7ef; }
  .paper-site .menu-results[data-picks] .menu-row>div:first-child:not(:only-child){
    width:100%;height:auto;aspect-ratio:1.23;background:#f1e7d8
  }
- .paper-site .menu-results[data-picks] .menu-row img{object-fit:cover}
- .paper-site .menu-results[data-picks] .menu-row[data-set] img{object-fit:contain}
+ .paper-site .menu-results[data-picks] .menu-row:not([data-set]) img{
+   object-fit:contain;padding:clamp(12px,1.6vw,24px)
+ }
 }
+
+.paper-site .laplae-guide .map-image{display:block;cursor:zoom-in}
+.paper-site .laplae-guide .map-image img{display:block;width:100%;height:auto}
+.paper-site .laplae-guide .map-image:focus-visible{outline:3px solid var(--brown);outline-offset:-4px}
+.paper-site .laplae-guide .map-enlarge{
+ display:inline-flex;align-items:center;min-height:44px;padding:7px 13px;
+ background:var(--brown);color:var(--sheet);font-size:16px;font-weight:600;text-decoration:none;
+}
+.paper-site #illustration .travel-heading{gap:8px;margin-bottom:10px}
+.paper-site .laplae-guide .map-enlarge:hover{background:var(--teak)}
+.paper-shop main .draft-choice{border-block:1px solid var(--brass);background:var(--parchment);padding:16px;margin-bottom:18px}
+.paper-shop main .draft-choice button{min-height:44px;border:1px solid var(--brown);padding:8px 14px;font-weight:600}
+.paper-shop main .draft-choice button:first-child{background:var(--brown);color:var(--sheet)}
+.paper-shop main .draft-choice button:hover{text-decoration:underline}
+.paper-site .menu-section h3 bdi{overflow-wrap:anywhere}

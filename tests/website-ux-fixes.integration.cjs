@@ -31,7 +31,7 @@ async function main() {
   server = spawn(process.execPath, ['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3048'], {
     cwd:root, env:{...process.env, NODE_ENV:'production', NODE_OPTIONS:'',
       DATA_DIR:directory, DATABASE_PATH:filename, UPLOAD_DIR:uploads, SITE_URL:base,
-      WEBSITE_ANALYTICS_ENABLED:'0', SHOP_ORDERS_ENABLED:'1', HOME_DESIGN_PREVIEW:'1',
+      WEBSITE_ANALYTICS_ENABLED:'0', SHOP_ORDERS_ENABLED:'1', HOME_DESIGN_PREVIEW:'0',
       ADMIN_PASSWORD:'1555', ADMIN_PASSWORD_RESET:'1555', ADMIN_PASSWORD_RESET_VERSION:'whole-ux-fix-test-only',
       ADMIN_SESSION_SECRET:'whole-ux-fix-session-test-only',
       LINE_CHANNEL_ACCESS_TOKEN:'', LINE_CHANNEL_SECRET:'', LINE_GROUP_ID:'',
@@ -118,8 +118,15 @@ async function main() {
   const tray = await db.get('SELECT * FROM menus WHERE name=?','ขันโตกบ้าน 100 ปี');
   const selectedHouse = await db.get("SELECT value FROM settings WHERE key='home_about_image'");
   const home = await getHome();
-  for (const [path, language] of [['/', 'th'], ['/en', 'en'], ['/zh', 'zh'], ['/shop', 'th']]) {
+  for (const [path, language] of [['/', 'th'], ['/?view=kitchen', 'th'], ['/en', 'en'], ['/zh', 'zh'], ['/shop', 'th']]) {
     const page = path === '/' ? home : parse(await (await request(path)).text());
+    if (path !== '/shop') {
+      assert(page.querySelector('.family-book .cover-house img'), path);
+      assert(!page.querySelector('.design-options'));
+      assert(!page.querySelector('a[href*="?view="]'));
+      assert.equal(page.querySelector('#restaurant-mobile-menu a[href="/visit"]').text,'ก่อนมาร้าน');
+      assert(!page.querySelector('.guide-links a[href="/visit"]'));
+    }
     const controls = page.querySelectorAll('.language-switch select');
     assert.equal(controls.length, 1);
     assert(controls[0].getAttribute('aria-label'));
@@ -206,6 +213,15 @@ async function main() {
   const directions=await (await request('/directions')).text(); assert(directions.indexOf('เปิด Google Maps เพื่อนำทาง')<directions.indexOf('<iframe'));
   assert(directions.includes('มีที่จอดรถที่ร้าน') && directions.indexOf('มีที่จอดรถที่ร้าน')<directions.indexOf('<iframe'));
   assert(travel.includes('ค้นหาและเลือกย่าน'));
+  const guide = parse(travel);
+  const map = guide.querySelector('a.map-image');
+  assert(map.querySelector('img'));
+  assert.equal(map.getAttribute('href'),guide.querySelector('a.map-enlarge').getAttribute('href'));
+  assert(guide.querySelectorAll('a.travel-hotspot').length > 0);
+  const shopForm = parse(await (await request('/shop')).text()).querySelector('form');
+  const shopSteps = ['id="shop-quantity"', 'กรอกที่อยู่จัดส่ง', 'id="shop-name"', 'id="shop-summary"', 'type="submit"'].map(key=>shopForm.toString().indexOf(key));
+  assert(shopSteps.every((pos,i)=>pos >= 0 && (!i || pos > shopSteps[i-1])));
+  pass('Live design without preview links, direct visit navigation, map zoom and quantity before shipping');
   const book=await (await request('/blog')).text();
   for (const part of [1,4,5]) {
     assert(book.includes('href="#part-'+part+'"'));

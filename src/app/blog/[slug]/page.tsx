@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticleBySlug, getArticles } from "@/lib/data";
-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, Bookmark } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 
 import type { Metadata } from "next";
 import { pageMetadata, SITE_URL, SHARE_IMAGE, serializeJsonLd } from "@/lib/seo";
@@ -101,9 +101,6 @@ export default async function BlogDetailPage({ params }: PageProps) {
           <ArrowLeft className="w-3.5 h-3.5" />
           กลับสู่สารบัญตำราลับแลง
         </Link>
-        {process.env.HOME_DESIGN_PREVIEW !== "1" && <span className="text-sm text-primary/75">
-          ตอนที่ {currentIndex + 1} จาก {allArticles.length}
-        </span>}
       </div>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
@@ -133,12 +130,6 @@ export default async function BlogDetailPage({ params }: PageProps) {
       <article className="wood-card bg-[#241710] rounded-3xl p-6 sm:p-12 border border-accent/20 shadow-md space-y-8">
         {/* Chapter Header */}
         <div className="space-y-3 border-b border-accent/15 pb-6 text-center">
-          {process.env.HOME_DESIGN_PREVIEW !== "1" && article.part_title && (
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-accent uppercase tracking-wider">
-              <Bookmark className="w-3.5 h-3.5" />
-              {article.part_title}
-            </span>
-          )}
 
           <h1 className="text-2xl sm:text-4xl font-bold text-primary leading-tight">
             {article.title}

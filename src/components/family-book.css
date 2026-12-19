@@ -151,7 +151,6 @@ html:has(.portrait-viewer[open]){overflow:hidden}
 .book-edition #visit-questions,.book-edition #visit-questions+div{width:var(--spread);margin-inline:auto}
 .book-edition #visit-questions{border-top:1px solid #69533c;padding-top:44px}
 .book-edition .networks{justify-content:flex-start;padding:12px 0 32px}
-.book-edition .design-options{flex-wrap:wrap}
 @media(min-width:801px) and (max-height:800px){
  .book-set{padding-top:28px}
 }
@@ -190,7 +189,6 @@ html:has(.portrait-viewer[open]){overflow:hidden}
  .book-edition .table-menu figure img{max-height:380px}
  .book-edition .house-photo{margin:24px 0 0}
  .book-edition .reservation-layout>div:first-child{margin-bottom:27px}
- .book-edition .design-options{column-gap:9px}
  .book-edition .networks{gap:12px 20px}
 }
 @media(width < 80rem){

@@ -36,6 +36,18 @@ const labels:Record<string,string[]> = {
  "“สั้นๆครับอร่อย+ราคาดี”":["“In short, tasty and well priced.”","“一句话，好吃又实惠。”"],
  "“พนักงาน บริการดีมาก”":["“The staff provided excellent service.”","“店员的服务特别好。”"],
  "อ่านรีวิวบน Google Maps":["Read reviews on Google Maps","在 Google 地图上查看评价"],
+ "ก่อนมาร้าน":["Before your visit","到店前须知"],
+ "← ก่อนมาร้าน":["← Before your visit","← 到店前须知"],
+ "ลับแล":["Laplae","拉普莱"],
+ "เมืองที่เรื่องเล่า":["through ","的故事"],
+ "ยังอยู่ในอาหาร":["its food","藏在家常菜里"],
+ "พบในรายละเอียดชุด":["In the set description","套餐详情中提到"],
+ "ชื่อเมนูที่มีคำว่า":["Dish names containing","菜名包含"],
+ "แตะภาพเพื่อขยาย หรือเลือกสถานที่จากรายชื่อด้านล่าง แผนที่นี้ไม่ได้แสดงระยะทางจริง":["Tap the map to enlarge it or choose a place below. The map is not to scale.","点按图片放大，或从下方列表选择景点。示意图未按比例绘制。"],
+ "ครั้งก่อนเลือกไว้":["You previously selected","上次选择了"],
+ "เลือกจำนวนได้เลยครับ ไม่ต้องกรอกที่อยู่ซ้ำ":["Choose a quantity. We’ll keep the delivery details you entered.","请选择数量，已填写的收货信息会保留。"],
+ "ใช้โปร":["Use offer","选择优惠套餐"],
+ "ใช้จำนวนเดิม":["Keep","保留原数量"],
  "ก่อนแวะมาที่ร้าน":["Before your visit","到店前须知"],
  "เส้นทางมาร้าน":["Directions","到店路线"],
  "เที่ยวเมืองลับแล":["Explore Laplae","游览拉普莱"],
@@ -134,6 +146,7 @@ export default function Localize(){
     const key=source.trim().replace(/\s+/g," ");
     const packs = /^(\d+) แพ็ก$/.exec(key);
     const guests = /^(\d+) คน$/.exec(key);
+    const offer = /^เพิ่มอีก (\d+) แพ็ก จ่ายเพิ่ม ([\d,]+) บาท ส่งฟรี$/.exec(key);
     const shipping = /^รวมค่าส่งแช่แข็ง ([\d,]+) บาทแล้ว$/.exec(key);
     const items = /^(\d+) รายการ$/.exec(key);
     const count = packs || guests;
@@ -144,6 +157,8 @@ export default function Localize(){
       : category ? "Khao phan phak · rice rolls"
       : items ? items[1] + (lang === "zh" ? " 项" : items[1] === "1" ? " item" : " items")
       : count ? count[1] + (lang === "zh" ? (packs ? "包" : "人") : " " + unit + (count[1] === "1" ? "" : "s"))
+      : offer ? (lang === "zh" ? `加购 ${offer[1]} 包，只需多付 ${offer[2]} 泰铢即可包邮`
+        : `Add ${offer[1]} ${offer[1] === "1" ? "pack" : "packs"} for ฿${offer[2]} more and get free delivery.`)
       : shipping ? (lang === "zh" ? "已含冷冻运费 " + shipping[1] + " 泰铢" : "Includes ฿" + shipping[1] + " frozen delivery")
       : undefined;
     const translated=dynamic??dict[key]??key.replace(/(\d[\d,.]*)\s*(บาท|คน|นาที|น\.)/g,(_,num,unit)=>num+" "+(dict[unit]??unit));

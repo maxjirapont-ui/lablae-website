@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Inter, Sarabun, Noto_Serif_Thai } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
+import { shopIsPublic } from "@/lib/shop-orders";
 import AppShell from "@/components/AppShell";
 import MetaMeasurement from "@/components/MetaMeasurement";
 import { validMetaPixelId } from "@/lib/meta-measurement";
@@ -96,31 +97,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Helper function to dynamically adjust brightness for shades
-function adjustBrightness(hex: string, percent: number): string {
-  try {
-    hex = hex.replace(/^\s*#|\s*$/g, "");
-    if (hex.length === 3) {
-      hex = hex.replace(/(.)/g, "$1$1");
-    }
-    let r = parseInt(hex.substring(0, 2), 16),
-        g = parseInt(hex.substring(2, 4), 16),
-        b = parseInt(hex.substring(4, 6), 16);
-
-    r = Math.min(255, Math.max(0, r + (r * percent) / 100));
-    g = Math.min(255, Math.max(0, g + (g * percent) / 100));
-    b = Math.min(255, Math.max(0, b + (b * percent) / 100));
-
-    const rHex = Math.round(r).toString(16).padStart(2, "0");
-    const gHex = Math.round(g).toString(16).padStart(2, "0");
-    const bHex = Math.round(b).toString(16).padStart(2, "0");
-
-    return `#${rHex}${gHex}${bHex}`;
-  } catch {
-    return hex;
-  }
-}
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -155,11 +131,6 @@ export default async function RootLayout({
   const announcementLink = (await getSetting("announcement_link")) || "";
   const announcementLinkText = (await getSetting("announcement_link_text")) || "อ่านเพิ่มเติม";
   const announcementBadge = (await getSetting("announcement_badge")) || "ประกาศจากทางร้าน";
-
-  // Derive light/dark shades dynamically
-  const primaryDark = adjustBrightness(primaryColor, -35);
-  const primaryLight = adjustBrightness(primaryColor, 35);
-  const accentDark = adjustBrightness(accentColor, -15);
 
   // Schema.org Restaurant JSON-LD object
   const schemaJson = {
@@ -233,7 +204,7 @@ export default async function RootLayout({
         {process.env.WEBSITE_ANALYTICS_ENABLED !== "0" && <WebsiteAnalytics />}
         <AppShell
           navbar={{
-            previewNavigation: process.env.HOME_DESIGN_PREVIEW === "1",
+            shopEnabled: shopIsPublic(),
             logoUrl: brandLogo,
             btnText: navbarBtnText,
             btnLink: navbarBtnLink,

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {menuDescription, menuPrice} from "@/lib/menu-display";
@@ -24,6 +25,8 @@ export default async function VisitArticlePage({ params }: Props) {
   if (!article) notFound();
   const set = article.slug === "khantoke-for-two" ? (await getMenuItems()).find(item => item.name.trim() === "ขันโตกบ้าน 100 ปี") : undefined;
   const image = set?.image_url || article.image || await getSetting("home_about_image");
+  const [width,height] = image === "/images/visit/gaeng-kae.jpg" ? [1080,1350]
+    : set || image === "/images/menu/khantoke_100years.jpg" ? [2033,2125] : [1600,1067];
   const url = `${SITE_URL}/visit/${article.slug}`;
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-thai">
@@ -36,7 +39,7 @@ export default async function VisitArticlePage({ params }: Props) {
         inLanguage: "th", articleSection: article.category,
         ...(article.source ? { isBasedOn: article.source.url } : {}),
       }) }} />
-      <nav aria-label="เส้นทางหน้าเว็บ" className="mb-6 text-sm text-accent"><Link href="/visit">← แวะลับแล</Link></nav>
+      <nav aria-label="เส้นทางหน้าเว็บ" className="mb-6 text-sm text-accent"><Link href="/visit">← ก่อนมาร้าน</Link></nav>
       <article>
         <header className="space-y-4 mb-6">
           <p className="text-accent">{article.category}</p>
@@ -44,7 +47,8 @@ export default async function VisitArticlePage({ params }: Props) {
           <p className="text-lg text-primary/75 leading-relaxed">{article.excerpt}</p>
         </header>
         {set && <section className="mb-6 space-y-2"><h2 className="text-xl text-accent font-bold">{set.name} · {set.available ? menuPrice(set.price) : "หมดชั่วคราว"}</h2><p>{menuDescription(set.description || "")}</p></section>}
-        {image && <img src={image} alt={article.imageAlt} className="w-full h-auto rounded-2xl mb-8" decoding="async" />}
+        {image && <Image src={image} alt={article.imageAlt} width={width} height={height}
+          sizes="(max-width: 800px) 92vw, 720px" unoptimized={!image.startsWith("/") || image.startsWith("//")} className="w-full h-auto rounded-2xl mb-8" decoding="async" />}
         <div className="space-y-8">
           {article.sections.map((section) => <section key={section.heading} className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-bold text-primary leading-relaxed">{section.heading}</h2>
