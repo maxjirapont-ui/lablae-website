@@ -136,7 +136,8 @@ async function main() {
       assert(page.querySelector('.family-book .cover-house img'), path);
       assert(!page.querySelector('.design-options'));
       assert(!page.querySelector('a[href*="?view="]'));
-      assert.equal(page.querySelector('#restaurant-mobile-menu a[href="/visit"]').text,'ก่อนมาร้าน');
+      assert.equal(page.querySelector('#restaurant-mobile-menu a[href="/visit"]').text,
+        {th:"ก่อนมาร้าน", en:"Before your visit", zh:"到店前须知"}[language]);
       assert(!page.querySelector('.guide-links a[href="/visit"]'));
     }
     const controls = page.querySelectorAll('.language-switch select');
@@ -192,12 +193,19 @@ async function main() {
   assert(home.querySelector('aside.quick-links a[href="/menu"]'));
   pass('The selected house opens the book, immediately followed by the featured tray, family and dishes');
   try {
+    const snippet = page => [page.querySelector('title').text, page.querySelector('meta[name=description]').getAttribute('content')];
+    await db.run('UPDATE menus SET price=487 WHERE id=?', tray.id);
+    const changed = await getHome();
+    assert(snippet(changed).every(value => value.includes('487 บาท')));
+    assert.equal(changed.querySelector('.set-heading b').text, '487 บาท');
     await db.run('UPDATE menus SET available=0, description=? WHERE id=?','รายการวันนี้เปลี่ยนตามวัตถุดิบ',tray.id);
     const soldOut = await getHome();
+    assert(snippet(soldOut).every(value => !value.includes('487 บาท')));
     assert.equal(soldOut.querySelector('.set-heading b').text,'หมดชั่วคราว');
     assert.equal(soldOut.querySelector('#set-contents p').text,'รายการวันนี้เปลี่ยนตามวัตถุดิบ');
-    await db.run('UPDATE menus SET is_visible=0 WHERE id=?',tray.id);
+    await db.run('UPDATE menus SET is_visible=0, available=1 WHERE id=?',tray.id);
     const fallback = await getHome();
+    assert(snippet(fallback).every(value => !value.includes('487 บาท')));
     assert(!fallback.querySelector('#khantoke'));
     assert(!fallback.querySelector('.cover-links a[href="#khantoke"]'));
     assert(fallback.querySelector('.cover-links a[href="/menu"]'));
@@ -205,7 +213,7 @@ async function main() {
     assert.equal(fallback.querySelector('.title-page .cover-house img').getAttribute('loading'),'eager');
     assert.equal(fallback.querySelectorAll('.cover-house').length,1);
   } finally {
-    await db.run('UPDATE menus SET available=?, is_visible=?, description=? WHERE id=?',tray.available,tray.is_visible,tray.description,tray.id);
+    await db.run('UPDATE menus SET price=?, available=?, is_visible=?, description=? WHERE id=?',tray.price,tray.available,tray.is_visible,tray.description,tray.id);
   }
   pass('Sold-out and hidden sets preserve the original house cover');
   const [family, visit, chapter] = await Promise.all(['/about','/visit','/blog/chapter-1-mountains-came-first']

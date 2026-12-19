@@ -1,7 +1,10 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import Link from "next/link";
+import {usePathname, useRouter} from "next/navigation";
+import type {Language} from "@/lib/restaurant-labels";
 import { ChevronDown, Globe } from "lucide-react";
-export type Language = "th" | "en" | "zh";
+export type {Language};
 const key = "restaurant-language";
 let choice: Language | undefined;
 export function readLanguage(): Language {
@@ -10,17 +13,42 @@ export function readLanguage(): Language {
     const saved = localStorage.getItem(key);
     if (saved === "th" || saved === "en" || saved === "zh") return saved;
   } catch { /* storage may be disabled */ }
-  return location.pathname === "/en" ? "en" : location.pathname === "/zh" ? "zh" : "th";
+  return "th";
 }
 function subscribe(listener: () => void) {
   window.addEventListener(key, listener);
   return () => window.removeEventListener(key, listener);
 }
-export function useLanguage(initial: Language = "th") {
-  return useSyncExternalStore(subscribe, readLanguage, () => initial);
+function remember(code: Language) {
+  choice = code;
+  try { localStorage.setItem(key, code); } catch { /* keep in memory */ }
+  window.dispatchEvent(new Event(key));
+}
+
+function entryLanguage(path: string) {
+  return path === "/en" ? "en" : path === "/zh" ? "zh" : undefined;
+}
+
+export function useLanguage(initial: Language = "th"): Language {
+  const entry = entryLanguage(usePathname());
+  const saved = useSyncExternalStore(subscribe, readLanguage, () => initial);
+  return entry ?? saved;
+}
+
+export function LanguageLinks() {
+  return <nav translate="no" aria-label="Languages" className="flex items-center gap-4 text-cream/80">
+    <Link prefetch={false} href="/" hrefLang="th" lang="th" onNavigate={() => remember("th")} className="py-3 hover:underline">ไทย</Link>
+    <Link prefetch={false} href="/en" hrefLang="en" lang="en" className="py-3 hover:underline">English</Link>
+    <Link prefetch={false} href="/zh" hrefLang="zh-Hans" lang="zh-Hans" className="py-3 hover:underline">中文</Link>
+  </nav>;
 }
 export default function Languages({path}:{path:string}) {
-  const language = useLanguage(path === "/en" ? "en" : path === "/zh" ? "zh" : "th");
+  const language = useLanguage();
+  const router = useRouter();
+  useEffect(() => {
+    const entry = entryLanguage(path);
+    if (entry) remember(entry);
+  }, [path]);
   return <div translate="no" className="language-switch">
     <Globe size={14} strokeWidth={1.75} aria-hidden="true" />
     <span aria-hidden="true" lang={language}>{{th:"ไทย", en:"EN", zh:"中文"}[language]}</span>
@@ -28,9 +56,11 @@ export default function Languages({path}:{path:string}) {
     <select value={language} aria-label={{th:"เปลี่ยนภาษา", en:"Change language", zh:"切换语言"}[language]}
       onChange={event => {
         const code = event.currentTarget.value as Language;
-        choice = code;
-        try { localStorage.setItem(key, code); } catch { /* keep in memory */ }
-        window.dispatchEvent(new CustomEvent(key,{detail:code}));
+        remember(code);
+        if (path === "/" || entryLanguage(path)) {
+          const home = code === "th" ? "/" : "/" + code;
+          router.replace(home + location.search + location.hash, {scroll: false});
+        }
       }}>
       <option value="th" lang="th">ไทย</option>
       <option value="en" lang="en">English</option>

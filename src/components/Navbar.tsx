@@ -1,8 +1,10 @@
 "use client";
+import {translator} from "@/lib/restaurant-labels";
+
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import Languages from "./Languages";
+import Languages, {useLanguage} from "./Languages";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
@@ -24,6 +26,7 @@ export default function Navbar({
   announcement,
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const t = translator(useLanguage());
   const pathname = usePathname();
   const menuPage = pathname === "/menu";
   const bookingHref = ["/", "/en", "/zh"].includes(pathname) ? "#booking" : "/#booking";
@@ -124,13 +127,13 @@ export default function Navbar({
   };
 
   const readingLinks = <>
-    <Link href="/visit" onClick={() => closeMenu(true)} aria-current={isActive("/visit") ? "page" : undefined}>ก่อนมาร้าน</Link>
-    <Link href="/blog" onClick={() => closeMenu(true)} aria-current={isActive("/blog") ? "page" : undefined}>ตำราลับแลง</Link>
+    <Link href="/visit" onClick={() => closeMenu(true)} aria-current={isActive("/visit") ? "page" : undefined}>{t("ก่อนมาร้าน")}</Link>
+    <Link href="/blog" onClick={() => closeMenu(true)} aria-current={isActive("/blog") ? "page" : undefined}>{t("ตำราลับแลง")}</Link>
   </>;
   const guide = <details className="guide-links">
-    <summary>เที่ยวเมืองลับแล <ChevronDown aria-hidden size={17}/></summary>
+    <summary>{t("เที่ยวเมืองลับแล")} <ChevronDown aria-hidden size={17}/></summary>
     {travelLinks.map(link => <Link key={link.href} href={link.href} onClick={() => closeMenu(true)}
-      aria-current={isActive(link.href) ? "page" : undefined}>{link.name}</Link>)}
+      aria-current={isActive(link.href) ? "page" : undefined}>{t(link.name)}</Link>)}
   </details>;
 
   return (
@@ -146,7 +149,7 @@ export default function Navbar({
           />
         )}
         <nav
-          aria-label="เมนูหลัก"
+          aria-label={t("เมนูหลัก")}
           className="site-navigation book-navigation"
         >
           <div className="max-w-7xl mx-auto px-1 min-[360px]:px-4 sm:px-6 lg:px-8">
@@ -156,7 +159,7 @@ export default function Navbar({
                   {logoUrl && (
                     <Image
                       src={logoUrl}
-                      alt="บ้าน 100 ปี ลำลำลับแล"
+                      alt={t("บ้าน 100 ปี ลำลำลับแล")}
                       aria-hidden="true"
                       width={40}
                       height={40}
@@ -169,10 +172,10 @@ export default function Navbar({
                   )}
                   <div className="flex flex-col">
                     <span className="font-thai font-bold leading-tight">
-                      ลำลำลับแล
+                      {t("ลำลำลับแล")}
                     </span>
                     <span className="font-thai text-accent leading-tight">
-                      บ้าน 100 ปี
+                      {t("บ้าน 100 ปี")}
                     </span>
                   </div>
                 </Link>
@@ -193,7 +196,7 @@ export default function Navbar({
                           : "text-[#f5ece1]/80 hover:text-accent"
                       }`}
                     >
-                      {link.name}
+                      {t(link.name)}
                     </Link>
                   ))}
                   {!menuPage && <Link
@@ -201,7 +204,7 @@ export default function Navbar({
                     onClick={() => closeMenu()}
                     className="inline-flex items-center px-4 py-2 border border-accent/70 text-sm font-semibold rounded-full text-accent hover:bg-accent hover:text-[#1c120c] transition-all duration-300 shadow-md hover:scale-102"
                   >
-                    จองโต๊ะ
+                    {t("จองโต๊ะ")}
                   </Link>}
                 </div>
 
@@ -213,14 +216,14 @@ export default function Navbar({
                     aria-expanded={isOpen}
                     aria-controls="restaurant-mobile-menu restaurant-desktop-menu"
                     className="inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-xl text-accent hover:text-[#fff7ed] bg-[#241710]/80 border border-accent/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent cursor-pointer shadow-xs active:scale-95 transition-all"
-                    aria-label={isOpen ? "เพิ่มเติม · ปิดเมนู" : "เพิ่มเติม"}
+                    aria-label={t(isOpen ? "เพิ่มเติม · ปิดเมนู" : "เพิ่มเติม")}
                   >
                     <span className="xl:hidden">
                       {isOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
-                      <span className="more-label">{isOpen ? "ปิด" : "เพิ่มเติม"}</span>
+                      <span className="more-label">{t(isOpen ? "ปิด" : "เพิ่มเติม")}</span>
                     </span>
                     <span className="hidden xl:inline-flex items-center gap-1 font-thai text-sm font-medium">
-                      เพิ่มเติม
+                      {t("เพิ่มเติม")}
                       <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                     </span>
                   </button>
@@ -238,7 +241,7 @@ export default function Navbar({
                       aria-current={isActive("/shop") ? "page" : undefined}
                       className="block px-3 py-3 rounded-lg text-accent font-thai font-semibold hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                      สั่งไส้อั่วส่งถึงบ้าน
+                      {t("สั่งไส้อั่วส่งถึงบ้าน")}
                     </Link>}
                   </div>
                 </div>
@@ -246,10 +249,10 @@ export default function Navbar({
             </div>
             {!menuPage && !isOpen && (
               <div className="book-shortcuts xl:hidden">
-                <Link className="tablet-menu-link" href={btnLink}>{menuLabel}</Link>
-                <Link className="mobile-story-link" href="/about" aria-current={isActive("/about") ? "page" : undefined}>รู้จักเรา</Link>
-                <Link href="/directions" aria-current={isActive("/directions") ? "page" : undefined}>ทางมาร้าน</Link>
-                <Link href={bookingHref}>จองโต๊ะ</Link>
+                <Link className="tablet-menu-link" href={btnLink}>{t(menuLabel)}</Link>
+                <Link className="mobile-story-link" href="/about" aria-current={isActive("/about") ? "page" : undefined}>{t("รู้จักเรา")}</Link>
+                <Link href="/directions" aria-current={isActive("/directions") ? "page" : undefined}>{t("ทางมาร้าน")}</Link>
+                <Link href={bookingHref}>{t("จองโต๊ะ")}</Link>
               </div>
             )}
           </div>
@@ -260,7 +263,7 @@ export default function Navbar({
         ref={mobileMenu}
         id="restaurant-mobile-menu"
         hidden={!isOpen}
-        aria-label="เมนูเว็บไซต์"
+        aria-label={t("เมนูเว็บไซต์")}
         role="navigation"
         style={{ maxHeight: "calc(100dvh - var(--restaurant-menu-top, 120px))" }}
         className="xl:hidden overflow-y-auto overscroll-contain touch-pan-y bg-[#261810] border-b border-accent/20"
@@ -278,7 +281,7 @@ export default function Navbar({
                   : "text-[#f5ece1]/80 hover:bg-accent/10 hover:text-accent"
               }`}
             >
-              {link.name}
+              {t(link.name)}
             </Link>
           ))}
           {readingLinks}
@@ -288,7 +291,7 @@ export default function Navbar({
             onClick={() => closeMenu(true)}
             className="flex items-center justify-center w-full px-4 py-3 mt-4 text-center text-accent border border-accent/50 bg-accent/10 hover:bg-accent hover:text-[#1c120c] rounded-full font-thai font-bold transition-all shadow-md focus-visible:outline-2 focus-visible:outline-accent"
           >
-            จองโต๊ะอาหารล่วงหน้า
+            {t("จองโต๊ะอาหารล่วงหน้า")}
           </Link>}
           {shopEnabled && <Link
             href="/shop"
@@ -296,7 +299,7 @@ export default function Navbar({
             aria-current={isActive("/shop") ? "page" : undefined}
             className="block px-4 py-3 text-center text-accent font-thai font-semibold rounded-xl hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent"
           >
-            สั่งไส้อั่วส่งถึงบ้าน
+            {t("สั่งไส้อั่วส่งถึงบ้าน")}
           </Link>}
         </div>
       </div>

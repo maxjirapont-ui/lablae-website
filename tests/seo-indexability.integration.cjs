@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Isolated production HTTP checks. */
 // Run after npm run build. Seed-only data, no orders, payments, or notifications.
 const assert = require('node:assert/strict');
+const {parse} = require('next/dist/compiled/node-html-parser');
 const {spawn} = require('node:child_process');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -33,13 +34,31 @@ async function check(enabled, port) {
     assert(ready, log);
     const homeResponse = await request('/');
     const home = await homeResponse.text();
-    assert(home.includes('ร้านอาหารลับแล อุตรดิตถ์ | บ้าน 100 ปี ลำลำลับแล'));
-    for (const lang of ['en','zh']) {
-      const tag = lang === 'zh' ? 'zh-Hans' : lang;
-      assert(home.includes('<option value="' + lang + '" lang="' + tag + '"'));
-      const translated = await (await request('/' + lang)).text();
-      assert(translated.includes('id="booking"'));
-      assert(translated.includes('href="https://www.lablae.net/' + lang + '"'));
+    const root = parse(home);
+    assert.match(root.querySelector("title").text, /^ร้านอาหารลับแล ขันโตก 2 คน /);
+    const price = root.querySelector(".set-heading b").text;
+    assert(root.querySelector("title").text.includes(price));
+    assert(root.querySelector("meta[name=description]").getAttribute("content").includes(price));
+    const homes = {th: "", en: "/en", "zh-Hans": "/zh", "x-default": ""};
+    for (const [tag, path] of Object.entries(homes)) {
+      if (tag === "x-default") continue;
+      const page = path ? parse(await (await request(path)).text()) : root;
+      assert.equal(page.querySelector("html").getAttribute("lang"), tag);
+      assert.equal(page.querySelector('link[rel=canonical]').getAttribute('href'), 'https://www.lablae.net' + path);
+      for (const [other, target] of Object.entries(homes)) {
+        const alt = page.querySelector('link[hreflang="' + other + '"]');
+        assert.equal(alt.getAttribute("href"), 'https://www.lablae.net' + target);
+        if (other !== 'x-default') assert(page.querySelector('footer a[href="' + (target || '/') + '"]'));
+      }
+      assert(page.querySelector("#booking"));
+      if (path) {
+        assert.match(page.querySelector("h1").text, tag === 'en' ? /100-Year House/ : /百年木屋/);
+        assert.match(page.querySelector("#set-title").text, tag === 'en' ? /khantoke/ : /套餐/);
+        assert.match(page.querySelector("#booking").text, tag === 'en' ? /Visit date/ : /到店日期/);
+        assert.match(page.querySelector("#contact").text, tag === 'en' ? /parking/ : /停车/);
+        page.querySelectorAll('script,style,[translate=no]').forEach(node => node.remove());
+        assert.doesNotMatch(page.querySelector('main').structuredText, /[ก-๛]/);
+      }
     }
     assert(home.includes('id="local-restaurant-title"'));
     assert(home.includes('อาหารล้านนาผสมสุโขทัย'));

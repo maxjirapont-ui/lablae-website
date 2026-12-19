@@ -1,9 +1,11 @@
 import React from "react";
+import {homeData} from "@/lib/home";
+import {translator, type Language} from "@/lib/restaurant-labels";
 import Image from "next/image";
 import { menuDescription, menuPrice } from "@/lib/menu-display";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { getMenuItems, getSetting, MenuItem } from "@/lib/data";
+import { getSetting, MenuItem } from "@/lib/data";
 import BookingForm from "@/components/BookingForm";
 import TableMenu from "./TableMenu";
 import "./home.css";
@@ -92,14 +94,14 @@ async function getSeasonalDishes(): Promise<MenuItem[]> {
   }
 }
 
-export default async function RestaurantHome() {
-  const [all, choices, seasonal] = await Promise.all([getMenuItems(), getFeaturedDishes(), getSeasonalDishes()]);
-  const house = all.find(item => item.name.trim() === "ขันโตกบ้าน 100 ปี");
+export default async function RestaurantHome({language}: {language: Language}) {
+  const t = translator(language);
+  const [{all, house, showFeatured, order: savedOrder, cover: aboutImage}, choices, seasonal] =
+    await Promise.all([homeData(), getFeaturedDishes(), getSeasonalDishes()]);
   const featured = choices.filter(item => item.id !== house?.id).slice(0,3);
 
   // Dynamic Settings
   const heroImage = await getSetting("home_hero_image") || "/images/visit/house.jpg";
-  const aboutImage = await getSetting("home_about_image") || "/images/visit/house.jpg";
   const phone = await getSetting("phone") || "095-628-3125";
   const hours = await getSetting("hours") || "เปิดทุกวัน 10.00 - 20.00 น.";
   const address = await getSetting("address") || "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์";
@@ -141,11 +143,9 @@ export default async function RestaurantHome() {
 
   // Web Layout & Sections customizability
   const showIntro = (await getSetting("home_section_intro_show")) !== "0";
-  const showFeatured = (await getSetting("home_section_featured_show")) !== "0";
   const showSeasonal = (await getSetting("home_section_seasonal_show")) !== "0";
   const showSocial = (await getSetting("home_section_social_show")) !== "0";
   const showContact = (await getSetting("home_section_contact_show")) !== "0";
-  const savedOrder = await getSetting("homepage_sections_order");
   const defaultOrder = "featured,seasonal,intro,contact,booking,book,social";
   const rawOrder = !savedOrder || savedOrder.replace(/\s/g, "") === "featured,seasonal,intro,book,booking,social,contact"
     ? defaultOrder : savedOrder;
@@ -174,7 +174,7 @@ export default async function RestaurantHome() {
   const phoneLink = "tel:" + phone.replace(/[^0-9+]/g, "");
   const price = (item:MenuItem) => item.available === 0 ? "หมดชั่วคราว" : menuPrice(item.price);
   function photo(src:string, alt:string, lead=false, fullWidth=false) {
-    return <Image src={src} alt={alt} fill sizes={fullWidth ? "100vw" : lead ? "(max-width: 760px) 100vw, 56vw" : "(max-width: 760px) 100vw, 36vw"}
+    return <Image src={src} alt={t(alt)} fill sizes={fullWidth ? "100vw" : lead ? "(max-width: 760px) 100vw, 56vw" : "(max-width: 760px) 100vw, 36vw"}
       unoptimized={!src.startsWith("/") || src.startsWith("//")}
       loading={lead ? "eager" : "lazy"} fetchPriority={lead ? "high" : "auto"}
       className="object-cover object-center"/>;
@@ -183,7 +183,7 @@ export default async function RestaurantHome() {
   const orderedSections = ["featured","seasonal","book","contact","social","booking"].filter(key=>sections.includes(key));
   return (
     <div className="restaurant-home table-edition book-edition">
-    <FamilyBook reviewsUrl={showSocial ? googleReviewsUrl : undefined} menu={menuIndex} cover={aboutImage} stories={customStoriesData} portrait={portrait} cook={cook}
+    <FamilyBook language={language} reviewsUrl={showSocial ? googleReviewsUrl : undefined} menu={menuIndex} cover={aboutImage} stories={customStoriesData} portrait={portrait} cook={cook}
       house={mealImage ? house : undefined} intro={showIntro && sections.includes("intro")}
       hours={hours} title={heroTitle} subtitle={heroSubtitle} menuHref={heroBtn1Link} aboutHref={heroBtn2Link}/>
     {orderedSections.map(key=>{
@@ -192,39 +192,39 @@ export default async function RestaurantHome() {
       if ((key==="featured" && showFeatured && featured.length) || (isSeasonal && showSeasonal && seasonal.length)) {
         return <section key={key} className="chapter dishes">
           <div className="chapter-heading">
-            <h2>{isSeasonal ? seasonalTitle : featuredTitle}</h2>
-            <Link href={isSeasonal ? seasonalBtnLink : featuredBtnLink}>{isSeasonal ? seasonalBtnText : featuredBtnText}</Link>
+            <h2>{t(isSeasonal ? seasonalTitle : featuredTitle)}</h2>
+            <Link href={isSeasonal ? seasonalBtnLink : featuredBtnLink}>{t(isSeasonal ? seasonalBtnText : featuredBtnText)}</Link>
           </div>
-          {isSeasonal && <p>{seasonalBadge}</p>}
+          {isSeasonal && <p>{t(seasonalBadge)}</p>}
           <div className="dish-grid">{(isSeasonal ? seasonal : featured).map(item =>
             <article key={item.id}>
               {item.image_url && <div className="dish-photo">{photo(item.image_url,item.name)}</div>}
-              <div><h3>{item.name}</h3><b>{price(item)}</b></div>
-              {item.description && <p>{menuDescription(item.description)}</p>}
+              <div><h3>{t(item.name)}</h3><b>{t(price(item))}</b></div>
+              {item.description && <p>{t(menuDescription(item.description))}</p>}
             </article>)}</div>
         </section>;
       }
       if (key==="contact" && showContact) return <section key={key} id="contact" className="chapter house-pair">
-        <div className="house-copy"><p className="rubric">ลำลำลับแล</p><h2>แผนที่และที่จอดรถ</h2>
-          <p>{address}</p><p>เข้าซุ้มประตูเมืองลับแลแล้วเลี้ยวขวาเข้าซอยสาธารณสุข ตรงไปสุดซอย เลี้ยวขวาเข้าซุ้มวัดป่ายาง มีที่จอดรถที่ร้านครับ</p>
-          <div className="dining-links"><a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">{contactBtnText} ↗</a><Link href="/directions">ดูเส้นทาง</Link></div>
+        <div className="house-copy"><p className="rubric">{t("ลำลำลับแล")}</p><h2>{t("แผนที่และที่จอดรถ")}</h2>
+          <p>{t(address)}</p><p>{t("เข้าซุ้มประตูเมืองลับแลแล้วเลี้ยวขวาเข้าซอยสาธารณสุข ตรงไปสุดซอย เลี้ยวขวาเข้าซุ้มวัดป่ายาง มีที่จอดรถที่ร้านครับ")}</p>
+          <div className="dining-links"><a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">{t(contactBtnText)} ↗</a><Link href="/directions">{t("ดูเส้นทาง")}</Link></div>
         </div>
         <div className="house-photo">{photo(heroImage,aboutImageCaption)}</div>
       </section>;
       if(key==="booking")return <section id="booking" key={key} className="reserve">
         <div className="chapter reservation-layout">
-          <div><HouseDrawing/><h2>จองโต๊ะ</h2>
-            <p><span>มา 2 คนก็จองได้ครับ</span> <span>ถ้ามา 8 คนขึ้นไป แนะนำให้จองล่วงหน้า</span> <span>เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน</span></p>
-            <a href={phoneLink}>โทรจอง {phone}</a>
+          <div><HouseDrawing/><h2>{t("จองโต๊ะ")}</h2>
+            <p><span>{t("มา 2 คนก็จองได้ครับ")}</span> <span>{t("ถ้ามา 8 คนขึ้นไป แนะนำให้จองล่วงหน้า")}</span> <span>{t("เราจะได้เตรียมโต๊ะให้นั่งด้วยกัน")}</span></p>
+            <a href={phoneLink}>{t("โทรจอง")} {phone}</a>
           </div>
           <BookingForm/>
         </div>
       </section>;
       if(key==="book")return <section key={key} className="chapter journal">
         <div>
-          <h2>ตำราลับแลง</h2>
-          <p>เราเขียนเรื่องคนในบ้าน วิธีทำกับข้าว และเรื่องเมืองลับแลไว้ให้อ่านกันครับ</p>
-          <Link prefetch={false} href="/blog">อ่านเรื่องจากลับแล</Link>
+          <h2>{t("ตำราลับแลง")}</h2>
+          <p>{t("เราเขียนเรื่องคนในบ้าน วิธีทำกับข้าว และเรื่องเมืองลับแลไว้ให้อ่านกันครับ")}</p>
+          <Link prefetch={false} href="/blog">{t("อ่านเรื่องจากลับแล")}</Link>
         </div>
       </section>;
       if(key==="social" && showSocial)return <section key={key} className="chapter networks">
@@ -234,27 +234,27 @@ export default async function RestaurantHome() {
     })}
 
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 font-thai" aria-labelledby="visit-questions">
-        <h2 id="visit-questions" className="text-2xl font-bold text-primary mb-5">ก่อนแวะมากินข้าวที่ลับแล</h2>
+        <h2 id="visit-questions" className="text-2xl font-bold text-primary mb-5">{t("ก่อนแวะมากินข้าวที่ลับแล")}</h2>
         <div className="divide-y divide-accent/20 rounded-2xl border border-accent/20 px-5">
           <details className="py-4">
-            <summary className="cursor-pointer font-semibold text-primary">บ้าน 100 ปี ลำลำลับแล อยู่ที่ไหน?</summary>
-            <p className="mt-3 text-sm leading-relaxed text-primary/80">{address} <Link href="/directions" className="text-accent underline">ดูแผนที่และเส้นทางมาร้าน</Link></p>
+            <summary className="cursor-pointer font-semibold text-primary">{t("บ้าน 100 ปี ลำลำลับแล อยู่ที่ไหน?")}</summary>
+            <p className="mt-3 text-sm leading-relaxed text-primary/80">{t(address)} <Link href="/directions" className="text-accent underline">{t("ดูแผนที่และเส้นทางมาร้าน")}</Link></p>
           </details>
           <details className="py-4">
-            <summary className="cursor-pointer font-semibold text-primary">ลับแลมีอะไรน่าสนใจ?</summary>
-            <p className="mt-3 text-sm leading-relaxed text-primary/80">ลับแลมีทั้งตำนานเมือง วิถีชุมชน อาหารพื้นบ้าน และรสชาติที่เชื่อมวัฒนธรรมล้านนากับสุโขทัย <Link href="/lablae" className="text-accent underline">อ่านเรื่องเมืองลับแลก่อนเดินทาง</Link></p>
+            <summary className="cursor-pointer font-semibold text-primary">{t("ลับแลมีอะไรน่าสนใจ?")}</summary>
+            <p className="mt-3 text-sm leading-relaxed text-primary/80">{t("ลับแลมีทั้งตำนานเมือง วิถีชุมชน อาหารพื้นบ้าน และรสชาติที่เชื่อมวัฒนธรรมล้านนากับสุโขทัย")} <Link href="/lablae" className="text-accent underline">{t("อ่านเรื่องเมืองลับแลก่อนเดินทาง")}</Link></p>
           </details>
           <details className="py-4">
-            <summary className="cursor-pointer font-semibold text-primary">ร้านเปิดเวลาไหน?</summary>
-            <p className="mt-3 text-sm leading-relaxed text-primary/80">{hours} สอบถามเพิ่มเติมได้ที่ {phone}</p>
+            <summary className="cursor-pointer font-semibold text-primary">{t("ร้านเปิดเวลาไหน?")}</summary>
+            <p className="mt-3 text-sm leading-relaxed text-primary/80">{t(hours)} {t("สอบถามเพิ่มเติมได้ที่")} {phone}</p>
           </details>
           <details className="py-4">
-            <summary className="cursor-pointer font-semibold text-primary">มีอาหารอะไรให้เลือกบ้าง?</summary>
-            <p className="mt-3 text-sm leading-relaxed text-primary/80">อาหารล้านนาผสมสุโขทัย ทั้งชุดขันโตก น้ำพริก และกับข้าวของครอบครัว พริกแกงทำเอง <Link href="/menu" className="text-accent underline">ดูเมนูและราคาปัจจุบัน</Link></p>
+            <summary className="cursor-pointer font-semibold text-primary">{t("มีอาหารอะไรให้เลือกบ้าง?")}</summary>
+            <p className="mt-3 text-sm leading-relaxed text-primary/80">{t("อาหารล้านนาผสมสุโขทัย ทั้งชุดขันโตก น้ำพริก และกับข้าวของครอบครัว พริกแกงทำเอง")} <Link href="/menu" className="text-accent underline">{t("ดูเมนูและราคาปัจจุบัน")}</Link></p>
           </details>
           <details className="py-4">
-            <summary className="cursor-pointer font-semibold text-primary">จองโต๊ะล่วงหน้าได้อย่างไร?</summary>
-            <p className="mt-3 text-sm leading-relaxed text-primary/80"><a href="#booking" className="text-accent underline">เลือกวัน เวลา และจำนวนคนในแบบฟอร์มจอง</a> แล้วรอทางร้านยืนยัน หรือโทร {phone} เพื่อสอบถามครับ</p>
+            <summary className="cursor-pointer font-semibold text-primary">{t("จองโต๊ะล่วงหน้าได้อย่างไร?")}</summary>
+            <p className="mt-3 text-sm leading-relaxed text-primary/80"><a href="#booking" className="text-accent underline">{t("เลือกวัน เวลา และจำนวนคนในแบบฟอร์มจอง")}</a> {t("แล้วรอทางร้านยืนยัน หรือโทร")} {phone} {t("เพื่อสอบถามครับ")}</p>
           </details>
         </div>
       </section>

@@ -1,5 +1,12 @@
-import Home from "@/components/RestaurantHome";
-const title="Lum Lum Laplae | Northern Thai food in Uttaradit";
-const description="Explore our menu, prices, directions and table reservations in Laplae.";
-export const metadata={title:{absolute:title},description,openGraph:{title,description,url:"/en"},alternates:{canonical:"/en",languages:{th:"/",en:"/en","zh-Hans":"/zh"}}};
-export default function Page() { return <Home />; }
+import RestaurantHome from "@/components/RestaurantHome";
+import {homeMetadata} from "@/lib/home";
+
+export const dynamic = "force-dynamic";
+
+export function generateMetadata() {
+  return homeMetadata("en");
+}
+
+export default function Home() {
+  return <RestaurantHome language="en" />;
+}

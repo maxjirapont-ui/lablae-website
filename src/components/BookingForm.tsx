@@ -1,4 +1,6 @@
 "use client";
+import {translator} from "@/lib/restaurant-labels";
+
 
 import type { AvailabilityDay } from "@/lib/reservations";
 import { useLanguage } from "./Languages";
@@ -58,6 +60,7 @@ function formatBookingDate(date: string, language: string) {
 
 export default function BookingForm() {
   const language = useLanguage();
+  const t = translator(language);
   const [formData, setFormData] = useState<BookingDetails>(initialFormData);
   const [submittedDetails, setSubmittedDetails] = useState<BookingDetails | null>(null);
   const [availability, setAvailability] = useState<AvailabilityResponse | null>(null);
@@ -284,7 +287,7 @@ export default function BookingForm() {
             onClick={handleNewBooking}
             className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-cream/75 underline decoration-white/25 underline-offset-4 hover:text-cream"
           >
-            <RotateCcw className="h-5 w-5" aria-hidden="true" /> จองโต๊ะเพิ่ม
+            <RotateCcw className="h-5 w-5" aria-hidden="true" /> {t("จองโต๊ะเพิ่ม")}
           </button>
         </div>
       </div>
@@ -299,8 +302,8 @@ export default function BookingForm() {
           <div className="space-y-3">
             <p>{availabilityError}</p>
             <button type="button" disabled={loadingAvailability} onClick={() => void loadAvailability(formData.date || undefined)}
-              className="min-h-11 rounded-xl border border-rose-300/50 px-4 py-2 disabled:opacity-50">โหลดเวลาว่างอีกครั้ง</button>
-            <a href="tel:0956283125" className="block underline underline-offset-4">โทรสอบถามเวลาว่าง</a>
+              className="min-h-11 rounded-xl border border-rose-300/50 px-4 py-2 disabled:opacity-50">{t("โหลดเวลาว่างอีกครั้ง")}</button>
+            <a href="tel:0956283125" className="block underline underline-offset-4">{t("โทรสอบถามเวลาว่าง")}</a>
           </div>
         </div>
       )}
@@ -308,7 +311,7 @@ export default function BookingForm() {
       <form ref={formRef} onSubmit={handleSubmit} className="booking-fields space-y-6">
         <div className="visit-date grid gap-5 sm:grid-cols-2">
           <label className="block font-thai text-base font-bold text-cream">
-            วันที่จะมา
+            {t("วันที่จะมา")}
             <span className="relative block mt-2">
               <CalendarDays className="absolute left-4 top-4 w-5 h-5 text-accent pointer-events-none" aria-hidden="true" />
               <input
@@ -324,7 +327,7 @@ export default function BookingForm() {
           </label>
 
           <label className="block font-thai text-base font-bold text-cream">
-            จำนวนคน
+            {t("จำนวนคน")}
             <span className="relative block mt-2">
               <Users className="absolute left-4 top-4 w-5 h-5 text-accent pointer-events-none" aria-hidden="true" />
               <select
@@ -334,7 +337,7 @@ export default function BookingForm() {
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 {Array.from({ length: availability?.config.maxOnlineGuests || 20 }, (_, index) => index + 1).map((number) => (
-                  <option key={number} value={number}>{`${number} คน`}</option>
+                  <option key={number} value={number}>{t(`${number} คน`)}</option>
                 ))}
               </select>
             </span>
@@ -346,13 +349,13 @@ export default function BookingForm() {
             <span>{emptyMessage}</span>
             {tomorrow && (
               <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => changeDate(tomorrow)}>
-                ดูรอบพรุ่งนี้
+                {t("ดูรอบพรุ่งนี้")}
               </button>
             )}
           </div>
         ) : (
           <label className="visit-time block font-thai text-base font-bold text-cream">
-            เวลาที่สะดวก
+            {t("เวลาที่สะดวก")}
             <span className="relative block mt-2">
               <Clock className="absolute left-4 top-4 w-5 h-5 text-accent pointer-events-none" aria-hidden="true" />
               <select
@@ -366,14 +369,14 @@ export default function BookingForm() {
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55"
               >
                 <option value="">
-                  {loadingAvailability
+                  {t(loadingAvailability
                     ? "กำลังดูเวลาว่าง..."
                     : availableSlots.length > 0
                       ? "กดเพื่อเลือกเวลา"
-                      : "กรุณาเลือกวันที่"}
+                      : "กรุณาเลือกวันที่")}
                 </option>
                 {availableSlots.map((slot) => (
-                  <option key={slot.time} value={slot.time}>{slot.time} น.</option>
+                  <option key={slot.time} value={slot.time}>{slot.time} {t("น.")}</option>
                 ))}
               </select>
             </span>
@@ -385,7 +388,7 @@ export default function BookingForm() {
 
         <div className="visit-contact grid gap-5 sm:grid-cols-2">
           <label className="block font-thai text-base font-bold text-cream">
-            ชื่อผู้จอง
+            {t("ชื่อผู้จอง")}
             <span className="relative block mt-2">
               <User className="absolute left-4 top-4 w-5 h-5 text-accent" aria-hidden="true" />
               <input
@@ -396,13 +399,13 @@ export default function BookingForm() {
                 autoComplete="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="เช่น สมชาย"
+                placeholder={t("เช่น สมชาย")}
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-[#f5ece1] placeholder:text-[#f5ece1]/40 focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </span>
           </label>
           <label className="block font-thai text-base font-bold text-cream">
-            เบอร์โทรศัพท์
+            {t("เบอร์โทรศัพท์")}
             <span className="relative block mt-2">
               <Phone className="absolute left-4 top-4 w-5 h-5 text-accent" aria-hidden="true" />
               <input
@@ -413,7 +416,7 @@ export default function BookingForm() {
                 autoComplete="tel"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="เบอร์ที่ให้ร้านโทรกลับ"
+                placeholder={t("เบอร์ที่ให้ร้านโทรกลับ")}
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-[#f5ece1] placeholder:text-[#f5ece1]/40 focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </span>
@@ -421,21 +424,21 @@ export default function BookingForm() {
         </div>
 
         <label className="visit-notes block font-thai text-base font-bold text-cream">
-          หมายเหตุ <span className="font-normal text-cream/55">(ไม่ต้องกรอกก็ได้)</span>
+          {t("หมายเหตุ")} <span className="font-normal text-cream/55">{t("(ไม่ต้องกรอกก็ได้)")}</span>
           <textarea
             name="notes"
             rows={2}
             maxLength={300}
             value={formData.notes}
             onChange={handleChange}
-            placeholder="เช่น มีผู้สูงอายุ ใช้รถเข็น หรือมีอาหารที่แพ้"
+            placeholder={t("เช่น มีผู้สูงอายุ ใช้รถเข็น หรือมีอาหารที่แพ้")}
             className="mt-2 block w-full resize-y rounded-xl border border-accent/40 bg-[#1a100a] px-4 py-3 text-base text-[#f5ece1] placeholder:text-[#f5ece1]/40 focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </label>
 
         {formData.date && formData.time && (
           <div className="visit-summary rounded-xl border border-accent/25 bg-accent/10 px-4 py-3 font-thai text-base leading-7 text-cream">
-            <span className="text-cream/65">ข้อมูลที่เลือก: </span>
+            <span className="text-cream/65">{t("ข้อมูลที่เลือก:")} </span>
             <strong>{formatBookingDate(formData.date, language)} · {formData.time} · <span className="whitespace-nowrap">{`${formData.guests} คน`}</span></strong>
           </div>
         )}
@@ -458,13 +461,13 @@ export default function BookingForm() {
           className="flex min-h-14 w-full items-center justify-center rounded-xl bg-gradient-to-r from-accent to-[#e6b87d] px-5 py-3.5 font-thai text-base font-bold text-[#1a100a] shadow-md transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
-            <><span className="mr-3 h-5 w-5 animate-spin rounded-full border-2 border-[#1a100a] border-t-transparent" />กำลังส่งข้อมูล...</>
+            <><span className="mr-3 h-5 w-5 animate-spin rounded-full border-2 border-[#1a100a] border-t-transparent" />{t("กำลังส่งข้อมูล...")}</>
           ) : (
-            <><Send className="mr-2 h-5 w-5" aria-hidden="true" />ส่งคำขอจองโต๊ะ</>
+            <><Send className="mr-2 h-5 w-5" aria-hidden="true" />{t("ส่งคำขอจองโต๊ะ")}</>
           )}
         </button>
         <p className="visit-once text-center font-thai text-sm leading-6 text-cream/60">
-          กดส่งเพียงครั้งเดียว <span>แล้วรอเจ้าหน้าที่โทรกลับเพื่อยืนยันโต๊ะครับ</span>
+          {t("กดส่งเพียงครั้งเดียว")} <span>{t("แล้วรอเจ้าหน้าที่โทรกลับเพื่อยืนยันโต๊ะครับ")}</span>
         </p>
       </form>
     </div>
