@@ -1,16 +1,16 @@
 "use client";
-import {translator} from "@/lib/restaurant-labels";
-
+import { translator } from "@/lib/restaurant-labels";
 
 import type { AvailabilityDay } from "@/lib/reservations";
 import { useLanguage } from "./Languages";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toArabicDigits } from "@/lib/text";
 import { trackWebsiteAction } from "@/lib/website-analytics";
 import {
   AlertCircle,
   CalendarDays,
   CheckCircle2,
-  Clock,
+  ChevronDown,
   ExternalLink,
   Phone,
   RotateCcw,
@@ -75,6 +75,30 @@ export default function BookingForm() {
   const errorRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const pendingRequest = useRef<{ payload: string; key: string } | null>(null);
+
+  const [inView, setInView] = useState(false);
+  const [allTimes, setAllTimes] = useState(false);
+  const [contactError, setContactError] = useState<"name" | "phone" | null>(null);
+  const started = useRef(false);
+  const invalidReported = useRef(false);
+  const contactStarted = useRef(false);
+  const viewed = useRef(false);
+  const unavailable = useRef("");
+  const begin = () => {
+    if (started.current) return;
+    started.current = true;
+    trackWebsiteAction("booking_form_start", language);
+  };
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || result) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting);
+    }, {rootMargin: "0px 0px -60px 0px"});
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [result]);
 
   const loadAvailability = useCallback(async (startDate?: string) => {
     setLoadingAvailability(true);
@@ -156,7 +180,39 @@ export default function BookingForm() {
         ? "โต๊ะเต็มทุกรอบที่เปิดรับจองแล้วครับ ลองเลือกวันอื่นได้เลย"
         : "ที่นั่งไม่พอสำหรับจำนวนคนที่เลือก ลองเปลี่ยนวันหรือโทรสอบถามร้านครับ";
 
+  useEffect(() => {
+    if (!inView || result) return;
+    if (!viewed.current) {
+      viewed.current = true;
+      trackWebsiteAction("booking_form_view", language);
+    }
+    const issue = availabilityError ? "booking_availability_error" : noTimes ? "booking_no_slots" : "";
+    if (issue && issue !== unavailable.current) trackWebsiteAction(issue, language);
+    unavailable.current = issue;
+  }, [inView, language, availabilityError, noTimes, result]);
+
+  const reportInvalid = () => {
+    if (invalidReported.current) return;
+    invalidReported.current = true;
+    trackWebsiteAction("booking_validation_error", language);
+    queueMicrotask(() => { invalidReported.current = false; });
+  };
+
+  const chooseTime = (time: string) => {
+    begin();
+    if (time !== formData.time) trackWebsiteAction("booking_time_selected", language);
+    const contact = formRef.current?.querySelector<HTMLInputElement>('input[name="name"]');
+    if (contact && contact.getBoundingClientRect().bottom > window.innerHeight - 130) {
+      contact.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+    setSelectionNotice("");
+    setError("");
+    setFormData(previous => ({ ...previous, time }));
+  };
+
   const changeDate = (date: string) => {
+    begin();
+    setAllTimes(false);
     setSelectionNotice("");
     setError("");
     setFormData(previous => ({ ...previous, date, time: "" }));
@@ -165,10 +221,18 @@ export default function BookingForm() {
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
+    begin();
+    if (name === contactError) setContactError(null);
+    if ((name === "phone" || name === "name") && !contactStarted.current) {
+      contactStarted.current = true;
+      trackWebsiteAction("booking_contact_start", language);
+    }
     setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
   const handleGuestChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    begin();
+    setError("");
     const guests = event.target.value;
     const selectedSlot = selectedDay?.slots.find((slot) => slot.time === formData.time);
     const timeStillWorks = !formData.time || Boolean(
@@ -186,7 +250,18 @@ export default function BookingForm() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (loading) return;
+    if (loading || loadingAvailability || !formData.date || !formData.time ||
+      !availableSlots.some(slot => slot.time === formData.time)) return;
+    begin();
+    const invalid = formData.name.trim().length < 2 ? "name" :
+      !/^\+?\d{9,15}$/.test(toArabicDigits(formData.phone).replace(/[^0-9+]/g, "")) ? "phone" : null;
+    setContactError(invalid);
+    if (invalid) {
+      reportInvalid();
+      formRef.current?.querySelector<HTMLInputElement>('input[name="' + invalid + '"]')?.focus();
+      return;
+    }
+    trackWebsiteAction("booking_submit_attempt", language);
     setLoading(true);
     setError("");
     setResult(null);
@@ -203,13 +278,20 @@ export default function BookingForm() {
         signal: AbortSignal.timeout(20000),
       });
       const data = await response.json() as SubmitResult & { error?: string; metaEventId?: string };
-      if (!response.ok) throw new Error(data.error || "ส่งคำขอจองไม่สำเร็จ กรุณาลองอีกครั้ง");
+      if (!response.ok) {
+        if (data.error?.startsWith("ช่วงเวลานี้") || data.error?.startsWith("เวลานี้ใกล้เกินไป")) {
+          setFormData(previous => ({ ...previous, time: "" }));
+          void loadAvailability(formData.date);
+        }
+        throw new Error(data.error || "ส่งคำขอจองไม่สำเร็จ กรุณาลองอีกครั้ง");
+      }
       setSubmittedDetails({ ...formData });
       setResult(data);
       trackWebsiteAction("booking_request_submitted", language);
       if (data.metaEventId) window.dispatchEvent(new CustomEvent("lablae:booking-request", { detail: data.metaEventId }));
       if (/^\/booking\/\d{6}$/.test(data.statusUrl)) window.location.assign(data.statusUrl);
     } catch (submitError) {
+      trackWebsiteAction("booking_submit_error", language);
       setError(submitError instanceof TypeError || (submitError instanceof Error && ["TimeoutError", "AbortError"].includes(submitError.name))
         ? "ยังตรวจผลการจองไม่ได้ กรุณากดส่งอีกครั้ง ระบบจะตรวจคำขอเดิมให้โดยไม่สร้างรายการซ้ำ"
         : submitError instanceof Error ? submitError.message : "ส่งคำขอจองไม่สำเร็จ กรุณาลองอีกครั้ง");
@@ -222,6 +304,8 @@ export default function BookingForm() {
     const date = formData.date;
     setResult(null);
     setSubmittedDetails(null);
+    started.current = contactStarted.current = viewed.current = false;
+    setAllTimes(false);
     setError("");
     setSelectionNotice("");
     setFormData({ ...initialFormData, date });
@@ -300,15 +384,17 @@ export default function BookingForm() {
         <div className="flex items-start gap-3 p-4 rounded-xl mb-6 font-thai text-base bg-rose-950/70 text-rose-100 border border-rose-500/30" role="alert">
           <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-3">
-            <p>{availabilityError}</p>
-            <button type="button" disabled={loadingAvailability} onClick={() => void loadAvailability(formData.date || undefined)}
+            <p>{t(availabilityError)}</p>
+            <button type="button" disabled={loadingAvailability || loading} onClick={() => void loadAvailability(formData.date || undefined)}
               className="min-h-11 rounded-xl border border-rose-300/50 px-4 py-2 disabled:opacity-50">{t("โหลดเวลาว่างอีกครั้ง")}</button>
             <a href="tel:0956283125" className="block underline underline-offset-4">{t("โทรสอบถามเวลาว่าง")}</a>
           </div>
         </div>
       )}
 
-      <form ref={formRef} onSubmit={handleSubmit} className="booking-fields space-y-6">
+      <form ref={formRef} onSubmit={handleSubmit} data-booking-visible={inView}
+        onInvalidCapture={reportInvalid}
+        className="booking-fields space-y-6">
         <div className="visit-date grid gap-5 sm:grid-cols-2">
           <label className="block font-thai text-base font-bold text-cream">
             {t("วันที่จะมา")}
@@ -318,7 +404,7 @@ export default function BookingForm() {
                 type="date"
                 required
                 min={minimumDate || undefined}
-                disabled={loadingAvailability}
+                disabled={loadingAvailability || loading}
                 value={formData.date}
                 onChange={event => changeDate(event.target.value)}
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent"
@@ -331,7 +417,7 @@ export default function BookingForm() {
             <span className="relative block mt-2">
               <Users className="absolute left-4 top-4 w-5 h-5 text-accent pointer-events-none" aria-hidden="true" />
               <select
-                name="guests"
+                name="guests" disabled={loading}
                 value={formData.guests}
                 onChange={handleGuestChange}
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent"
@@ -346,7 +432,7 @@ export default function BookingForm() {
 
         {noTimes ? (
           <div className="visit-empty flex flex-wrap items-center justify-between gap-2 text-cream" role="status">
-            <span>{emptyMessage}</span>
+            <span>{t(emptyMessage)}</span>
             {tomorrow && (
               <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => changeDate(tomorrow)}>
                 {t("ดูรอบพรุ่งนี้")}
@@ -354,36 +440,37 @@ export default function BookingForm() {
             )}
           </div>
         ) : (
-          <label className="visit-time block font-thai text-base font-bold text-cream">
-            {t("เวลาที่สะดวก")}
-            <span className="relative block mt-2">
-              <Clock className="absolute left-4 top-4 w-5 h-5 text-accent pointer-events-none" aria-hidden="true" />
-              <select
-                required
-                value={formData.time}
-                disabled={loadingAvailability || !selectedDay || availableSlots.length === 0}
-                onChange={(event) => {
-                  setSelectionNotice("");
-                  setFormData((previous) => ({ ...previous, time: event.target.value }));
-                }}
-                className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-55"
-              >
-                <option value="">
-                  {t(loadingAvailability
-                    ? "กำลังดูเวลาว่าง..."
-                    : availableSlots.length > 0
-                      ? "กดเพื่อเลือกเวลา"
-                      : "กรุณาเลือกวันที่")}
-                </option>
-                {availableSlots.map((slot) => (
-                  <option key={slot.time} value={slot.time}>{slot.time} {t("น.")}</option>
-                ))}
-              </select>
-            </span>
-            {selectionNotice && (
-              <span className="mt-2 block text-sm font-normal leading-6 text-amber-300" role="alert">{selectionNotice}</span>
+          <fieldset className="visit-time" disabled={loadingAvailability || loading}>
+            <legend>{t("เวลาที่สะดวก")}</legend>
+            {loadingAvailability ? <span role="status">{t("กำลังดูเวลาว่าง...")}</span> :
+              !availabilityError && !selectedDay ? <span>{t("กรุณาเลือกวันที่")}</span> : null}
+            {!loadingAvailability && !availabilityError && availableSlots.length > 0 && (
+              <>
+                <div className="booking-times" id="booking-times">
+                  {availableSlots.slice(0, allTimes ? undefined : 8).map(({ time }) => (
+                    <button type="button" key={time} aria-pressed={formData.time === time}
+                      onClick={() => chooseTime(time)}>{time}</button>
+                  ))}
+                </div>
+                {availableSlots.length > 8 && !allTimes && (
+                  <button type="button" className="more-times" aria-controls="booking-times"
+                    onClick={() => {
+                      begin();
+                      setAllTimes(true);
+                      requestAnimationFrame(() => {
+                        const firstExtra = formRef.current?.querySelectorAll<HTMLButtonElement>(".booking-times button")[8];
+                        firstExtra?.focus({ preventScroll: true });
+                        firstExtra?.scrollIntoView({ block: "nearest" });
+                      });
+                    }}>
+                    {t("ดูเวลาที่เหลือ")} ({availableSlots[8].time}{availableSlots.length > 9 && "–" + availableSlots[availableSlots.length - 1].time})
+                    <ChevronDown size={16} aria-hidden />
+                  </button>
+                )}
+              </>
             )}
-          </label>
+            {selectionNotice && <span role="alert">{t(selectionNotice)}</span>}
+          </fieldset>
         )}
 
         <div className="visit-contact grid gap-5 sm:grid-cols-2">
@@ -393,7 +480,7 @@ export default function BookingForm() {
               <User className="absolute left-4 top-4 w-5 h-5 text-accent" aria-hidden="true" />
               <input
                 type="text"
-                name="name"
+                name="name" disabled={loading} aria-invalid={contactError === "name"} aria-describedby={contactError === "name" ? "booking-name-error" : undefined}
                 required
                 maxLength={120}
                 autoComplete="name"
@@ -403,6 +490,7 @@ export default function BookingForm() {
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-[#f5ece1] placeholder:text-[#f5ece1]/40 focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </span>
+            {contactError === "name" && <span id="booking-name-error" role="alert">{t("กรอกชื่ออย่างน้อย 2 ตัวอักษร")}</span>}
           </label>
           <label className="block font-thai text-base font-bold text-cream">
             {t("เบอร์โทรศัพท์")}
@@ -410,7 +498,7 @@ export default function BookingForm() {
               <Phone className="absolute left-4 top-4 w-5 h-5 text-accent" aria-hidden="true" />
               <input
                 type="tel"
-                name="phone"
+                name="phone" disabled={loading} aria-invalid={contactError === "phone"} aria-describedby={contactError === "phone" ? "booking-phone-error" : undefined}
                 required
                 inputMode="tel"
                 autoComplete="tel"
@@ -420,12 +508,15 @@ export default function BookingForm() {
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-[#f5ece1] placeholder:text-[#f5ece1]/40 focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </span>
+            {contactError === "phone" && <span id="booking-phone-error" role="alert">{t("กรุณาตรวจสอบเบอร์โทรศัพท์")}</span>}
           </label>
         </div>
 
-        <label className="visit-notes block font-thai text-base font-bold text-cream">
-          {t("หมายเหตุ")} <span className="font-normal text-cream/55">{t("(ไม่ต้องกรอกก็ได้)")}</span>
-          <textarea
+        <details className="visit-notes">
+          <summary>
+            {t("หมายเหตุ")} <span className="font-normal text-cream/55">{t("(ไม่ต้องกรอกก็ได้)")}</span>
+          </summary>
+          <textarea aria-label={t("หมายเหตุ")} disabled={loading}
             name="notes"
             rows={2}
             maxLength={300}
@@ -434,14 +525,7 @@ export default function BookingForm() {
             placeholder={t("เช่น มีผู้สูงอายุ ใช้รถเข็น หรือมีอาหารที่แพ้")}
             className="mt-2 block w-full resize-y rounded-xl border border-accent/40 bg-[#1a100a] px-4 py-3 text-base text-[#f5ece1] placeholder:text-[#f5ece1]/40 focus:outline-none focus:ring-2 focus:ring-accent"
           />
-        </label>
-
-        {formData.date && formData.time && (
-          <div className="visit-summary rounded-xl border border-accent/25 bg-accent/10 px-4 py-3 font-thai text-base leading-7 text-cream">
-            <span className="text-cream/65">{t("ข้อมูลที่เลือก:")} </span>
-            <strong>{formatBookingDate(formData.date, language)} · {formData.time} · <span className="whitespace-nowrap">{`${formData.guests} คน`}</span></strong>
-          </div>
-        )}
+        </details>
 
         {error && (
           <div
@@ -451,24 +535,39 @@ export default function BookingForm() {
             role="alert"
           >
             <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{error}</span>
+            <span>{t(error)}</span>
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={loading || loadingAvailability || !formData.date || !formData.time}
-          className="flex min-h-14 w-full items-center justify-center rounded-xl bg-gradient-to-r from-accent to-[#e6b87d] px-5 py-3.5 font-thai text-base font-bold text-[#1a100a] shadow-md transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? (
-            <><span className="mr-3 h-5 w-5 animate-spin rounded-full border-2 border-[#1a100a] border-t-transparent" />{t("กำลังส่งข้อมูล...")}</>
-          ) : (
-            <><Send className="mr-2 h-5 w-5" aria-hidden="true" />{t("ส่งคำขอจองโต๊ะ")}</>
+        <div className="booking-send">
+          {formData.date && formData.time && (
+            <div className="visit-summary" role="status">
+              {new Intl.DateTimeFormat(language === "zh" ? "zh-CN" : language === "en" ? "en-GB" : "th-TH",
+                {day:"numeric", month:"short", timeZone:"Asia/Bangkok"}).format(new Date(formData.date))}
+              {" · "}{formData.time}{" · "}{t(formData.guests + " คน")}
+            </div>
           )}
-        </button>
-        <p className="visit-once text-center font-thai text-sm leading-6 text-cream/60">
-          {t("กดส่งเพียงครั้งเดียว")} <span>{t("แล้วรอเจ้าหน้าที่โทรกลับเพื่อยืนยันโต๊ะครับ")}</span>
-        </p>
+          {formData.time ? (
+            <button type="submit" disabled={loading || loadingAvailability || Boolean(availabilityError)}>
+              <Send size={17} aria-hidden />{t(loading ? "กำลังส่งข้อมูล..." : "ส่งคำขอจองโต๊ะ")}
+            </button>
+          ) : (
+            <button type="button" className="choose-slot" disabled={loadingAvailability}
+              onClick={() => {
+                if (availabilityError) {
+                  void loadAvailability(formData.date || undefined);
+                  return;
+                }
+                const target = formRef.current?.querySelector<HTMLElement>(".booking-times button") ??
+                  formRef.current?.querySelector<HTMLElement>("input[type=date]");
+                target?.focus({preventScroll:true});
+                target?.scrollIntoView({block:"center"});
+              }}>
+              {t(loadingAvailability ? "กำลังดูเวลาว่าง..." : availabilityError ? "โหลดเวลาว่างอีกครั้ง" : noTimes || !formData.date ? "กรุณาเลือกวันที่" : "เลือกเวลาก่อนส่งคำขอ")}
+            </button>
+          )}
+          <p className="visit-once">{t("ร้านจะโทรกลับเพื่อยืนยันโต๊ะ")}</p>
+        </div>
       </form>
     </div>
   );

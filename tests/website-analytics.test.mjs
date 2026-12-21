@@ -95,3 +95,31 @@ test('shop events use only public names and a clean public URL', () => {
     assert.equal(calls.length,3);
   } finally { if(previous===undefined) delete globalThis.window; else globalThis.window=previous; }
 });
+
+test('booking steps are GA4 only and contain no contact details or chosen values', () => {
+  const previous = globalThis.window;
+  const events = [], meta = [];
+  try {
+    globalThis.window = {
+      location: new URL('https://www.lablae.net/zh?phone=0800000000#booking'),
+      gtag: (...args) => events.push(args),
+      dispatchEvent: event => meta.push(event.detail),
+    };
+    const steps = ['booking_form_view', 'booking_form_start', 'booking_time_selected',
+      'booking_contact_start', 'booking_no_slots', 'booking_availability_error',
+      'booking_validation_error', 'booking_submit_attempt', 'booking_submit_error'];
+    for (const step of steps) trackWebsiteAction(step, 'zh');
+    assert.deepEqual(events.map(e => e[1]), steps);
+    for (const [, , fields] of events) {
+      assert.deepEqual(fields, {send_to: 'G-8ZCYCYC7JY', content_group: 'zh',
+        site_language: 'zh', page_location: 'https://www.lablae.net/zh'});
+    }
+    assert.deepEqual(meta, []);
+    globalThis.window.location = new URL('https://www.lablae.net/booking/123456');
+    trackWebsiteAction('booking_submit_error', 'th');
+    assert.equal(events.length, steps.length);
+  } finally {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  }
+});

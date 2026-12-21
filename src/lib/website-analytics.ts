@@ -2,6 +2,9 @@ import type { Language } from "./restaurant-labels";
 
 export const WEBSITE_MEASUREMENT_ID = "G-8ZCYCYC7JY";
 
+export type BookingStep = "booking_form_view" | "booking_form_start" | "booking_time_selected" | "booking_contact_start"
+  | "booking_no_slots" | "booking_availability_error" | "booking_validation_error" | "booking_submit_attempt" | "booking_submit_error";
+
 export type WebsiteAction = "menu_click" | "directions_click" | "phone_click" | "messenger_click" | "booking_click" | "booking_request_submitted" | "shop_begin_checkout" | "shop_review_order" | "shop_order_created";
 
 const publicPaths = new Set(["/", "/en", "/zh", "/menu", "/about", "/directions", "/lablae", "/blog", "/visit", "/shop"]);
@@ -61,10 +64,11 @@ type AnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void;
 };
 
-export function trackWebsiteAction(action: WebsiteAction | "language_change", language: Language): void {
+export function trackWebsiteAction(action: WebsiteAction | BookingStep | "language_change", language: Language): void {
   if (typeof window === "undefined" || !["www.lablae.net", "lablae.net"].includes(window.location.hostname) ||
     !isGoogleAnalyticsPath(window.location.pathname)) return;
-  if (action !== "language_change" && isPublicAnalyticsPath(window.location.pathname)) {
+  const stepOnly = action.startsWith("booking_") && action !== "booking_click" && action !== "booking_request_submitted";
+  if (!stepOnly && action !== "language_change" && isPublicAnalyticsPath(window.location.pathname)) {
     window.dispatchEvent(new CustomEvent("lablae:website-action", { detail: action }));
   }
   // No form values, phone numbers, booking codes, or link URLs.

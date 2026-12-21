@@ -5,6 +5,23 @@ export type Language = "th" | "en" | "zh";
 
 // Shared by the initial HTML and the browser language switch. Long articles stay lazy-loaded.
 const labels:Record<string,string[]> = {
+ "โหลดเวลาว่างอีกครั้ง":["Retry available times","重新加载可订时段"],
+ "โทรสอบถามเวลาว่าง":["Call about availability","致电查询空位"],
+ "โหลดเวลาว่างไม่สำเร็จ":["Could not load available times.","无法加载可订时段。"],
+ "เชื่อมต่อเวลาว่างไม่สำเร็จ กรุณาลองโหลดอีกครั้งหรือโทรสอบถามร้าน":["Could not load times. Try again or call us.","无法加载时段，请重试或致电餐厅。"],
+ "ยังตรวจผลการจองไม่ได้ กรุณากดส่งอีกครั้ง ระบบจะตรวจคำขอเดิมให้โดยไม่สร้างรายการซ้ำ":["Please submit again to check the same request. This won’t create a duplicate.","暂时无法确认申请结果。请再次提交以查询原申请，不会重复订位。"],
+ "ส่งคำขอจองไม่สำเร็จ กรุณาลองอีกครั้ง":["Could not send your request. Please try again.","提交失败，请重试。"],
+ "ดูเวลาที่เหลือ":["More times","更多时段"],
+ "เลือกเวลาก่อนส่งคำขอ":["Choose a time to continue","请先选择到店时间"],
+ "ร้านจะโทรกลับเพื่อยืนยันโต๊ะ":["We’ll call to confirm your table.","餐厅会致电确认订位。"],
+ "กรอกชื่ออย่างน้อย 2 ตัวอักษร":["Enter at least two characters.","姓名请至少填写两个字。"],
+ "กรุณาตรวจสอบเบอร์โทรศัพท์":["Please check your phone number.","请检查电话号码。"],
+ "กำลังส่งข้อมูล...":["Sending…","正在提交…"],
+ "ช่วงเวลาที่เลือกมีที่ไม่พอสำหรับจำนวนนี้ กรุณาเลือกเวลาใหม่ครับ":["Please choose another time for this group size.","该时段座位不足，请选择其他时间。"],
+ "ช่วงเวลานี้ปิดรับจองแล้ว กรุณาเลือกเวลาอื่น":["This time is no longer available. Choose another time.","该时段已停止预订，请选择其他时间。"],
+ "ช่วงเวลานี้มีที่นั่งไม่พอสำหรับจำนวนที่เลือก กรุณาเลือกเวลาอื่น":["Not enough seats. Choose another time.","座位不足，请选择其他时间。"],
+ "เวลานี้ใกล้เกินไป กรุณาเลือกเวลาใหม่หรือโทรสอบถามร้าน":["Choose a later time or call us.","请另选较晚的时段，或致电餐厅。"],
+ "เบอร์นี้มีรายการจองเวลาเดียวกันแล้ว กรุณาเปิดลิงก์การจองเดิมหรือโทรสอบถามร้าน":["There is already a booking for this number and time. Open your original link or call us.","该手机号已预订此时段，请打开原订位链接或致电餐厅。"],
  "หมดชั่วคราว":["Temporarily sold out","暂时售罄"],
  "สอบถามราคาจากร้าน":["Please ask for the price","请向餐厅询价"],
  "มา 2 คนก็จองได้ครับ":["You can book a table for two.","两位也可以订桌。"],

@@ -435,3 +435,49 @@ html:lang(th) .book-edition .visit-once span{display:inline-block;max-width:100%
  .book-delivery a{grid-column:1/-1;margin-top:12px}
  .book-delivery h2{font-size:22px}
 }
+
+/* The mobile bar yields its space to the reservation controls. */
+.paper-site:has(.booking-fields[data-booking-visible=true]) .quick-links{display:none}
+.book-edition .reserve .booking-fields{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
+.book-edition .reserve .booking-fields .visit-date label{grid-column:auto}
+.book-edition .reserve .booking-fields .visit-time{grid-column:1/-1;color:var(--teak);min-width:0}
+.booking-fields .visit-time legend{font-size:16px;font-weight:600;margin-bottom:5px}
+.booking-fields .booking-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.booking-fields .booking-times button{
+ min-height:44px;background:#fffefa;border:1px solid #aa927a;border-radius:8px;
+ color:#432719;font:600 16px/1.2 var(--font-sarabun);font-variant-numeric:tabular-nums;scroll-margin:86px 0 125px
+}
+.booking-fields .booking-times button[aria-pressed=true]{background:var(--teak);border-color:var(--teak);color:white;box-shadow:inset 0 0 0 2px var(--teak),inset 0 0 0 3px #efce98}
+.booking-fields .more-times,.booking-fields .visit-notes summary{
+ display:flex;align-items:center;gap:6px;min-height:44px;color:var(--teak);font-weight:600;cursor:pointer;font-size:15px
+}
+.booking-fields .more-times{margin:0 auto;text-decoration:underline;text-underline-offset:3px}
+.booking-fields .visit-notes summary::-webkit-details-marker{display:none}
+.booking-fields .visit-notes summary::before{content:"+";font-size:20px}
+.booking-fields .visit-notes[open] summary::before{content:"−"}
+.booking-fields .visit-notes summary span{color:#705842}
+.booking-fields .booking-send{background:var(--sheet);padding:6px 0 0;z-index:3}
+.book-edition .booking-fields .booking-send button{
+ display:flex;gap:8px;align-items:center;justify-content:center;width:100%;min-height:48px;
+ border-radius:12px;font:700 17px/1.4 var(--font-sarabun);padding:9px 8px;cursor:pointer
+}
+.booking-fields .booking-send .choose-slot{border:1px solid var(--teak);background:#f6ead7;color:#58301a}
+.book-edition .booking-fields .booking-send .visit-summary{font-weight:600;text-align:center;padding:2px 0 6px;background:none}
+.book-edition .booking-fields .booking-send .visit-once{font-size:14px;text-align:center;line-height:1.55;padding-top:5px;color:#624731}
+.booking-fields :is(input,textarea,select,summary,[role=alert]){scroll-margin-block:85px 135px}
+@media(max-width:767px){
+ .book-edition .reserve .reservation-layout{padding-block:12px}
+ .book-edition .reserve .reservation-layout>div:first-child{gap:2px 8px;margin-bottom:10px}
+ .book-edition .reserve .reservation-layout>div:first-child p{line-height:1.45;font-size:15px}
+ html:lang(th) .book-edition .reserve .reservation-layout>div:first-child p span{display:inline}
+ .book-edition .reserve .wood-card{padding:12px}
+ .book-edition .reserve .booking-fields{gap:7px 9px}
+ .book-edition .booking-fields .visit-contact{gap:8px}
+ .book-edition .booking-fields .visit-notes{margin-block:-4px}
+ .book-edition .booking-fields .booking-send{margin-top:0}
+}
+@media(max-width:767px) and (min-height:530px){
+ .booking-fields[data-booking-visible=true] .booking-send{
+  position:sticky;bottom:0;padding-bottom:max(6px,env(safe-area-inset-bottom));border-top:1px solid #dcc7ae
+ }
+}
