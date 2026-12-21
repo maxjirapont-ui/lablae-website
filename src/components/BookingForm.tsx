@@ -206,7 +206,7 @@ export default function BookingForm() {
       if (!response.ok) throw new Error(data.error || "ส่งคำขอจองไม่สำเร็จ กรุณาลองอีกครั้ง");
       setSubmittedDetails({ ...formData });
       setResult(data);
-      trackWebsiteAction("booking_request_submitted");
+      trackWebsiteAction("booking_request_submitted", language);
       if (data.metaEventId) window.dispatchEvent(new CustomEvent("lablae:booking-request", { detail: data.metaEventId }));
       if (/^\/booking\/\d{6}$/.test(data.statusUrl)) window.location.assign(data.statusUrl);
     } catch (submitError) {

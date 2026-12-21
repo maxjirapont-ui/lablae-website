@@ -3,6 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {usePathname, useRouter} from "next/navigation";
 import type {Language} from "@/lib/restaurant-labels";
+import {trackWebsiteAction} from "@/lib/website-analytics";
 import { ChevronDown, Globe } from "lucide-react";
 export type {Language};
 const key = "restaurant-language";
@@ -36,10 +37,15 @@ export function useLanguage(initial: Language = "th"): Language {
 }
 
 export function LanguageLinks() {
+  const language = useLanguage();
+  function choose(code: Language) {
+    if (code !== language) trackWebsiteAction("language_change", code);
+    if (code === "th") remember(code);
+  }
   return <nav translate="no" aria-label="Languages" className="flex items-center gap-4 text-cream/80">
-    <Link prefetch={false} href="/" hrefLang="th" lang="th" onNavigate={() => remember("th")} className="py-3 hover:underline">ไทย</Link>
-    <Link prefetch={false} href="/en" hrefLang="en" lang="en" className="py-3 hover:underline">English</Link>
-    <Link prefetch={false} href="/zh" hrefLang="zh-Hans" lang="zh-Hans" className="py-3 hover:underline">中文</Link>
+    <Link prefetch={false} href="/" hrefLang="th" lang="th" onNavigate={() => choose("th")} className="py-3 hover:underline">ไทย</Link>
+    <Link prefetch={false} href="/en" hrefLang="en" lang="en" onNavigate={() => choose("en")} className="py-3 hover:underline">English</Link>
+    <Link prefetch={false} href="/zh" hrefLang="zh-Hans" lang="zh-Hans" onNavigate={() => choose("zh")} className="py-3 hover:underline">中文</Link>
   </nav>;
 }
 export default function Languages({path}:{path:string}) {
@@ -56,6 +62,7 @@ export default function Languages({path}:{path:string}) {
     <select value={language} aria-label={{th:"เปลี่ยนภาษา", en:"Change language", zh:"切换语言"}[language]}
       onChange={event => {
         const code = event.currentTarget.value as Language;
+        if (code !== language) trackWebsiteAction("language_change", code);
         remember(code);
         if (path === "/" || entryLanguage(path)) {
           const home = code === "th" ? "/" : "/" + code;

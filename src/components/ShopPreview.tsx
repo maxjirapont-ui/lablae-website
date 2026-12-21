@@ -1,6 +1,7 @@
 "use client";
 
 import ShopContactButtons from "./ShopContactButtons";
+import { useLanguage } from "./Languages";
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -30,6 +31,7 @@ const emptyAddress: ShopAddress = {
 };
 
 export default function ShopPreview({testing = true}: {testing?:boolean}) {
+  const language = useLanguage();
   const pendingRef = useRef<ShopAttempt | null>(null);
   const completed = useRef(false);
   const [pendingAttempt, setPendingAttempt] = useState<ShopAttempt | null>(null);
@@ -40,7 +42,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState("");
   function markStarted() {
-    if (!started.current) { started.current = true; trackWebsiteAction("shop_begin_checkout"); }
+    if (!started.current) { started.current = true; trackWebsiteAction("shop_begin_checkout", language); }
   }
   async function submitOrder() {
     if (sending || !estimate) return;
@@ -62,7 +64,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
       if (typeof data.url !== "string" || !/^\/shop\/orders\/[a-f0-9]{48}$/.test(data.url)) throw new Error("Invalid response");
       completed.current = true;
       finishShopDraft(data.url,data.orderNumber);
-      trackWebsiteAction("shop_order_created");
+      trackWebsiteAction("shop_order_created", language);
       // A full navigation keeps the public analytics script out of the private order page.
       window.location.replace(data.url);
     } catch {
@@ -174,7 +176,7 @@ export default function ShopPreview({testing = true}: {testing?:boolean}) {
       return;
     }
     markStarted();
-    trackWebsiteAction("shop_review_order");
+    trackWebsiteAction("shop_review_order", language);
     void submitOrder();
   }
 

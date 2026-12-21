@@ -3,7 +3,8 @@
 import Script from "next/script";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { campaignParameters, isPublicAnalyticsPath, trackWebsiteAction, websiteLinkAction, WEBSITE_MEASUREMENT_ID } from "@/lib/website-analytics";
+import { campaignParameters, isGoogleAnalyticsPath, languageFields, trackWebsiteAction, websiteLinkAction, WEBSITE_MEASUREMENT_ID } from "@/lib/website-analytics";
+import { useLanguage } from "./Languages";
 
 type AnalyticsWindow = Window & {
   dataLayer?: unknown[];
@@ -17,9 +18,10 @@ const serverSnapshot = () => false;
 
 export default function WebsiteAnalytics() {
   const pathname = usePathname();
+  const language = useLanguage();
   const productionHost = useSyncExternalStore(subscribe, isProductionHost, serverSnapshot);
   const lastPath = useRef<string | null>(null);
-  const active = productionHost && isPublicAnalyticsPath(pathname);
+  const active = productionHost && isGoogleAnalyticsPath(pathname);
 
   useEffect(() => {
     if (!productionHost) return;
@@ -56,15 +58,21 @@ export default function WebsiteAnalytics() {
       analytics.gtag("js", new Date());
       analytics.lablaeAnalyticsInitialized = true;
     }
-    analytics.gtag("config", WEBSITE_MEASUREMENT_ID, {
-      ...pageFields,
-      send_page_view: false,
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
-    });
     if (lastPath.current !== pathname) {
-      analytics.gtag("event", "page_view", { ...pageFields, send_to: WEBSITE_MEASUREMENT_ID });
+      const fields = { ...pageFields, ...languageFields(language) };
+      analytics.gtag("config", WEBSITE_MEASUREMENT_ID, {
+        ...fields,
+        send_page_view: false,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+      });
+      analytics.gtag("event", "page_view", { ...fields, send_to: WEBSITE_MEASUREMENT_ID });
       lastPath.current = pathname;
+    } else {
+      // Update the tag for a language switch without changing campaign/referrer or view count.
+      analytics.gtag("config", WEBSITE_MEASUREMENT_ID, {
+        ...languageFields(language), update: true, send_page_view: false,
+      });
     }
 
     const onClick = (event: MouseEvent) => {
@@ -72,12 +80,14 @@ export default function WebsiteAnalytics() {
       if (!(target instanceof Element)) return;
       const anchor = target.closest("a");
       if (!anchor) return;
+      // The guide also has links to 18 other attractions, not directions to the restaurant.
+      if (pathname === "/travel" && anchor.closest(".travel-zone") && !anchor.closest("#LPL-008")) return;
       const action = websiteLinkAction(anchor.getAttribute("href") || "", window.location.origin);
-      if (action) trackWebsiteAction(action);
+      if (action) trackWebsiteAction(action, language);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [active, pathname, productionHost]);
+  }, [active, pathname, productionHost, language]);
 
   if (!active) return null;
   return <Script id="lablae-website-analytics" src={`https://www.googletagmanager.com/gtag/js?id=${WEBSITE_MEASUREMENT_ID}`} strategy="afterInteractive" />;
