@@ -93,9 +93,62 @@ async function handlePostback(event: LineEvent): Promise<void> {
   await notifyCustomerOfStatus(reservation);
 }
 
+const queueSite = "https://lamlam-laplae-queue.maxjirapont.chatgpt.site";
+
+// Front-door tickets are independent from advance reservations. Only handle
+// explicit one-to-one opt-ins after LINE signature verification.
+async function connectQueue(event: LineEvent, code: string) {
+  const key = process.env.QUEUE_BRIDGE_KEY?.trim();
+  let message = "ยังเชื่อม LINE ไม่ได้ กรุณาเปิดหน้าคิวไว้ หรือติดต่อพนักงาน";
+  if (key) {
+    try {
+      const result = await fetch(queueSite + "/api/link", {
+        method: "POST", redirect: "error", signal: AbortSignal.timeout(5500),
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+        body: JSON.stringify({ code, user: event.source.userId })
+      });
+      if (result.ok) {
+        const data = await result.json();
+        if (/^[0-9a-f-]{36}$/.test(data.token) && /^\d{2,4}$/.test(data.number)) {
+          message = "เชื่อมคิว " + data.number + " แล้วครับ ดูคิวและกดยืนยันตอนร้านเรียกได้ที่\n" + queueSite + "/#t=" + data.token;
+        }
+      } else if (result.status === 404) message = "รหัสนี้ใช้ไม่ได้แล้ว กรุณาเปิดหน้าคิวของคุณอีกครั้ง";
+    } catch { /* Keep failures separate from other LINE events. */ }
+  }
+  await reply(event.replyToken, message);
+}
+
+// Keep the OA credentials here. Accept only two fixed, time-bounded notices.
+async function queueNotice(request: NextRequest, body: string) {
+  const key = process.env.QUEUE_BRIDGE_KEY?.trim();
+  if (!key || request.headers.get("authorization") !== "Bearer " + key)
+    return new Response(null, {status:403});
+  const x = JSON.parse(body || "null");
+  if (x?.kind === "check") return NextResponse.json({ready: Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN)});
+  if (!x || !/^U[a-f0-9]{32}$/i.test(x.user) || !/^\d{2,4}$/.test(x.number) ||
+      !/^[a-f0-9-]{36}$/.test(x.token) || !/^[a-f0-9-]{36}$/.test(x.retry) ||
+      !Number.isFinite(x.when) || Math.abs(Date.now()-x.when)>300000 ||
+      !["near","call"].includes(x.kind) || !Array.isArray(x.tables) ||
+      (x.kind==="call" && !x.tables.length) || x.tables.length>16 ||
+      x.tables.some((n:number)=>!Number.isInteger(n)||n<1||n===13||n>17))
+    return new Response(null,{status:400});
+  const tables = x.tables.map((n:number)=>n+" "+(n<8?"ใต้ถุน":n<12?"หน้าบ้าน":"ข้างบ้าน")).join(", ");
+  const text = (x.kind==="near" ? "ใกล้ถึงคิว "+x.number+" แล้วครับ รบกวนกลับมารอที่หน้าร้าน" :
+    "ถึงคิว "+x.number+" แล้วครับ เชิญที่โต๊ะ "+tables+" กดแจ้งว่ากำลังมาที่ลิงก์นี้ได้เลย")+
+    "\n"+queueSite+"/#t="+x.token;
+  const sent = await fetch("https://api.line.me/v2/bot/message/push", {
+    method:"POST", signal:AbortSignal.timeout(4500),
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+process.env.LINE_CHANNEL_ACCESS_TOKEN,"X-Line-Retry-Key":x.retry},
+    body:JSON.stringify({to:x.user,messages:[{type:"text",text}]})
+  });
+  const ok = sent.ok || (sent.status===409 && sent.headers.has("x-line-accepted-request-id"));
+  return NextResponse.json({accepted:ok},{status:ok?200:sent.status===429?429:502});
+}
+
 async function handleCustomerMessage(event: LineEvent, text: string): Promise<void> {
   if (!event.source.userId) return;
   const bookingCode = text.trim().toUpperCase();
+  if (/^Q-[A-F0-9]{24}$/.test(bookingCode)) return connectQueue(event, bookingCode);
   // Accept the current numeric code and both previous formats so reservations
   // created before this change can still be connected.
   if (!/^(?:\d{6}|LL-[A-Z2-9]{6}|LL-\d{8}-[A-Z2-9]{8})$/.test(bookingCode)) {
@@ -187,6 +240,10 @@ async function handleEvent(event: LineEvent): Promise<void> {
 
 export async function POST(request: NextRequest) {
   const body = await request.text();
+  if (request.headers.get("x-queue-notice") === "1") {
+    try { return await queueNotice(request, body); }
+    catch { return new Response(null, {status:502}); }
+  }
   if (!verifyLineSignature(body, request.headers.get("x-line-signature"))) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
