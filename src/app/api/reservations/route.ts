@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { webBookingPause } from "@/lib/web-booking-pause";
 import { createReservation } from "@/lib/reservations";
 import { makeLineConnectUrl, sendReservationToStaff } from "@/lib/line-messaging";
 
@@ -6,6 +7,8 @@ import { bookingMetaEventId, sendMetaBooking } from "@/lib/meta-conversions";
 import { META_CONSENT_COOKIE } from "@/lib/meta-measurement";
 
 export async function POST(request: NextRequest) {
+  const pause = webBookingPause();
+  if (pause) return NextResponse.json(pause, { status: 503, headers: { "Cache-Control": "no-store" } });
   try {
     const body = await request.json() as Record<string, unknown>;
     const reservation = await createReservation({

@@ -65,6 +65,7 @@ export default function BookingForm() {
   const [submittedDetails, setSubmittedDetails] = useState<BookingDetails | null>(null);
   const [availability, setAvailability] = useState<AvailabilityResponse | null>(null);
   const [availabilityError, setAvailabilityError] = useState("");
+  const [bookingPaused, setBookingPaused] = useState(false);
   const [selectionNotice, setSelectionNotice] = useState("");
   const [loadingAvailability, setLoadingAvailability] = useState(true);
   const [minimumDate, setMinimumDate] = useState("");
@@ -108,8 +109,14 @@ export default function BookingForm() {
         ? `/api/reservations/availability?days=1&date=${encodeURIComponent(startDate)}`
         : "/api/reservations/availability?days=1";
       const response = await fetch(query, { cache: "no-store", signal: AbortSignal.timeout(10000) });
-      const data = await response.json() as AvailabilityResponse & { error?: string };
+      const data = await response.json() as AvailabilityResponse & { error?: string; paused?: boolean };
+      if (data.paused) {
+        setBookingPaused(true);
+        setAvailability(null);
+        return;
+      }
       if (!response.ok) throw new Error(data.error || "โหลดเวลาว่างไม่สำเร็จ");
+      setBookingPaused(false);
       setAvailability(data);
       if (!startDate && data.days[0]?.date) setMinimumDate(data.days[0].date);
       setFormData((previous) => {
@@ -277,7 +284,12 @@ export default function BookingForm() {
         body: JSON.stringify({ ...formData, requestKey: pendingRequest.current.key }),
         signal: AbortSignal.timeout(20000),
       });
-      const data = await response.json() as SubmitResult & { error?: string; metaEventId?: string };
+      const data = await response.json() as SubmitResult & { error?: string; metaEventId?: string; paused?: boolean };
+      if (data.paused) {
+        setBookingPaused(true);
+        setAvailability(null);
+        return;
+      }
       if (!response.ok) {
         if (data.error?.startsWith("ช่วงเวลานี้") || data.error?.startsWith("เวลานี้ใกล้เกินไป")) {
           setFormData(previous => ({ ...previous, time: "" }));
@@ -312,6 +324,22 @@ export default function BookingForm() {
     void loadAvailability(date || undefined);
     window.requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
+
+  if (bookingPaused && !result) {
+    const notice = {
+      th: { title: "ปิดรับจองโต๊ะออนไลน์ชั่วคราว", body: "เปิดรับจองอีกครั้งวันที่ 2 ม.ค. 2570 เวลา 21:12 น. (เวลาไทย) การจองเดิมยังคงอยู่ตามปกติ", refresh: "ตรวจสถานะการเปิดรับจอง" },
+      en: { title: "Online reservations temporarily paused", body: "Online booking reopens on 2 January 2027 at 9:12 PM (Thailand time). Existing reservations remain unchanged.", refresh: "Check booking availability" },
+      zh: { title: "暂停在线订座", body: "在线订座将于2027年1月2日21:12（泰国时间）恢复。已有预订不受影响。", refresh: "查看订座状态" },
+    }[language];
+    return (
+      <div className="w-full max-w-2xl mx-auto wood-card bg-[#241710] border border-accent/30 rounded-3xl p-6 sm:p-8 text-center font-thai" role="status" aria-live="polite">
+        <CalendarDays className="mx-auto mb-3 h-8 w-8 text-accent" aria-hidden="true" />
+        <h3 className="text-xl font-bold text-cream">{notice.title}</h3>
+        <p className="mt-3 text-base leading-7 text-cream/80">{notice.body}</p>
+        <button type="button" disabled={loadingAvailability} onClick={() => void loadAvailability()} className="mt-5 min-h-11 rounded-xl border border-accent/40 px-4 py-2 text-cream disabled:opacity-50">{notice.refresh}</button>
+      </div>
+    );
+  }
 
   if (result && submittedDetails) {
     return (
