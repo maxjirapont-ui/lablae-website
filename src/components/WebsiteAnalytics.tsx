@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { campaignParameters, isGoogleAnalyticsPath, languageFields, trackWebsiteAction, websiteLinkAction, WEBSITE_MEASUREMENT_ID } from "@/lib/website-analytics";
+import { pageCampaignFields, isGoogleAnalyticsPath, languageFields, trackWebsiteAction, websiteLinkAction, WEBSITE_MEASUREMENT_ID } from "@/lib/website-analytics";
 import { useLanguage } from "./Languages";
 
 type AnalyticsWindow = Window & {
@@ -40,33 +40,35 @@ export default function WebsiteAnalytics() {
       analytics.dataLayer!.push(arguments);
     };
 
-    const page = new URL(pathname, window.location.origin);
-    for (const [key, value] of Object.entries(campaignParameters(window.location.search))) {
-      page.searchParams.set(key, value);
-    }
-    let referrer = "";
-    if (lastPath.current) referrer = new URL(lastPath.current, window.location.origin).href;
-    else if (document.referrer) {
-      try { referrer = new URL(document.referrer).origin; } catch { /* No raw referrer fallback. */ }
-    }
-    const pageFields = {
-      page_location: page.href,
-      page_referrer: referrer,
-      page_title: pathname === "/" ? "บ้าน 100 ปี ลำลำลับแล" : `ลำลำลับแล ${pathname}`,
-    };
     if (!analytics.lablaeAnalyticsInitialized) {
       analytics.gtag("js", new Date());
       analytics.lablaeAnalyticsInitialized = true;
     }
     if (lastPath.current !== pathname) {
-      const fields = { ...pageFields, ...languageFields(language) };
+      const campaign = pageCampaignFields(window.location.search, lastPath.current === null);
+      const page = new URL(pathname, window.location.origin);
+      page.search = campaign.query;
+      let referrer = "";
+      if (lastPath.current) referrer = new URL(lastPath.current, window.location.origin).href;
+      else if (document.referrer) {
+        try {
+          const url = new URL(document.referrer);
+          if (["https:", "http:"].includes(url.protocol)) referrer = url.origin;
+        } catch { /* No raw referrer fallback. */ }
+      }
+      const fields = {
+        page_location: page.href,
+        page_referrer: referrer,
+        page_title: pathname === "/" ? "บ้าน 100 ปี ลำลำลับแล" : `ลำลำลับแล ${pathname}`,
+        ...languageFields(language),
+      };
       analytics.gtag("config", WEBSITE_MEASUREMENT_ID, {
         ...fields,
         send_page_view: false,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
       });
-      analytics.gtag("event", "page_view", { ...fields, send_to: WEBSITE_MEASUREMENT_ID });
+      analytics.gtag("event", "page_view", { ...fields, ...campaign.fields, send_to: WEBSITE_MEASUREMENT_ID });
       lastPath.current = pathname;
     } else {
       // Update the tag for a language switch without changing campaign/referrer or view count.
@@ -83,7 +85,7 @@ export default function WebsiteAnalytics() {
       // The guide also has links to 18 other attractions, not directions to the restaurant.
       if (pathname === "/travel" && anchor.closest(".travel-zone") && !anchor.closest("#LPL-008")) return;
       const action = websiteLinkAction(anchor.getAttribute("href") || "", window.location.origin);
-      if (action) trackWebsiteAction(action, language);
+      if (action) trackWebsiteAction(action, language, anchor.closest("[data-booking-fallback]")?.getAttribute("data-booking-fallback"));
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);

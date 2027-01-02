@@ -90,6 +90,12 @@ export default function MenuList({
     }
     setSearchQuery(value);
     setSelectedCategory(group);
+    // Share the selected menu section, never the free text typed into search.
+    if (!value && categoryGroups.includes(group)) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("category", group);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
   }
 
   const sections = useMemo(() => {

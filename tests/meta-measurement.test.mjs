@@ -28,3 +28,22 @@ test('only a valid successful booking ID emits Lead, and retries are suppressed'
   assert.equal(calls.length,1); assert.equal(calls[0][2],'Lead'); assert.deepEqual(calls[0][4],{eventID:id});
   assert(!JSON.stringify(calls).includes('Purchase'));
 });
+
+test('Meta keeps the restaurant paid IDs and rejects phone numbers and arbitrary keys before loading Pixel', () => {
+  const page = 'https://www.lablae.net/menu?utm_source=facebook&utm_medium=paid_social';
+  const campaign = '120248966220012345';
+  const ad = '120248966220012349';
+  assert(metaUrlParametersAreSafe(new URL(page + '&utm_campaign=' + campaign + '&utm_content=' + ad)));
+  for (const key of ['utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid']) {
+    for (const value of ['0812345678', '66812345678', '1234567890123', 'customer@example.com', '012345678901234567']) {
+      assert.equal(metaUrlParametersAreSafe(new URL(page + '&' + key + '=' + value)), false);
+    }
+  }
+  for (const query of ['__proto__=x', 'constructor=x', 'utm_content=' + ad,
+    'utm_source=google&utm_medium=organic&utm_content=' + ad,
+    'utm_source=shop_queue&utm_medium=qr&utm_campaign=restaurant_visit&utm_content=menu',
+    'utm_source=line&utm_medium=organic_social&utm_campaign=restaurant_visit&utm_content=queue_chat']) {
+    assert.equal(metaUrlParametersAreSafe(new URL('https://www.lablae.net/?' + query)), false, query);
+  }
+  assert.equal(metaActionName('directions_page_click'), null);
+});

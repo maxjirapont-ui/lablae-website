@@ -1,4 +1,5 @@
 import {dishNames} from "./dishNames";
+import {HOUSE_ADDRESS} from "./restaurant-location";
 import {translatedDescriptions} from "./menu-translations";
 
 export type Language = "th" | "en" | "zh";
@@ -154,7 +155,7 @@ const labels:Record<string,string[]> = {
  "กับข้าวบ้านเรา":["More from our kitchen", "家常菜"],
  "แพ็กละ 500 กรัม · ปรุงสุก · ซีลสูญญากาศ":["500 g per pack · Fully cooked and vacuum sealed", "每包 500 克 · 熟制真空包装"],
  "ส่งฟรี":["Free delivery", "免运费"],
- "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์":["Laplae Food Street, Si Phanommat Subdistrict, Laplae District, Uttaradit Province", "程逸府拉普莱县 Si Phanommat 街道拉普莱美食街"],
+ [HOUSE_ADDRESS]:["659 Mon That Road, Si Phanommat, Laplae, Uttaradit 53130", "泰国程逸府拉普莱县 Si Phanommat，Mon That 路659号，邮编53130"],
  "เข้าซุ้มประตูเมืองลับแลแล้วเลี้ยวขวาเข้าซอยสาธารณสุข ตรงไปสุดซอย เลี้ยวขวาเข้าซุ้มวัดป่ายาง มีที่จอดรถที่ร้านครับ":["After Laplae Gate, turn right into Soi Satharanasuk. At the end, turn right through the Wat Pa Yang arch. Parking is available at the restaurant.", "过拉普莱城门后右转进入 Soi Satharanasuk 巷，直走到底再右转穿过 Wat Pa Yang 寺牌楼。餐厅有停车位。"],
  "เปิดเส้นทางใน Google Maps":["Open Google Maps", "打开谷歌地图"],
  "ดูเส้นทาง":["Directions", "查看路线"],

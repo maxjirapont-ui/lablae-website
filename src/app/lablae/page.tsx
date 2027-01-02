@@ -10,6 +10,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { getSetting } from "@/lib/data";
+import { restaurantAddress } from "@/lib/restaurant-location";
 import { pageMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 0;
@@ -46,9 +47,7 @@ const stories = [
 export default async function LablaePage() {
   const restaurantName =
     (await getSetting("restaurant_name")) || "บ้าน 100 ปี ลำลำลับแล";
-  const address =
-    (await getSetting("address")) ||
-    "ถนนสายของกินเมืองลับแล ต.ศรีพนมมาศ อ.ลับแล จ.อุตรดิตถ์";
+  const address = restaurantAddress(await getSetting("address"));
   const hours =
     (await getSetting("hours")) || "เปิดทุกวัน 10.00 - 20.00 น.";
   const phone = (await getSetting("phone")) || "095-628-3125";

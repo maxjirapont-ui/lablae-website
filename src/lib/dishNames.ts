@@ -12,6 +12,7 @@ export const dishNames: Record<string, [string, string]> = {
   "แอ๊บหมู": ["Banana leaf pork parcels","蕉叶烤猪肉"],
   "ข้าวพันผัก": ["Khao phan phak · steamed rice sheets with vegetables","拉普莱蒸米皮蔬菜卷"],
   "ข้าวพันผักใส่ไข่": ["Vegetable rice rolls with egg","鸡蛋蔬菜米皮卷"],
+  "ข้าวพันไข่ม้วน (2 อัน)": ["Egg rice rolls (2 pieces)","鸡蛋米皮卷（2条）"],
   "ข้าวพันผักไข่ดาว": ["Vegetable rice rolls with fried egg","蔬菜米皮卷配煎蛋"],
   "หมี่พัน": ["Mee phan · rice sheets filled with seasoned noodles","调味米粉卷"],
   "ขนมจีน": ["Rice noodles","泰式米线"],

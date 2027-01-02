@@ -6,6 +6,7 @@ import { menuDescription, menuPrice } from "@/lib/menu-display";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { getSetting, MenuItem } from "@/lib/data";
+import { HOUSE_MAP_URL, restaurantAddress, restaurantReviewsUrl } from "@/lib/restaurant-location";
 import BookingForm from "@/components/BookingForm";
 import TableMenu from "./TableMenu";
 import "./home.css";
@@ -104,11 +105,11 @@ export default async function RestaurantHome({language}: {language: Language}) {
   const heroImage = await getSetting("home_hero_image") || "/images/visit/house.jpg";
   const phone = await getSetting("phone") || "095-628-3125";
   const hours = await getSetting("hours") || "เปิดทุกวัน 10.00 - 20.00 น.";
-  const address = await getSetting("address") || "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์";
-  const googleMapsUrl = await getSetting("google_maps_url") || "https://maps.app.goo.gl/8xsKvMFqaAMfE3K87";
+  const address = restaurantAddress(await getSetting("address"));
+  const googleMapsUrl = await getSetting("google_maps_url") || HOUSE_MAP_URL;
   const facebookUrl = await getSetting("facebook_url") || "https://www.facebook.com/lumlumlablae/";
   const tiktokUrl = await getSetting("tiktok_url") || "https://www.tiktok.com/@lumlumlablae1";
-  const googleReviewsUrl = await getSetting("google_reviews_url") || "https://maps.app.goo.gl/HQpRWVM8qFobGHxL6?g_st=ic";
+  const googleReviewsUrl = restaurantReviewsUrl(await getSetting("google_reviews_url"));
   const youtubeUrl = await getSetting("youtube_url") || "https://www.youtube.com/@ร้านอาหารเมืองลับแล";
 
   // Dynamic Button Configurations

@@ -51,6 +51,11 @@ async function check(enabled, port) {
         if (other !== 'x-default') assert(page.querySelector('footer a[href="' + (target || '/') + '"]'));
       }
       assert(page.querySelector("#booking"));
+      assert.match(page.querySelector('#contact').text, /659.*53130/);
+      const reviews = page.querySelector('.guestbook a').getAttribute('href');
+      assert.match(reviews, /0x30df2e54274d8879:0x8a39c25532d25159!9m1!1b1$/);
+      assert.equal(page.querySelector('footer a[aria-label="Google Reviews"]').getAttribute('href'), reviews);
+      assert.equal(page.querySelector('#contact a').getAttribute('href'), 'https://maps.app.goo.gl/8xsKvMFqaAMfE3K87');
       if (path) {
         assert.match(page.querySelector("h1").text, tag === 'en' ? /100-Year House/ : /百年木屋/);
         assert.match(page.querySelector("#set-title").text, tag === 'en' ? /khantoke/ : /套餐/);
@@ -61,6 +66,16 @@ async function check(enabled, port) {
       }
     }
     assert(home.includes('id="local-restaurant-title"'));
+    const directions = parse(await (await request('/directions')).text());
+    const schema = JSON.parse(directions.querySelector('script[type="application/ld+json"]').text);
+    assert.equal(schema.address.streetAddress, '659 ถ.ม่อนธาตุ ต.ศรีพนมมาศ');
+    assert.deepEqual(schema.geo, {'@type': 'GeoCoordinates', latitude: 17.6586925, longitude: 100.0409076});
+    assert.equal(schema.hasMap, 'https://maps.app.goo.gl/8xsKvMFqaAMfE3K87');
+    const frame = directions.querySelector('main iframe');
+    assert.equal(frame.getAttribute('loading'), 'lazy');
+    assert.equal(new URL(frame.getAttribute('src')).searchParams.get('cid'), '9960205722087215449');
+    assert.equal(directions.querySelector('meta[property="og:image"]').getAttribute('content'), 'https://www.lablae.net/images/visit/house.jpg');
+    assert.match(directions.querySelector('main').text, /659.*53130/);
     assert(home.includes('อาหารล้านนาผสมสุโขทัย'));
     assert.equal((home.match(/<h1\b/g) || []).length, 1);
     const hero = home.match(/<figure class="cover-house">\s*(<img\b[^>]+>)/)?.[1];

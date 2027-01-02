@@ -19,8 +19,8 @@ const {menuTranslations, needsTranslation, translatedDescriptions} = load("menu-
 
 test("Current dishes have English and Chinese names and each supplied description has both translations", () => {
   const entries = Object.entries(menuTranslations);
-  assert.equal(entries.length,59);
-  assert.equal(Object.keys(translatedDescriptions).length,56);
+  assert.equal(entries.length,60);
+  assert.equal(Object.keys(translatedDescriptions).length,57);
   for(const [id,[name,description,en,zh]] of entries) {
     assert.ok(!needsTranslation({id:Number(id), name, description}), name);
     if (description) {
@@ -31,6 +31,33 @@ test("Current dishes have English and Chinese names and each supplied descriptio
     }
     assert.ok(needsTranslation({id:Number(id), name, description:description+" ปรับสูตร"}));
   }
+});
+test("The two rice rolls and both platter options match the current menu", () => {
+  const {translator} = load("restaurant-labels");
+  for (const lang of ["en", "zh"]) {
+    const t = translator(lang);
+    assert.match(t("ข้าวพันไข่ม้วน (2 อัน)"), /2/);
+    assert.doesNotMatch(t("ข้าวพันไข่ม้วน (2 อัน)") + t(menuTranslations[160][1]), /[ก-๙]/);
+    assert.match(t(menuTranslations[140][1]), /10.*179.*49.*218/);
+    assert.match(t(menuTranslations[35][1]), /10.*209.*49.*248/);
+  }
+});
+
+test("Live legacy settings resolve to the same 659 house and a read-only reviews link", () => {
+  const {restaurantAddress, restaurantReviewsUrl, HOUSE_ADDRESS, GOOGLE_REVIEWS_URL} = load("restaurant-location");
+  const {translator} = load("restaurant-labels");
+  assert.equal(restaurantAddress("ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์"), HOUSE_ADDRESS);
+  assert.equal(restaurantAddress(""), HOUSE_ADDRESS);
+  assert.equal(restaurantAddress("ที่อยู่ใหม่"), "ที่อยู่ใหม่");
+  for (const lang of ["th", "en", "zh"]) {
+    const label = translator(lang)(HOUSE_ADDRESS);
+    assert.match(label, /659.*53130/);
+    if (lang !== "th") assert.doesNotMatch(label, /[ก-๙]/);
+  }
+  for (const old of ["", "https://maps.app.goo.gl/HQpRWVM8qFobGHxL6?g_st=ic", "https://maps.google.com/?saddr=1,2&daddr=3,4", "https://www.google.com/maps/dir/"]) {
+    assert.equal(restaurantReviewsUrl(old), GOOGLE_REVIEWS_URL);
+  }
+  assert.match(GOOGLE_REVIEWS_URL, /0x30df2e54274d8879:0x8a39c25532d25159!9m1!1b1$/);
 });
 test("The family platter describes the pork dishes, and the sausage offer is not clothing", () => {
   const [, ,en,zh] = menuTranslations[125];

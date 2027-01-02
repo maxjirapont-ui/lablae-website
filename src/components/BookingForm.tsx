@@ -2,16 +2,18 @@
 import { translator } from "@/lib/restaurant-labels";
 
 import type { AvailabilityDay } from "@/lib/reservations";
-import { useLanguage } from "./Languages";
+import { useLanguage, type Language } from "./Languages";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toArabicDigits } from "@/lib/text";
 import { trackWebsiteAction } from "@/lib/website-analytics";
+import { HOUSE_MAP_URL } from "@/lib/restaurant-location";
 import {
   AlertCircle,
   CalendarDays,
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  MapPin,
   Phone,
   RotateCcw,
   Send,
@@ -47,6 +49,55 @@ const initialFormData: BookingDetails = {
   notes: "",
 };
 
+// Next can remount this form when changing language or returning from the menu.
+// Only keep an unsent draft in this tab's JS memory, never in storage or the URL.
+const draftLifetime = 15 * 60 * 1000;
+type BookingDraft = { details: BookingDetails; minimumDate: string; expires: number };
+let draft: BookingDraft | undefined;
+let draftTimer: number | undefined;
+
+function clearDraft() {
+  draft = undefined;
+  window.clearTimeout(draftTimer);
+  window.removeEventListener("pagehide", clearDraft);
+}
+
+function rememberDraft(details: BookingDetails, minimumDate: string) {
+  clearDraft();
+  draft = { details, minimumDate, expires: Date.now() + draftLifetime };
+  draftTimer = window.setTimeout(clearDraft, draftLifetime);
+  window.addEventListener("pagehide", clearDraft);
+}
+
+function canKeepTime(day: AvailabilityDay | undefined, details: BookingDetails) {
+  return day?.date === details.date && day.slots.some(slot =>
+    slot.time === details.time && slot.status !== "full" && slot.maxGuests >= Number(details.guests),
+  );
+}
+
+function BookingAlternatives({ language, reason }: {
+  language: Language;
+  reason: "paused" | "no-slots" | "error";
+}) {
+  const labels = {
+    th: { call: "โทรถามร้าน", map: "นำทางไปร้าน" },
+    en: { call: "Call", map: "Get directions" },
+    zh: { call: "致电餐厅", map: "导航到店" },
+  }[language];
+  const link = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-accent px-3 py-2 text-center text-base font-semibold text-[#29180f]! no-underline!";
+  return (
+    <div translate="no" data-booking-fallback={reason} className="mt-3 grid w-full gap-2 sm:grid-cols-2">
+      <a href="tel:0956283125" className={`${link} bg-[#f2d7ad]`}>
+        <Phone size={18} aria-hidden="true" /> {labels.call} 095-628-3125
+      </a>
+      <a href={HOUSE_MAP_URL} target="_blank" rel="noopener noreferrer"
+        className={`${link} bg-[#fffaf0]`}>
+        <MapPin size={18} aria-hidden="true" /> {labels.map}
+      </a>
+    </div>
+  );
+}
+
 function formatBookingDate(date: string, language: string) {
   if (!date) return "";
   return new Intl.DateTimeFormat(language === "th" ? "th-TH-u-nu-latn" : language, {
@@ -72,6 +123,7 @@ export default function BookingForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<SubmitResult | null>(null);
+  const availabilityRequest = useRef({ id: 0 });
   const resultRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -99,9 +151,16 @@ export default function BookingForm() {
     }, {rootMargin: "0px 0px -60px 0px"});
     observer.observe(form);
     return () => observer.disconnect();
-  }, [result]);
+  }, [result, bookingPaused]);
 
-  const loadAvailability = useCallback(async (startDate?: string) => {
+  const loadAvailability = useCallback(async (startDate?: string, saved?: BookingDraft) => {
+    const request = ++availabilityRequest.current.id;
+    if (saved) {
+      setMinimumDate(saved.minimumDate);
+      setFormData(saved.details);
+      setAllTimes(Boolean(saved.details.time));
+      if (saved.details.notes) formRef.current?.querySelector("details")?.setAttribute("open", "");
+    }
     setLoadingAvailability(true);
     setAvailabilityError("");
     try {
@@ -110,7 +169,9 @@ export default function BookingForm() {
         : "/api/reservations/availability?days=1";
       const response = await fetch(query, { cache: "no-store", signal: AbortSignal.timeout(10000) });
       const data = await response.json() as AvailabilityResponse & { error?: string; paused?: boolean };
+      if (request !== availabilityRequest.current.id) return;
       if (data.paused) {
+        clearDraft();
         setBookingPaused(true);
         setAvailability(null);
         return;
@@ -118,36 +179,40 @@ export default function BookingForm() {
       if (!response.ok) throw new Error(data.error || "โหลดเวลาว่างไม่สำเร็จ");
       setBookingPaused(false);
       setAvailability(data);
-      if (!startDate && data.days[0]?.date) setMinimumDate(data.days[0].date);
-      setFormData((previous) => {
-        const nextDate = data.days[0]?.date || startDate || "";
-        const selectedDay = data.days.find((day) => day.date === nextDate);
-        const selectedSlotStillOpen = selectedDay?.slots.some(
-          (slot) =>
-            slot.time === previous.time &&
-            slot.status !== "full" &&
-            Number(previous.guests) <= slot.maxGuests,
-        );
-        return {
-          ...previous,
-          date: nextDate,
-          time: selectedSlotStillOpen ? previous.time : "",
-        };
-      });
+      const day = data.days[0];
+      if (day?.date && (!startDate || startDate < day.date)) setMinimumDate(day.date);
+      if (saved?.details.time && !canKeepTime(day, saved.details)) {
+        setSelectionNotice("ช่วงเวลานี้ปิดรับจองแล้ว กรุณาเลือกเวลาอื่น");
+      }
+      setFormData(previous => ({
+        ...previous,
+        date: day?.date || startDate || "",
+        time: canKeepTime(day, previous) ? previous.time : "",
+      }));
     } catch (loadError) {
+      if (request !== availabilityRequest.current.id) return;
       setAvailabilityError(loadError instanceof TypeError || (loadError instanceof Error && ["TimeoutError", "AbortError"].includes(loadError.name))
         ? "เชื่อมต่อเวลาว่างไม่สำเร็จ กรุณาลองโหลดอีกครั้งหรือโทรสอบถามร้าน"
         : loadError instanceof Error ? loadError.message : "โหลดเวลาว่างไม่สำเร็จ");
     } finally {
-      setLoadingAvailability(false);
+      if (request === availabilityRequest.current.id) setLoadingAvailability(false);
     }
   }, []);
 
   useEffect(() => {
-    // The state changes happen after the availability request resolves.
+    const saved = draft && draft.expires > Date.now() ? draft : undefined;
+    const active = availabilityRequest.current;
+    // Recheck the selected date and seats before allowing a restored booking.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadAvailability();
+    void loadAvailability(saved?.details.date || undefined, saved);
+    return () => { active.id++; };
   }, [loadAvailability]);
+
+  useEffect(() => {
+    if (started.current && !bookingPaused && !result && !pendingRequest.current) {
+      rememberDraft(formData, minimumDate);
+    }
+  }, [formData, minimumDate, bookingPaused, result]);
 
   useEffect(() => {
     if (!result) return;
@@ -269,6 +334,7 @@ export default function BookingForm() {
       return;
     }
     trackWebsiteAction("booking_submit_attempt", language);
+    clearDraft();
     setLoading(true);
     setError("");
     setResult(null);
@@ -313,6 +379,7 @@ export default function BookingForm() {
   };
 
   const handleNewBooking = () => {
+    clearDraft();
     const date = formData.date;
     setResult(null);
     setSubmittedDetails(null);
@@ -336,6 +403,7 @@ export default function BookingForm() {
         <CalendarDays className="mx-auto mb-3 h-8 w-8 text-accent" aria-hidden="true" />
         <h3 className="text-xl font-bold text-cream">{notice.title}</h3>
         <p className="mt-3 text-base leading-7 text-cream/80">{notice.body}</p>
+        <BookingAlternatives language={language} reason="paused" />
         <button type="button" disabled={loadingAvailability} onClick={() => void loadAvailability()} className="mt-5 min-h-11 rounded-xl border border-accent/40 px-4 py-2 text-cream disabled:opacity-50">{notice.refresh}</button>
       </div>
     );
@@ -409,14 +477,14 @@ export default function BookingForm() {
   return (
     <div className="w-full max-w-2xl mx-auto wood-card bg-[#241710] border border-accent/30 rounded-3xl shadow-2xl p-5 sm:p-8">
       {availabilityError && (
-        <div className="flex items-start gap-3 p-4 rounded-xl mb-6 font-thai text-base bg-rose-950/70 text-rose-100 border border-rose-500/30" role="alert">
-          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="space-y-3">
+        <div className="p-4 rounded-xl mb-6 font-thai text-base bg-rose-950/70 text-rose-100 border border-rose-500/30" role="alert">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
             <p>{t(availabilityError)}</p>
-            <button type="button" disabled={loadingAvailability || loading} onClick={() => void loadAvailability(formData.date || undefined)}
-              className="min-h-11 rounded-xl border border-rose-300/50 px-4 py-2 disabled:opacity-50">{t("โหลดเวลาว่างอีกครั้ง")}</button>
-            <a href="tel:0956283125" className="block underline underline-offset-4">{t("โทรสอบถามเวลาว่าง")}</a>
           </div>
+          <button type="button" disabled={loadingAvailability || loading} onClick={() => void loadAvailability(formData.date || undefined)}
+            className="mt-2 min-h-11 rounded-xl border border-rose-300/50 px-4 py-2 disabled:opacity-50">{t("โหลดเวลาว่างอีกครั้ง")}</button>
+          <BookingAlternatives language={language} reason="error" />
         </div>
       )}
 
@@ -450,6 +518,9 @@ export default function BookingForm() {
                 onChange={handleGuestChange}
                 className="block min-h-14 w-full rounded-xl border border-accent/40 bg-[#1a100a] py-3 pl-12 pr-3 text-base text-cream focus:outline-none focus:ring-2 focus:ring-accent"
               >
+                {guestCount > (availability?.config.maxOnlineGuests || 20) && (
+                  <option value={formData.guests} disabled>{t(`${formData.guests} คน`)}</option>
+                )}
                 {Array.from({ length: availability?.config.maxOnlineGuests || 20 }, (_, index) => index + 1).map((number) => (
                   <option key={number} value={number}>{t(`${number} คน`)}</option>
                 ))}
@@ -466,6 +537,7 @@ export default function BookingForm() {
                 {t("ดูรอบพรุ่งนี้")}
               </button>
             )}
+            <BookingAlternatives language={language} reason="no-slots" />
           </div>
         ) : (
           <fieldset className="visit-time" disabled={loadingAvailability || loading}>

@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { pageMetadata } from "@/lib/seo";
 import { getSetting } from "@/lib/data";
+import { HOUSE_MAP_URL, restaurantAddress } from "@/lib/restaurant-location";
 import { familyPhotosFromAlbum } from "@/lib/family-photos";
 import AboutClientView from "@/components/AboutClientView";
 import { DEFAULT_ABOUT_DATA, type AboutCustomData } from "@/lib/about-content";
@@ -38,8 +39,8 @@ export default async function AboutPage() {
   }
   const hours = (await getSetting("hours")) || "เปิดทุกวัน 10.00 น. - 20.00 น.";
   const phone = (await getSetting("phone")) || "095-628-3125";
-  const address = (await getSetting("address")) || "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์";
-  const googleMapsUrl = (await getSetting("google_maps_url")) || "https://maps.app.goo.gl/8xsKvMFqaAMfE3K87";
+  const address = restaurantAddress(await getSetting("address"));
+  const googleMapsUrl = (await getSetting("google_maps_url")) || HOUSE_MAP_URL;
 
   const {portrait, cook} = familyPhotosFromAlbum(await getSetting("custom_stories_data"));
   const house = !portrait && !cook && await getSetting("home_about_image");

@@ -8,13 +8,30 @@ import { ChevronDown, Globe } from "lucide-react";
 export type {Language};
 const key = "restaurant-language";
 let choice: Language | undefined;
+function sharedPage(path: string) {
+  return path === "/menu" || path === "/directions";
+}
+function sharedLanguage(): Language | undefined {
+  if (typeof window === "undefined" || !sharedPage(window.location.pathname)) return;
+  const lang = new URLSearchParams(window.location.search).get("lang");
+  return lang === "en" || lang === "zh" ? lang : undefined;
+}
+function updateSharedLanguage(code: Language) {
+  const url = new URL(window.location.href);
+  if (!sharedPage(url.pathname)) return;
+  if (code === "th") url.searchParams.delete("lang");
+  else url.searchParams.set("lang", code);
+  if (url.href !== window.location.href) {
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+}
 export function readLanguage(): Language {
   if (choice) return choice;
   try {
     const saved = localStorage.getItem(key);
     if (saved === "th" || saved === "en" || saved === "zh") return saved;
   } catch { /* storage may be disabled */ }
-  return "th";
+  return sharedLanguage() ?? "th";
 }
 function subscribe(listener: () => void) {
   window.addEventListener(key, listener);
@@ -54,6 +71,13 @@ export default function Languages({path}:{path:string}) {
   useEffect(() => {
     const entry = entryLanguage(path);
     if (entry) remember(entry);
+    else if (sharedPage(path)) {
+      // A shared link supplies the initial language on a new device. Keep
+      // the restaurant visitor's own preference when they already have one.
+      const current = readLanguage();
+      if (sharedLanguage() && !choice) remember(current);
+      updateSharedLanguage(current);
+    }
   }, [path]);
   return <div translate="no" className="language-switch">
     <Globe size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -64,6 +88,7 @@ export default function Languages({path}:{path:string}) {
         const code = event.currentTarget.value as Language;
         if (code !== language) trackWebsiteAction("language_change", code);
         remember(code);
+        updateSharedLanguage(code);
         if (path === "/" || entryLanguage(path)) {
           const home = code === "th" ? "/" : "/" + code;
           router.replace(home + location.search + location.hash, {scroll: false});

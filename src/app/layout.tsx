@@ -11,6 +11,7 @@ import WebsiteAnalytics from "@/components/WebsiteAnalytics";
 import { getMenuItems, getSetting } from "@/lib/data";
 import { menuPriceRange } from "@/lib/menu-display";
 import { SITE_URL, serializeJsonLd } from "@/lib/seo";
+import { HOUSE_ADDRESS, HOUSE_COORDINATES, HOUSE_MAP_URL, HOUSE_STREET, restaurantAddress } from "@/lib/restaurant-location";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -113,11 +114,11 @@ export default async function RootLayout({
   // Fetch Business Data for AI Search optimization (JSON-LD Schema)
   const restaurantName = (await getSetting("restaurant_name")) || "บ้าน 100 ปี ลำลำลับแล";
   const phone = (await getSetting("phone")) || "095-628-3125";
-  const address = (await getSetting("address")) || "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์";
+  const address = restaurantAddress(await getSetting("address"));
   const facebookUrl = (await getSetting("facebook_url")) || "https://www.facebook.com/lumlumlablae/";
   const tiktokUrl = (await getSetting("tiktok_url")) || "https://www.tiktok.com/@lumlumlablae1";
   const youtubeUrl = (await getSetting("youtube_url")) || "https://www.youtube.com/@ร้านอาหารเมืองลับแล";
-  const googleMapsUrl = (await getSetting("google_maps_url")) || "https://maps.app.goo.gl/8xsKvMFqaAMfE3K87";
+  const googleMapsUrl = (await getSetting("google_maps_url")) || HOUSE_MAP_URL;
   const heroImage = (await getSetting("home_hero_image")) || "";
   const aboutImage = (await getSetting("home_about_image")) || "";
   const brandLogo = (await getSetting("brand_logo")) || "";
@@ -147,9 +148,10 @@ export default async function RootLayout({
       new URL(heroImage || "/images/menu/khantoke_big.jpg", SITE_URL).href,
       new URL(aboutImage || "/images/menu/khantoke_big.jpg", SITE_URL).href
     ],
+    "geo": { "@type": "GeoCoordinates", ...HOUSE_COORDINATES },
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": address,
+      "streetAddress": address === HOUSE_ADDRESS ? HOUSE_STREET : address,
       "addressLocality": "ลับแล",
       "addressRegion": "อุตรดิตถ์",
       "postalCode": "53130",

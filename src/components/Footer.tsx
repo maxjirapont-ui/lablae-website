@@ -3,6 +3,7 @@ import {LanguageLinks} from "./Languages";
 import FooterText from "./FooterText";
 import Link from "next/link";
 import { getSetting } from "@/lib/data";
+import { HOUSE_MAP_URL, restaurantAddress, restaurantReviewsUrl } from "@/lib/restaurant-location";
 import { MapPin, Phone, Clock, Video, Lock, Star } from "lucide-react";
 
 export default async function Footer() {
@@ -10,11 +11,11 @@ export default async function Footer() {
   const facebookUrl = await getSetting("facebook_url") || "https://www.facebook.com/lumlumlablae/";
   const tiktokUrl = await getSetting("tiktok_url") || "https://www.tiktok.com/@lumlumlablae1";
   const youtubeUrl = await getSetting("youtube_url") || "https://www.youtube.com/@ร้านอาหารเมืองลับแล";
-  const googleMapsUrl = await getSetting("google_maps_url") || "https://maps.app.goo.gl/8xsKvMFqaAMfE3K87";
-  const googleReviewsUrl = await getSetting("google_reviews_url") || "https://maps.app.goo.gl/HQpRWVM8qFobGHxL6?g_st=ic";
+  const googleMapsUrl = await getSetting("google_maps_url") || HOUSE_MAP_URL;
+  const googleReviewsUrl = restaurantReviewsUrl(await getSetting("google_reviews_url"));
   const phone = await getSetting("phone") || "095-628-3125";
   const hours = await getSetting("hours") || "เปิดทุกวัน 10.00 น. - 20.00 น.";
-  const address = await getSetting("address") || "ถนนสายของกินเมืองลับแล, ต.ศรีพนมมาศ, อ.ลับแล, จ.อุตรดิตถ์";
+  const address = restaurantAddress(await getSetting("address"));
   const restaurantName = (await getSetting("restaurant_name")) || "บ้าน 100 ปี ลำลำลับแล";
   const restaurantDesc = (await getSetting("restaurant_desc")) || "อาหารที่บ้านเราคือการผสมผสานวัฒนธรรม สุโขทัยและล้านนา มรดกตกทอดจากสูตรของทวดกว่า 100 ปี ณ เมืองลับแล จังหวัดอุตรดิตถ์";
 

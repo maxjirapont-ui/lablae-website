@@ -1,31 +1,27 @@
 import { Clock, MapPin, Navigation, Phone } from "lucide-react";
 import { getSetting } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
+import { HOUSE_MAP_EMBED, HOUSE_MAP_URL, restaurantAddress } from "@/lib/restaurant-location";
 import VisitQuestions from "@/components/VisitQuestions";
 
 export const revalidate = 0;
 
 export const metadata = pageMetadata(
-  "แผนที่และเส้นทางมาร้านที่ลับแล อุตรดิตถ์",
-  "แผนที่บ้าน 100 ปี ลำลำลับแล อำเภอลับแล จังหวัดอุตรดิตถ์ ดูที่อยู่ เวลาเปิด เบอร์โทร และเปิดเส้นทางนำทางใน Google Maps",
+  "แผนที่และที่จอดรถที่ลับแล อุตรดิตถ์",
+  "มาบ้าน 100 ปี ลำลำลับแล ทางซุ้มวัดป่ายาง ดูคลิปทางเข้าจากซุ้มประตูเมืองลับแล เปิดหมุด Google Maps หรือโทรถามทางกับร้าน มีที่จอดรถที่ร้าน",
   "/directions",
+  "/images/visit/house.jpg",
+  "เรือนไม้สีแดงของร้านลำลำลับแล บ้าน 100 ปี หลังวัดป่ายาง",
 );
-
-const MAP_EMBED_URL =
-  "https://www.google.com/maps?q=17.6586925,100.0409076&z=17&output=embed";
 
 export default async function DirectionsPage() {
   const restaurantName =
     (await getSetting("restaurant_name")) || "บ้าน 100 ปี ลำลำลับแล";
-  const address =
-    (await getSetting("address")) ||
-    "ถนนสายของกินเมืองลับแล ต.ศรีพนมมาศ อ.ลับแล จ.อุตรดิตถ์";
+  const address = restaurantAddress(await getSetting("address"));
   const hours =
     (await getSetting("hours")) || "เปิดทุกวัน 10.00 - 20.00 น.";
   const phone = (await getSetting("phone")) || "095-628-3125";
-  const googleMapsUrl =
-    (await getSetting("google_maps_url")) ||
-    "https://maps.app.goo.gl/PcogZoYFxaPPAV2J8?g_st=ic";
+  const googleMapsUrl = (await getSetting("google_maps_url")) || HOUSE_MAP_URL;
   const phoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
 
   return (
@@ -60,16 +56,6 @@ export default async function DirectionsPage() {
           </a>
 
           <p className="mb-4 flex flex-wrap items-center justify-between gap-x-4 leading-8">มีที่จอดรถที่ร้าน <a className="inline-flex items-center min-h-11 underline text-accent" href="https://www.facebook.com/reel/1149917793384285/" target="_blank" rel="noopener noreferrer">ดูคลิปทางเข้าจากซุ้มประตูเมืองลับแล</a></p>
-          <div className="overflow-hidden rounded-2xl border border-accent/20 bg-[#1a100a]">
-            <iframe
-              title={`แผนที่ ${restaurantName}`}
-              src={MAP_EMBED_URL}
-              className="h-[58vh] min-h-[420px] w-full"
-              loading="eager"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
-          </div>
         </div>
 
         <div className="grid gap-px border-t border-accent/20 bg-accent/20 md:grid-cols-3">
@@ -99,6 +85,16 @@ export default async function DirectionsPage() {
               <p className="mt-1 font-thai text-xs text-primary/75">{phone}</p>
             </div>
           </a>
+        </div>
+        <div className="mt-5 overflow-hidden rounded-2xl border border-accent/20">
+          <iframe
+            title={`แผนที่ ${restaurantName}`}
+            src={HOUSE_MAP_EMBED}
+            className="block h-[58vh] min-h-[420px] w-full"
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
         </div>
       </section>
       <VisitQuestions kind="directions" />

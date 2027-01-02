@@ -1,3 +1,5 @@
+import { isMetaAdId, isMetaClickId } from "./meta-ad-ids.mjs";
+
 // Shared constants only; never put an access token in a client module.
 export const META_CONSENT_COOKIE = 'lablae_meta_consent';
 export const META_CONSENT_EVENT = 'lablae:meta-consent';
@@ -32,11 +34,11 @@ export function metaUrlParametersAreSafe(url: URL): boolean {
     if (seen.has(key)) return false;
     seen.add(key);
     if (key === 'fbclid') {
-      if (!/^[A-Za-z0-9_-]{10,500}$/.test(value)) return false;
+      if (!isMetaClickId(value)) return false;
     } else if (['utm_id', 'utm_term'].includes(key)) {
-      if (!/^\d{5,30}$/.test(value)) return false;
-    } else if (!labels[key]?.includes(value) &&
-      !(['utm_campaign', 'utm_content'].includes(key) && /^\d{5,30}$/.test(value))) return false;
+      if (!isMetaAdId(url.searchParams, value)) return false;
+    } else if (!(Object.hasOwn(labels, key) && labels[key].includes(value)) &&
+      !(['utm_campaign', 'utm_content'].includes(key) && isMetaAdId(url.searchParams, value))) return false;
   }
   return true;
 }
