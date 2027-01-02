@@ -85,8 +85,12 @@ async function check(enabled, port) {
     assert.equal((home.match(/<h1\b/g) || []).length, 1);
     const hero = home.match(/<figure class="cover-house">\s*(<img\b[^>]+>)/)?.[1];
     assert(hero?.includes('loading="eager"') && hero.includes('fetchPriority="high"'));
+    const picks = parse(await (await request('/menu')).text());
+    const leadDish = picks.querySelector('.menu-row img');
+    assert.equal(leadDish.getAttribute('loading'), 'eager');
+    assert.equal(leadDish.getAttribute('fetchpriority'), 'high');
     const fontPreloads = (homeResponse.headers.get('link') || '').split(',').filter(link => link.includes('as="font"'));
-    assert.equal(fontPreloads.length, 5, 'Only Inter and four Thai Sarabun weights should be preloaded');
+    assert.equal(fontPreloads.length, 5, 'Only the Thai display face and four Thai Sarabun weights should be preloaded');
     const logo = (home.match(/<img\b[^>]+>/g) || []).find(tag => tag.includes('alt="บ้าน 100 ปี ลำลำลับแล"') && tag.includes('aria-hidden="true"'));
     if (logo) assert(logo.includes('sizes="40px"') && logo.includes('width="40"'));
     const trackedHome = await (await request('/?utm_source=google')).text();

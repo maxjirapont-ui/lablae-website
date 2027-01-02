@@ -22,9 +22,11 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-const display = Noto_Serif_Thai({variable:"--font-display", subsets:["thai"], weight:"600", preload:false});
+// Fetch the Thai cover title before the optional Latin UI font.
+const display = Noto_Serif_Thai({variable:"--font-display", subsets:["thai"], weight:"600"});
 const inter = Inter({
   variable: "--font-inter",
+  preload: false,
   subsets: ["latin"],
 });
 

@@ -147,6 +147,7 @@ export default function MenuList({
   const renderClassicItem = (item: MenuItem) => {
     const isOutOfStock = item.available === 0;
     const photo = item.image_url?.trim();
+    const isFirstPick = picks && item.id === sections[0]?.items[0]?.id;
     return (
       <div
         key={item.id}
@@ -163,7 +164,8 @@ export default function MenuList({
                 : "(max-width: 767px) 32vw, (max-width: 1180px) 18vw, 205px"}
               unoptimized={!photo.startsWith("/") || photo.startsWith("//")}
               alt={item.name}
-              loading={/ขันโตก\s*บ้าน\s*100\s*ปี/.test(item.name) ? "eager" : "lazy"}
+              loading={isFirstPick || /ขันโตก\s*บ้าน\s*100\s*ปี/.test(item.name) ? "eager" : "lazy"}
+              fetchPriority={isFirstPick ? "high" : "auto"}
               decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
