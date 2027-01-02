@@ -235,7 +235,7 @@ async function main() {
   assert(menuPage.querySelector('aside.quick-links a[href="/#booking"]'));
   assert(menuPage.querySelector('nav a[href="/shop"]'));
   pass('Menu booking links are limited to desktop tools and the mobile bar, and delivery is in navigation');
-  const dishCount = html => (html.split('</main>')[0].match(/<h4\b/g) || []).length;
+  const dishCount = html => parse(html).querySelectorAll('.menu-row h3').length;
   const counts = await db.get("SELECT COUNT(*) total, SUM(is_recommended) picks FROM menus WHERE is_visible=1");
   assert.equal(dishCount(menu),counts.picks);
   const fullMenu = await (await request('/menu?category='+encodeURIComponent('ทั้งหมด'))).text();

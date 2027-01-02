@@ -352,11 +352,11 @@ body {
 .language-switch:has(select:focus-visible){outline:2px solid currentColor;outline-offset:2px}
 .site-actions .language-switch{margin-left:auto}
 .restaurant-site :is(section[id],h2[id]){scroll-margin-top:calc(var(--restaurant-menu-top,82px) + 12px)}
-.menu-row h4{min-width:0;overflow-wrap:anywhere}
+.menu-row h3{min-width:0;overflow-wrap:anywhere}
 .menu-row>div:last-child>div{flex-wrap:wrap}
-.menu-results select,.menu-results h3{max-width:100%;overflow-wrap:anywhere}
-.menu-results h3{flex-shrink:1}
-.menu-results h3+div{min-width:0}
+.menu-results select,.menu-results h2{max-width:100%;overflow-wrap:anywhere}
+.menu-results h2{flex-shrink:1}
+.menu-results h2+div{min-width:0}
 @media(max-width:767px){
  .site-navigation-inner{min-height:64px;padding:0 6px;gap:2px}
  .site-actions{gap:3px}
@@ -375,7 +375,7 @@ body {
  .menu-row{display:grid;grid-template-columns:28% 1fr;border-radius:6px}
  .menu-row>div:first-child{aspect-ratio:1;height:auto;align-self:start;margin:12px 0 12px 10px;border-radius:3px}.menu-row>div:last-child{margin-left:9px}
  .menu-row>div:last-child{padding:12px}
- .menu-row h4{font-size:18px}.menu-row p{font-size:15px}
+ .menu-row h3{font-size:18px}.menu-row p{font-size:15px}
  .menu-results>div:first-child{background:none;padding:0;border:0;gap:6px}
  .menu-results label{flex-direction:row;align-items:center;flex-wrap:wrap}
  .menu-results select{flex:1;min-width:145px}

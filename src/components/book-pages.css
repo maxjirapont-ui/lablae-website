@@ -176,33 +176,33 @@ body:has(.paper-site) { background:#faf7ef; }
 }
 .paper-site .menu-results .menu-tools select{min-width:0;max-width:100%}
 .paper-site .menu-count{color:var(--muted);min-height:44px;margin:0}
-.paper-site .menu-results h3{padding:0;border:0;font-size:clamp(21px,2vw,28px)}
+.paper-site .menu-results h2{padding:0;border:0;font-size:clamp(21px,2vw,28px)}
 .paper-site .menu-section>div:first-child,
 .paper-site[data-page="blog"] main [id^=part-]>div:first-child,
 .paper-site .laplae-guide .travel-zone-heading{
   background:var(--parchment);border-top:2px solid var(--brass);padding:11px 16px
 }
-.paper-site[data-page="menu"] main .menu-section h3,
+.paper-site[data-page="menu"] main .menu-section h2,
 .paper-site[data-page="blog"] main [id^=part-] h2,
 .paper-site .laplae-guide .travel-zone-heading h3{color:var(--teak)}
 .paper-site .menu-section>div:first-child{margin:0 calc(-1 * var(--gutter)) 0;padding-inline:var(--gutter)}
 .paper-site .menu-section>div:first-child>div{background:none}
-.paper-site[data-page="menu"] main .menu-row h4{color:var(--type)}
+.paper-site[data-page="menu"] main .menu-row h3{color:var(--type)}
 .paper-site[data-page="menu"] main .menu-row p{color:var(--muted)}
 .paper-site .menu-columns{column-gap:38px;row-gap:0;align-items:start}
 .paper-site .menu-results .menu-row{background:none;border:0;border-bottom:1px solid var(--hairline);border-radius:0;padding:16px 0;align-items:start;gap:17px;display:grid;grid-template-columns:28% minmax(0,1fr)}
 .paper-site .menu-row>div:first-child{margin:0;border:0;border-radius:0;width:100%;height:auto;aspect-ratio:1;align-self:start}
 .paper-site .menu-row>div:last-child{margin:0;padding:0;aspect-ratio:auto}
 .paper-site .menu-row img{object-fit:contain;transform:none;scale:1}
-.paper-site .menu-row h4{font-size:20px;min-width:0;row-gap:2px}
-.paper-site .menu-row h4 span:not(:first-child){font:500 13px var(--font-sarabun);color:var(--teak);background:var(--parchment);border:none}
-.paper-site .menu-row h4 span.bg-rose-950\/70{color:#922a1c;background:#fbeae6}
+.paper-site .menu-row h3{font-size:20px;min-width:0;row-gap:2px}
+.paper-site .menu-row h3 span:not(:first-child){font:500 13px var(--font-sarabun);color:var(--teak);background:var(--parchment);border:none}
+.paper-site .menu-row h3 span.bg-rose-950\/70{color:#922a1c;background:#fbeae6}
 .paper-site .menu-row p{font-size:16px;line-height:1.65;margin-top:6px;text-wrap:pretty}
 .paper-site .menu-row>div:last-child>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:10px}
 .paper-site .menu-row>div:last-child>div>div{display:none}
 .paper-site .menu-row>div:last-child>div>span{color:var(--price);font-size:17px;font-variant-numeric:tabular-nums}
-.paper-site .menu-row h4 span:has(svg){font-size:12px;padding:2px 5px}
-.paper-site .menu-row h4 svg{display:none}
+.paper-site .menu-row h3 span:has(svg){font-size:12px;padding:2px 5px}
+.paper-site .menu-row h3 svg{display:none}
 .paper-site .menu-results:not([data-picks]) .menu-section .menu-row:first-child:has(img){grid-template-columns:34% minmax(0,1fr)}
 .paper-site[data-page="shop"] main .shop-feature>div{min-width:0;overflow-wrap:anywhere}
 .paper-site .chapter-index a{padding:0 5px;text-underline-offset:6px}
@@ -307,9 +307,9 @@ body:has(.paper-site) { background:#faf7ef; }
  .menu-subtitle{font-size:15px;margin-top:3px}
  .paper-site[data-page="menu"] .menu-results{--gutter:5vw}
  .paper-site .menu-results .menu-row{grid-template-columns:30% minmax(0,1fr);gap:13px;padding:14px 0}
- .paper-site .menu-row h4{font-size:18px}
+ .paper-site .menu-row h3{font-size:18px}
  .paper-site .menu-row p{font-size:15px}
- .paper-site .menu-row:has(img) h4 span:has(svg){font-size:12px;padding:0 4px}
+ .paper-site .menu-row:has(img) h3 span:has(svg){font-size:12px;padding:0 4px}
  .paper-site .menu-row>div:last-child>div>span{font-size:16px}
  .paper-site[data-page="about"] main>div>div:first-child{padding-bottom:18px}
  .paper-site[data-page="about"] main>div:not(.page-imprint){display:grid;gap:24px}
@@ -401,7 +401,7 @@ body:has(.paper-site) { background:#faf7ef; }
   grid-row:2;aspect-ratio:auto;height:clamp(260px,31vw,400px);
 }
 .paper-site .menu-results[data-picks] .menu-row img{object-fit:contain;object-position:center}
-.paper-site .menu-results[data-picks] .menu-row h4{font-size:clamp(21px,2vw,27px)}
+.paper-site .menu-results[data-picks] .menu-row h3{font-size:clamp(21px,2vw,27px)}
 .paper-site .menu-results[data-picks] .menu-row>div:last-child>div>span{font-size:clamp(17px,1.5vw,21px)}
 .paper-site .menu-results[data-picks] .menu-row p{margin:0;font-size:17px;line-height:1.7}
 @media(max-width:767px){
@@ -412,12 +412,12 @@ body:has(.paper-site) { background:#faf7ef; }
   .paper-site .menu-results[data-picks] .menu-section>div:first-child{gap:8px;background:transparent;border-block:1px solid var(--hairline);padding-block:2px;margin-bottom:12px}
   .paper-site .menu-results[data-picks] .menu-section .menu-show-all{padding-inline:0;border:0;background:transparent;color:var(--brown);text-decoration:underline}
   .paper-site .menu-results[data-picks] .menu-show-all{font-size:15px;padding:3px 10px}
-  .paper-site .menu-results[data-picks] h3{font-size:19px}
+  .paper-site .menu-results[data-picks] h2{font-size:19px}
 }
 @media(max-width:360px){
   .paper-site .menu-results[data-picks] .menu-show-all svg{display:none}
-  .paper-site .menu-results[data-picks] h3{font-size:17px}
-  .paper-site .menu-results[data-picks] .menu-row h4{font-size:18px}
+  .paper-site .menu-results[data-picks] h2{font-size:17px}
+  .paper-site .menu-results[data-picks] .menu-row h3{font-size:18px}
 }
 
 /* These photographs have different original proportions. Keep faces in frame. */
@@ -470,4 +470,4 @@ body:has(.paper-site) { background:#faf7ef; }
 .paper-shop main .draft-choice button{min-height:44px;border:1px solid var(--brown);padding:8px 14px;font-weight:600}
 .paper-shop main .draft-choice button:first-child{background:var(--brown);color:var(--sheet)}
 .paper-shop main .draft-choice button:hover{text-decoration:underline}
-.paper-site .menu-section h3 bdi{overflow-wrap:anywhere}
+.paper-site .menu-section h2 bdi{overflow-wrap:anywhere}

@@ -29,7 +29,7 @@ export default function Localize(){
     const count = packs || guests;
     const unit = packs ? "pack" : "guest";
     // Keep the full dish description in the list and a shorter name in the category picker and heading.
-    const category = lang === "en" && key === "ข้าวพันผัก" && n.parentElement?.closest(".menu-tools option, .menu-section h3");
+    const category = lang === "en" && key === "ข้าวพันผัก" && n.parentElement?.closest(".menu-tools option, .menu-section h2");
     const dynamic = lang === "en" && key === "เมนูแนะนำ" && n.parentElement?.closest(".menu-tools option") ? "Our picks"
       : category ? "Khao phan phak · rice rolls"
       : items ? items[1] + (lang === "zh" ? " 项" : items[1] === "1" ? " item" : " items")

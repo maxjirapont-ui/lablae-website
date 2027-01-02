@@ -176,7 +176,7 @@ export default function MenuList({
         ) : null}
         <div className="flex-grow min-w-0 w-full p-4 sm:p-5">
           <div className="flex items-baseline gap-2">
-            <h4 className={`font-bold text-lg sm:text-xl text-[#f7eee3] flex flex-wrap items-center gap-1.5 ${isOutOfStock ? 'opacity-50' : ''}`}>
+            <h3 className={`font-bold text-lg sm:text-xl text-[#f7eee3] flex flex-wrap items-center gap-1.5 ${isOutOfStock ? 'opacity-50' : ''}`}>
               <span>{item.name}</span>
               {!picks && item.is_recommended === 1 && (
                 <span className="inline-flex items-center gap-0.5 text-xs md:text-[9px] text-amber-300 bg-amber-950/70 border border-amber-600/40 px-1.5 py-0.5 rounded-full font-normal">
@@ -193,7 +193,7 @@ export default function MenuList({
                   หมดชั่วคราว
                 </span>
               )}
-            </h4>
+            </h3>
             <div className="flex-grow border-b border-dotted border-accent/25 min-w-[12px] h-1 self-center" style={{ transform: 'translateY(4px)' }} />
             <span className="font-bold text-base sm:text-lg text-accent shrink-0">
               {menuPrice(item.price)}{getGroupForCategory(item.category) === "เซตขันโตก" && " / ชุด"}
@@ -240,7 +240,7 @@ export default function MenuList({
             {sections.map(({label, items}) => (
               <div key={label} className="menu-section space-y-3">
                 <div className="flex items-center gap-4">
-                  <h3 className="font-bold text-lg text-accent"><span role={picks ? "status" : undefined}>{label} {query && label === "ชื่อเมนูที่มีคำว่า" && <bdi translate="no">“{searchQuery.trim()}” </bdi>}({items.length})</span></h3>
+                  <h2 className="font-bold text-lg text-accent"><span role={picks ? "status" : undefined}>{label} {query && label === "ชื่อเมนูที่มีคำว่า" && <bdi translate="no">“{searchQuery.trim()}” </bdi>}({items.length})</span></h2>
                   <div className="flex-grow h-px bg-accent/20" />
                   {picks && allButton}
                 </div>

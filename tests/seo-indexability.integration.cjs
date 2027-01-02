@@ -39,6 +39,11 @@ async function check(enabled, port) {
     const price = root.querySelector(".set-heading b").text;
     assert(root.querySelector("title").text.includes(price));
     assert(root.querySelector("meta[name=description]").getAttribute("content").includes(price));
+    const menu = parse(await (await request('/menu?category=' + encodeURIComponent('ทั้งหมด'))).text());
+    assert(menu.querySelector('main h1'));
+    assert(menu.querySelector('.menu-section h2'));
+    const dishes = menu.querySelectorAll('.menu-row');
+    assert(dishes.length > 0 && dishes.every(dish => dish.querySelector('h3')));
     const homes = {th: "", en: "/en", "zh-Hans": "/zh", "x-default": ""};
     for (const [tag, path] of Object.entries(homes)) {
       if (tag === "x-default") continue;
